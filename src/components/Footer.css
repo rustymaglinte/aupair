@@ -5,9 +5,13 @@
 
 .footer-container {
     font-family: 'Raleway', sans-serif;
-    background-color: rgb(236, 236, 236) !important;
+    background-color: rgb(236, 236, 236);
 }
 
-.text-reset {
+.footer-container .text-reset {
     text-decoration: none;
+}
+
+.footer-container .copyright {
+    background-color: rgba(0, 0, 0, 0.05);
 }

@@ -1,98 +1,82 @@
-import React from 'react';
-import { MDBFooter, MDBContainer, MDBRow, MDBCol, MDBIcon } from 'mdb-react-ui-kit';
-import "@fortawesome/fontawesome-free/css/all.min.css";
-import "./Footer.css"
+import { Container, Row, Col } from 'react-bootstrap';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faGem, faHouse, faEnvelope, faPhone, faPrint } from '@fortawesome/free-solid-svg-icons';
+import { faFacebookF, faXTwitter, faInstagram, faLinkedin } from '@fortawesome/free-brands-svg-icons';
 import { Link } from 'react-router-dom';
+import "./Footer.css"
+
+// Add a URL to show that network's icon. The social bar is hidden while none are set.
+const SOCIAL_LINKS = [
+  { label: 'Facebook', icon: faFacebookF, url: '' },
+  { label: 'X (Twitter)', icon: faXTwitter, url: '' },
+  { label: 'Instagram', icon: faInstagram, url: '' },
+  { label: 'LinkedIn', icon: faLinkedin, url: '' },
+].filter((s) => s.url);
+
+const CONTACT_EMAIL = 'aupaircentral@gmail.com';
 
 const Footer = () => {
   return (
-    <div>
-      <MDBFooter bgColor='light' className='text-center text-lg-start text-muted footer-container'>
-        <section className='d-flex justify-content-center justify-content-lg-between p-4 border-bottom  cta-container'>
-          <div className='me-5 d-none d-lg-block'>
+    <footer className="text-center text-lg-start text-muted footer-container">
+      {SOCIAL_LINKS.length > 0 && (
+        <section className="d-flex justify-content-center justify-content-lg-between p-4 border-bottom cta-container">
+          <div className="me-5 d-none d-lg-block">
             <span>Get connected with us on social networks:</span>
           </div>
-
           <div>
-            <a href='' className='me-4 text-reset'>
-              <MDBIcon fab icon="facebook-f" />
-            </a>
-            <a href='' className='me-4 text-reset'>
-              <MDBIcon fab icon="twitter" />
-            </a>
-
-            <a href='' className='me-4 text-reset'>
-              <MDBIcon fab icon="instagram" />
-            </a>
-            <a href='' className='me-4 text-reset'>
-              <MDBIcon fab icon="linkedin" />
-            </a>
-
+            {SOCIAL_LINKS.map(({ label, icon, url }) => (
+              <a key={label} href={url} className="me-4 text-reset" target="_blank" rel="noreferrer" aria-label={label}>
+                <FontAwesomeIcon icon={icon} />
+              </a>
+            ))}
           </div>
         </section>
+      )}
 
-        <section className=''>
-          <MDBContainer className='text-center text-md-start mt-5'>
-            <MDBRow className='mt-3'>
-              <MDBCol md="3" lg="4" xl="3" className='mx-auto mb-4'>
-                <h6 className='text-uppercase fw-bold mb-4'>
-                  <MDBIcon icon="gem" className="me-3" />
-                  Au Pair Central
-                </h6>
-                <p>
-                  Discover the world, become a family.
-                </p>
-              </MDBCol>
+      <section>
+        <Container className="text-center text-md-start pt-5">
+          <Row className="mt-3">
+            <Col md={3} lg={4} xl={3} className="mx-auto mb-4">
+              <h6 className="text-uppercase fw-bold mb-4">
+                <FontAwesomeIcon icon={faGem} className="me-3" />
+                Au Pair Central
+              </h6>
+              <p>Discover the world, become a family.</p>
+            </Col>
 
-              <MDBCol md="3" lg="2" xl="2" className='mx-auto mb-4'>
-                <h6 className='text-uppercase fw-bold mb-4'>Useful links</h6>
-                <p>
-                  <Link to="/register" className='text-reset'>Register</Link>
-                </p>
-                <p>
-                  <Link to="/login" className='text-reset'>Login</Link>
-                </p>
-                <p>
-                  <a href='#!' className='text-reset'>
-                    Find Au Pair
-                  </a>
-                </p>
-                <p>
-                  <a href='#!' className='text-reset'>
-                    Find Host
-                  </a>
-                </p>
-              </MDBCol>
+            <Col md={3} lg={2} xl={2} className="mx-auto mb-4">
+              <h6 className="text-uppercase fw-bold mb-4">Useful links</h6>
+              <p><Link to="/register" className="text-reset">Register</Link></p>
+              <p><Link to="/login" className="text-reset">Login</Link></p>
+              <p><Link to="/register?role=family" className="text-reset">Find Au Pair</Link></p>
+              <p><Link to="/register?role=aupair" className="text-reset">Find Host</Link></p>
+            </Col>
 
-              <MDBCol md="4" lg="3" xl="3" className='mx-auto mb-md-0 mb-4'>
-                <h6 className='text-uppercase fw-bold mb-4'>Contact</h6>
-                <p>
-                  <MDBIcon icon="home" className="me-2" />
-                  Manila, Philippines
-                </p>
-                <p>
-                  <MDBIcon icon="envelope" className="me-3" />
-                  aupaircentral@gmail.com
-                </p>
-                <p>
-                  <MDBIcon icon="phone" className="me-3" /> + 01 234 567 88
-                </p>
-                <p>
-                  <MDBIcon icon="print" className="me-3" /> + 01 234 567 89
-                </p>
-              </MDBCol>
-            </MDBRow>
-          </MDBContainer>
-        </section>
+            <Col md={4} lg={3} xl={3} className="mx-auto mb-md-0 mb-4">
+              <h6 className="text-uppercase fw-bold mb-4">Contact</h6>
+              <p>
+                <FontAwesomeIcon icon={faHouse} className="me-2" />
+                Manila, Philippines
+              </p>
+              <p>
+                <FontAwesomeIcon icon={faEnvelope} className="me-3" />
+                <a href={`mailto:${CONTACT_EMAIL}`} className="text-reset">{CONTACT_EMAIL}</a>
+              </p>
+              <p>
+                <FontAwesomeIcon icon={faPhone} className="me-3" /> + 01 234 567 88
+              </p>
+              <p>
+                <FontAwesomeIcon icon={faPrint} className="me-3" /> + 01 234 567 89
+              </p>
+            </Col>
+          </Row>
+        </Container>
+      </section>
 
-        <div className='text-center p-4' style={{ backgroundColor: 'rgba(0, 0, 0, 0.05)' }}>
-          © {new Date().getFullYear()} Copyright: <span></span>
-          <a className='text-reset fw-bold' href='https://aupaircentral.com/' target='blank'>
-            aupaircentral.com
-          </a>
-        </div>
-      </MDBFooter>
-    </div>
+      <div className="text-center p-4 copyright">
+        © {new Date().getFullYear()} <Link to="/" className="text-reset fw-bold">Au Pair Central</Link>
+      </div>
+    </footer>
   );
 }
 
