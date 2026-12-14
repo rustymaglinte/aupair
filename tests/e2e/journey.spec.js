@@ -17,6 +17,8 @@ test('shows every step and starts with nothing done', async ({ page }) => {
 
 test('ticking tasks updates progress, marks a step done, and survives a reload', async ({ page }) => {
   const contractStep = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: /Get the contract authenticated/ }) });
+  // all() doesn't wait: make sure the step's tasks have rendered first.
+  await expect(contractStep.getByRole('checkbox')).toHaveCount(2);
   for (const checkbox of await contractStep.getByRole('checkbox').all()) await checkbox.check();
   await expect(contractStep.getByText('Done', { exact: true })).toBeVisible();
   await expect(page.getByText(`2 of ${totalTasks} tasks done`)).toBeVisible();
