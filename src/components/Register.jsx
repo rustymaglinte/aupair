@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Container, Form, Button, Alert, Row, Col } from 'react-bootstrap';
 import { Link, useSearchParams } from 'react-router';
 import {
   validateRegister, ROLES, MIN_PASSWORD_LENGTH, AUTH_UNAVAILABLE_MESSAGE,
 } from '../utils/validation';
-import "./Auth.css";
+import AuthField from './AuthField';
+import styles from './Auth.module.css';
 
 const TEXT_FIELDS = [
   { name: 'email', label: 'Email', type: 'email', autoComplete: 'email' },
@@ -42,69 +42,62 @@ const Register = () => {
   };
 
   return (
-    <Container className="page">
-      <div className="auth-card">
-        <h1 className="h4 text-center mb-4">Sign up</h1>
+    <div className="page container">
+      <div className={styles.card}>
+        <h1 className={styles.title}>Sign up</h1>
 
-        {submitted && <Alert variant="info">{AUTH_UNAVAILABLE_MESSAGE}</Alert>}
+        {submitted && <div role="status" className={styles.alert}>{AUTH_UNAVAILABLE_MESSAGE}</div>}
 
-        <Form noValidate onSubmit={handleSubmit}>
-          <Form.Group className="mb-3">
-            <Form.Label as="legend" className="fs-6">I am a…</Form.Label>
-            <div>
+        <form noValidate onSubmit={handleSubmit}>
+          <fieldset
+            className={styles.field}
+            aria-invalid={errors.role ? 'true' : undefined}
+            aria-describedby={errors.role ? 'register-role-error' : undefined}
+          >
+            <legend className={styles.label}>I am a…</legend>
+            <div className={styles.radios}>
               {Object.entries(ROLES).map(([value, label]) => (
-                <Form.Check
-                  key={value} inline type="radio" name="role" id={`role-${value}`}
-                  value={value} label={label}
-                  checked={values.role === value} onChange={handleChange} isInvalid={!!errors.role}
-                />
+                <label key={value} className={styles.radio}>
+                  <input
+                    type="radio" name="role" id={`role-${value}`} value={value}
+                    checked={values.role === value} onChange={handleChange}
+                  />
+                  {label}
+                </label>
               ))}
             </div>
-            {errors.role && <div className="invalid-feedback d-block">{errors.role}</div>}
-          </Form.Group>
+            {errors.role && <small id="register-role-error" className={styles.error}>{errors.role}</small>}
+          </fieldset>
 
-          <Row>
-            <Form.Group as={Col} sm={6} className="mb-3" controlId="register-firstName">
-              <Form.Label>First Name</Form.Label>
-              <Form.Control
-                name="firstName" autoComplete="given-name"
-                value={values.firstName} onChange={handleChange} isInvalid={!!errors.firstName}
-              />
-              <Form.Control.Feedback type="invalid">{errors.firstName}</Form.Control.Feedback>
-            </Form.Group>
-            <Form.Group as={Col} sm={6} className="mb-3" controlId="register-lastName">
-              <Form.Label>Last Name</Form.Label>
-              <Form.Control
-                name="lastName" autoComplete="family-name"
-                value={values.lastName} onChange={handleChange} isInvalid={!!errors.lastName}
-              />
-              <Form.Control.Feedback type="invalid">{errors.lastName}</Form.Control.Feedback>
-            </Form.Group>
-          </Row>
+          <div className={styles.nameRow}>
+            <AuthField
+              id="register-firstName" label="First Name" name="firstName" autoComplete="given-name"
+              value={values.firstName} onChange={handleChange} error={errors.firstName}
+            />
+            <AuthField
+              id="register-lastName" label="Last Name" name="lastName" autoComplete="family-name"
+              value={values.lastName} onChange={handleChange} error={errors.lastName}
+            />
+          </div>
 
-          {TEXT_FIELDS.map(({ name, label, type, autoComplete, hint }) => (
-            <Form.Group key={name} className="mb-3" controlId={`register-${name}`}>
-              <Form.Label>{label}</Form.Label>
-              <Form.Control
-                type={type} name={name} autoComplete={autoComplete}
-                value={values[name]} onChange={handleChange} isInvalid={!!errors[name]}
-              />
-              {hint && !errors[name] && <Form.Text muted>{hint}</Form.Text>}
-              <Form.Control.Feedback type="invalid">{errors[name]}</Form.Control.Feedback>
-            </Form.Group>
+          {TEXT_FIELDS.map(({ name, ...field }) => (
+            <AuthField
+              key={name} id={`register-${name}`} name={name} {...field}
+              value={values[name]} onChange={handleChange} error={errors[name]}
+            />
           ))}
 
-          <Button type="submit" className="mt-2 mb-4 w-100 auth-button">Sign up</Button>
-        </Form>
+          <button type="submit" className={styles.submit}>Sign up</button>
+        </form>
 
-        <p className="text-center">
-          Already a member? <Link to="/login" className="auth-switch-link">Login</Link>
+        <p className={styles.footerText}>
+          Already a member? <Link to="/login" className={styles.switchLink}>Login</Link>
         </p>
-        <p className="text-center">
+        <p className={styles.footerText}>
           <Link to="/">Back to Home</Link>
         </p>
       </div>
-    </Container>
+    </div>
   );
 }
 

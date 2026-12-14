@@ -1,35 +1,23 @@
-import { Container, Row, Col, Button } from "react-bootstrap";
 import { Link } from "react-router";
-
-import "./Home.css";
+import styles from "./Home.module.css";
 
 // "Find Au Pair" is for host families and "Find Host" is for au pairs,
 // so each button pre-selects the matching role on the sign-up form.
 const Home = () => {
     return (
-        <div className="home-container">
-            <Container className="home-content">
-                <Row>
-                    <Col>
-                        <h1 className="home-title">A Home Away from Home:</h1>
-                        <h3>Connecting Au Pairs and Host Families</h3>
-                    </Col>
-                </Row>
-                <Row className="button-row">
-                    <Col md={6} className="button-col1">
-                        <Button as={Link} to="/register?role=family" variant="light" className="home-button1">Find Au Pair</Button>
-                    </Col>
-                    <Col md={6} className="button-col2">
-                        <Button as={Link} to="/register?role=aupair" variant="info" className="home-button2">Find Host</Button>
-                    </Col>
-                </Row>
-                <Row className="button-row">
-                    <Col>
-                        <Button as={Link} to="/register" variant="info" className="button-row1">I want to Register</Button>
-                    </Col>
-                </Row>
-            </Container>
-        </div>
+        <section className={styles.hero}>
+            <div className={styles.content}>
+                <h1 className={styles.title}>A Home Away from Home:</h1>
+                <p className={styles.subtitle}>Connecting Au Pairs and Host Families</p>
+
+                <div className={styles.paths}>
+                    <Link to="/register?role=family" className={`${styles.button} ${styles.findAuPair}`}>Find Au Pair</Link>
+                    <Link to="/register?role=aupair" className={`${styles.button} ${styles.findHost}`}>Find Host</Link>
+                </div>
+
+                <Link to="/register" className={`${styles.button} ${styles.register}`}>I want to Register</Link>
+            </div>
+        </section>
     )
 }
 

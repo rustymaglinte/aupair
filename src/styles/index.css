@@ -1,0 +1,11 @@
+/*
+ * Global stylesheet entry. The layer order below decides which styles win,
+ * so nothing needs !important. Component CSS Modules wrap their rules in
+ * `@layer components { … }`; utilities come last so they can override.
+ */
+@layer reset, tokens, base, components, utilities;
+
+@import './reset.css' layer(reset);
+@import './tokens.css' layer(tokens);
+@import './base.css' layer(base);
+@import './utilities.css' layer(utilities);

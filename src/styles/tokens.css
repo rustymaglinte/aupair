@@ -1,0 +1,182 @@
+/*
+ * Design tokens. This is the only file allowed to contain raw color values
+ * (enforced by Stylelint). Everything else uses these variables.
+ *
+ * Breakpoints (media queries can't read variables, so use these numbers):
+ *   sm 640px · md 960px · lg 1200px — write mobile-first `min-width` queries.
+ */
+:root {
+    /* ---- Palette ------------------------------------------------------ */
+
+    /* Dagat — deep sea blue (primary) */
+    --dagat-50: #eef4fb;
+    --dagat-100: #d6e4f3;
+    --dagat-200: #adc8e6;
+    --dagat-400: #4f83c0;
+    --dagat-500: #2563a6;
+    --dagat-600: #1b4f8a;
+    --dagat-700: #153d6b;
+    --dagat-800: #0f2d50;
+    --dagat-900: #0a1f38;
+
+    /* Araw — sun gold (accent) */
+    --araw-50: #fff9e6;
+    --araw-100: #fdefbf;
+    --araw-300: #f9d466;
+    --araw-400: #f6c536;
+    --araw-500: #eab308;
+    --araw-600: #c99505;
+    --araw-700: #8f6a04;
+
+    /* Coral — warm highlight */
+    --coral-50: #fff1ed;
+    --coral-100: #ffdcd2;
+    --coral-400: #ff7a59;
+    --coral-500: #f25c3b;
+    --coral-600: #d4441f;
+    --coral-700: #a8351a;
+
+    /* Sand + neutrals */
+    --sand-50: #fdfbf7;
+    --sand-100: #f8f3ea;
+    --sand-200: #efe6d6;
+    --gray-0: #fff;
+    --gray-50: #f7f7f8;
+    --gray-100: #ececee;
+    --gray-200: #dcdce0;
+    --gray-300: #c4c4ca;
+    --gray-400: #9c9ca5;
+    --gray-500: #74747e;
+    --gray-600: #595961;
+    --gray-700: #3f3f46;
+    --gray-800: #27272c;
+    --gray-900: #141417;
+
+    /* Status */
+    --green-50: #ecfdf3;
+    --green-600: #16803c;
+    --green-700: #11652f;
+    --amber-50: #fffbeb;
+    --amber-600: #b45309;
+    --amber-700: #92400e;
+    --red-50: #fef2f2;
+    --red-600: #dc2626;
+    --red-700: #b91c1c;
+
+    /* ---- Semantic colors (use these in components) -------------------- */
+    --color-bg: var(--gray-0);
+    --color-bg-subtle: var(--sand-50);
+    --color-bg-muted: var(--sand-100);
+    --color-surface: var(--gray-0);
+    --color-text: var(--gray-900);
+    --color-text-muted: var(--gray-600);
+    --color-text-subtle: var(--gray-500);
+    --color-text-inverse: var(--gray-0);
+    --color-border: var(--gray-200);
+    --color-border-strong: var(--gray-300);
+
+    --color-primary: var(--dagat-600);
+    --color-primary-hover: var(--dagat-700);
+    --color-primary-subtle: var(--dagat-50);
+    --color-on-primary: var(--gray-0);
+    --color-accent: var(--araw-500);
+    --color-accent-hover: var(--araw-600);
+    --color-accent-subtle: var(--araw-50);
+    --color-on-accent: var(--gray-900);
+    --color-highlight: var(--coral-500);
+    --color-highlight-subtle: var(--coral-50);
+
+    --color-success: var(--green-600);
+    --color-success-text: var(--green-700);
+    --color-success-subtle: var(--green-50);
+    --color-warning: var(--amber-600);
+    --color-warning-text: var(--amber-700);
+    --color-warning-subtle: var(--amber-50);
+    --color-danger: var(--red-600);
+    --color-danger-text: var(--red-700);
+    --color-danger-subtle: var(--red-50);
+
+    --color-focus-ring: var(--dagat-400);
+    --color-overlay: rgb(10 31 56 / 55%);
+
+    /* ---- Current site (replaced by the Phase 1 redesign) -------------- */
+    --legacy-nav-bg: rgb(16 16 16 / 85%);
+    --legacy-nav-link: var(--gray-0);
+    --legacy-nav-link-active: #acacac;
+    --legacy-hero-overlay-top: rgb(0 0 0 / 80%);
+    --legacy-hero-overlay-bottom: rgb(0 0 0 / 70%);
+    --legacy-hero-subtitle: #bcbcbc;
+    --legacy-orange: #f0330d;
+    --legacy-orange-hover: #ff5f3f;
+    --legacy-cyan: #0dcaf0;
+    --legacy-cyan-hover: #0ff;
+    --legacy-body-text: #212529;
+    --legacy-muted-text: #595959;
+    --legacy-footer-bg: #ececec;
+    --legacy-footer-bar: rgb(0 0 0 / 5%);
+    --legacy-footer-text: #6c757d;
+    --legacy-link: #0d6efd;
+    --legacy-input-border: #dee2e6;
+
+    /* ---- Typography --------------------------------------------------- */
+    --font-body: 'Raleway', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-display: 'Playfair Display', Georgia, serif;
+
+    /* Fluid scale: grows smoothly between phone and desktop widths. */
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: clamp(1.0625rem, 1rem + 0.25vw, 1.125rem);
+    --text-xl: clamp(1.1875rem, 1.1rem + 0.4vw, 1.375rem);
+    --text-2xl: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem);
+    --text-3xl: clamp(1.625rem, 1.35rem + 1.3vw, 2.25rem);
+    --text-4xl: clamp(2rem, 1.5rem + 2.2vw, 3rem);
+    --text-5xl: clamp(2.375rem, 1.6rem + 3.4vw, 4rem);
+
+    --weight-regular: 400;
+    --weight-bold: 700;
+    --leading-tight: 1.2;
+    --leading-normal: 1.5;
+    --leading-relaxed: 1.7;
+
+    /* ---- Spacing (4px base) ------------------------------------------ */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.25rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+    --space-10: 2.5rem;
+    --space-12: 3rem;
+    --space-16: 4rem;
+    --space-20: 5rem;
+    --space-24: 6rem;
+
+    /* ---- Shape & depth ------------------------------------------------ */
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 0.875rem;
+    --radius-xl: 1.25rem;
+    --radius-full: 999px;
+
+    --shadow-sm: 0 1px 2px rgb(20 20 23 / 6%), 0 1px 3px rgb(20 20 23 / 8%);
+    --shadow-md: 0 4px 12px rgb(20 20 23 / 8%), 0 2px 4px rgb(20 20 23 / 6%);
+    --shadow-lg: 0 12px 32px rgb(20 20 23 / 12%), 0 4px 8px rgb(20 20 23 / 6%);
+
+    /* ---- Motion ------------------------------------------------------- */
+    --duration-fast: 120ms;
+    --duration-base: 200ms;
+    --duration-slow: 350ms;
+    --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+    /* ---- Layout ------------------------------------------------------- */
+    --container-max: 1200px;
+    --container-narrow: 720px;
+    --gutter: clamp(1rem, 4vw, 2rem);
+    --nav-height: 4.5rem;
+    --z-nav: 100;
+    --z-overlay: 200;
+    --z-toast: 300;
+}

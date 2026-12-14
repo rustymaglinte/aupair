@@ -4,7 +4,6 @@ import Landing from './components/Landing';
 import Login from './components/Login';
 import Register from './components/Register';
 import NotFound from './components/NotFound';
-import "./App.css";
 
 const App = () => {
   return (

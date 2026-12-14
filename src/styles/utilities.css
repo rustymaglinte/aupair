@@ -1,0 +1,47 @@
+/* A few deliberate helpers — not a framework. */
+
+/* Centered, width-limited content column. */
+.container {
+    width: min(100% - 2 * var(--gutter), var(--container-max));
+    margin-inline: auto;
+}
+
+.container-narrow {
+    width: min(100% - 2 * var(--gutter), var(--container-narrow));
+    margin-inline: auto;
+}
+
+/* Hidden visually but still read by screen readers. */
+.visually-hidden {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Vertical rhythm: children spaced by --stack-gap. */
+.stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--stack-gap, var(--space-4));
+}
+
+/* Horizontal group that wraps: children spaced by --cluster-gap. */
+.cluster {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cluster-gap, var(--space-3));
+}
+
+/* Clears the fixed navbar on pages without the full-height hero. */
+.page {
+    padding-top: calc(var(--nav-height) + var(--space-8));
+    padding-bottom: var(--space-12);
+    min-height: 70vh;
+}

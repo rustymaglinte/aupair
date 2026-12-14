@@ -1,10 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router';
-import Container from 'react-bootstrap/Container';
-import Nav from 'react-bootstrap/Nav';
-import Navbar from 'react-bootstrap/Navbar';
-import Offcanvas from 'react-bootstrap/Offcanvas';
-import "./Navigation.css"
+import * as Dialog from '@radix-ui/react-dialog';
+import styles from './Navigation.module.css';
 
 const NAV_ITEMS = [
   { to: '/', label: 'HOME', end: true },
@@ -12,42 +9,62 @@ const NAV_ITEMS = [
   { to: '/register', label: 'REGISTER' },
 ];
 
+// Must match the `md` breakpoint used in Navigation.module.css.
+const DESKTOP_QUERY = '(min-width: 960px)';
+
+const linkClass = ({ isActive }) => (isActive ? `${styles.link} ${styles.active}` : styles.link);
+
+const NavLinks = ({ className, onNavigate }) => (
+  <ul role="list" className={className}>
+    {NAV_ITEMS.map(({ to, label, end }) => (
+      <li key={to}>
+        <NavLink to={to} end={end} className={linkClass} onClick={onNavigate}>{label}</NavLink>
+      </li>
+    ))}
+  </ul>
+);
+
 const Navigation = () => {
-  const [showOffcanvas, setShowOffcanvas] = useState(false);
-  const closeOffcanvas = () => setShowOffcanvas(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  // Close the mobile menu if the window grows to desktop width while it is open.
+  useEffect(() => {
+    const mq = window.matchMedia(DESKTOP_QUERY);
+    const onChange = (e) => e.matches && setMenuOpen(false);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   return (
-    <Navbar expand="md" className="custom-navbar" fixed="top">
-      <Container fluid className="nav-class">
-        <Navbar.Brand as={Link} to="/" className="custom-navbrand">Au Pair Central</Navbar.Brand>
-        <Navbar.Toggle
-          aria-controls="offcanvasNavbar"
-          onClick={() => setShowOffcanvas(!showOffcanvas)}
-        />
-        <Navbar.Offcanvas
-          id="offcanvasNavbar"
-          aria-labelledby="offcanvasNavbarLabel"
-          placement="end"
-          show={showOffcanvas}
-          onHide={closeOffcanvas}
-        >
-          <Offcanvas.Header closeButton>
-            <Offcanvas.Title id="offcanvasNavbarLabel" className="off-canvass">
-              Au Pair Central
-            </Offcanvas.Title>
-          </Offcanvas.Header>
-          <Offcanvas.Body>
-            <Nav className="justify-content-end flex-grow-1 pe-3">
-              {NAV_ITEMS.map(({ to, label, end }) => (
-                <Nav.Link key={to} as={NavLink} to={to} end={end} className="links" onClick={closeOffcanvas}>
-                  {label}
-                </Nav.Link>
-              ))}
-            </Nav>
-          </Offcanvas.Body>
-        </Navbar.Offcanvas>
-      </Container>
-    </Navbar>
+    <header className={styles.navbar}>
+      <nav className={styles.inner} aria-label="Main">
+        <Link to="/" className={styles.brand}>Au Pair Central</Link>
+
+        <NavLinks className={styles.desktopLinks} />
+
+        <Dialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
+          <Dialog.Trigger className={styles.toggle} aria-label="Open menu">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+              <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+          </Dialog.Trigger>
+          <Dialog.Portal>
+            <Dialog.Overlay className={styles.overlay} />
+            <Dialog.Content className={styles.panel} aria-describedby={undefined}>
+              <div className={styles.panelHeader}>
+                <Dialog.Title className={styles.panelTitle}>Au Pair Central</Dialog.Title>
+                <Dialog.Close className={styles.close} aria-label="Close menu">
+                  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                  </svg>
+                </Dialog.Close>
+              </div>
+              <NavLinks className={styles.panelLinks} onNavigate={() => setMenuOpen(false)} />
+            </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog.Root>
+      </nav>
+    </header>
   );
 }
 

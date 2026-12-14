@@ -4,9 +4,7 @@ import MissionAndVision from './MissionAndVision';
 const Landing = () => {
     return (
         <>
-            <div className="landing">
-                <Home />
-            </div>
+            <Home />
             <MissionAndVision />
         </>
     )

@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Container, Form, Button, Alert } from 'react-bootstrap';
 import { Link } from 'react-router';
 import { validateLogin, AUTH_UNAVAILABLE_MESSAGE } from '../utils/validation';
-import "./Auth.css";
+import AuthField from './AuthField';
+import styles from './Auth.module.css';
 
 const Login = () => {
     const [values, setValues] = useState({ email: '', password: '' });
@@ -25,42 +25,32 @@ const Login = () => {
     };
 
     return (
-        <Container className="page">
-            <div className="auth-card">
-                <h1 className="h4 text-center mb-4">Sign in</h1>
+        <div className="page container">
+            <div className={styles.card}>
+                <h1 className={styles.title}>Sign in</h1>
 
-                {submitted && <Alert variant="info">{AUTH_UNAVAILABLE_MESSAGE}</Alert>}
+                {submitted && <div role="status" className={styles.alert}>{AUTH_UNAVAILABLE_MESSAGE}</div>}
 
-                <Form noValidate onSubmit={handleSubmit}>
-                    <Form.Group className="mb-3" controlId="login-email">
-                        <Form.Label>Email address</Form.Label>
-                        <Form.Control
-                            type="email" name="email" autoComplete="email"
-                            value={values.email} onChange={handleChange} isInvalid={!!errors.email}
-                        />
-                        <Form.Control.Feedback type="invalid">{errors.email}</Form.Control.Feedback>
-                    </Form.Group>
+                <form noValidate onSubmit={handleSubmit}>
+                    <AuthField
+                        id="login-email" label="Email address" type="email" name="email" autoComplete="email"
+                        value={values.email} onChange={handleChange} error={errors.email}
+                    />
+                    <AuthField
+                        id="login-password" label="Password" type="password" name="password" autoComplete="current-password"
+                        value={values.password} onChange={handleChange} error={errors.password}
+                    />
+                    <button type="submit" className={styles.submit}>Sign in</button>
+                </form>
 
-                    <Form.Group className="mb-4" controlId="login-password">
-                        <Form.Label>Password</Form.Label>
-                        <Form.Control
-                            type="password" name="password" autoComplete="current-password"
-                            value={values.password} onChange={handleChange} isInvalid={!!errors.password}
-                        />
-                        <Form.Control.Feedback type="invalid">{errors.password}</Form.Control.Feedback>
-                    </Form.Group>
-
-                    <Button type="submit" className="mb-4 w-100 auth-button">Sign in</Button>
-                </Form>
-
-                <p className="text-center">
-                    Not a member? <Link to="/register" className="auth-switch-link">Register</Link>
+                <p className={styles.footerText}>
+                    Not a member? <Link to="/register" className={styles.switchLink}>Register</Link>
                 </p>
-                <p className="text-center">
+                <p className={styles.footerText}>
                     <Link to="/">Back to Home</Link>
                 </p>
             </div>
-        </Container>
+        </div>
     );
 }
 

@@ -1,0 +1,126 @@
+@layer components {
+    .navbar {
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: var(--z-nav);
+        background: var(--legacy-nav-bg);
+    }
+
+    .inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: var(--nav-height);
+        margin-inline: 10%;
+    }
+
+    .brand {
+        font-family: var(--font-display);
+        font-style: italic;
+        font-size: 1.4rem;
+        color: var(--legacy-nav-link);
+        text-decoration: none;
+
+        @media (min-width: 960px) {
+            font-size: 2rem;
+        }
+    }
+
+    .desktopLinks {
+        display: none;
+
+        @media (min-width: 960px) {
+            display: flex;
+            gap: var(--space-8);
+        }
+    }
+
+    .link {
+        color: var(--legacy-nav-link);
+        text-decoration: none;
+
+        &:hover,
+        &.active {
+            color: var(--legacy-nav-link-active);
+        }
+    }
+
+    .toggle {
+        display: grid;
+        place-items: center;
+        padding: var(--space-1) var(--space-3);
+        color: var(--legacy-nav-link);
+        background: transparent;
+        border: 1px solid color-mix(in srgb, var(--legacy-nav-link) 50%, transparent);
+        border-radius: var(--radius-md);
+
+        @media (min-width: 960px) {
+            display: none;
+        }
+    }
+
+    /* ---- Mobile menu panel -------------------------------------------- */
+    .overlay {
+        position: fixed;
+        inset: 0;
+        z-index: var(--z-overlay);
+        background: var(--color-overlay);
+        animation: fade-in var(--duration-base) var(--ease-out);
+    }
+
+    .panel {
+        position: fixed;
+        inset: 0 0 0 auto;
+        z-index: var(--z-overlay);
+        width: min(400px, 85vw);
+        padding: var(--space-4);
+        background: var(--color-surface);
+        box-shadow: var(--shadow-lg);
+        animation: slide-in var(--duration-slow) var(--ease-out);
+    }
+
+    .panelHeader {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: var(--space-4);
+    }
+
+    .panelTitle {
+        font-family: var(--font-display);
+        font-size: var(--text-xl);
+        font-weight: var(--weight-regular);
+        margin: 0;
+    }
+
+    .close {
+        display: grid;
+        place-items: center;
+        padding: var(--space-1);
+        color: var(--color-text-muted);
+        background: none;
+        border: 0;
+    }
+
+    .panelLinks {
+        .link {
+            display: block;
+            padding: var(--space-3) 0;
+            color: var(--color-text);
+            border-bottom: 1px solid var(--color-border);
+
+            &:hover,
+            &.active {
+                color: var(--legacy-nav-link-active);
+            }
+        }
+    }
+
+    @keyframes fade-in {
+        from { opacity: 0; }
+    }
+
+    @keyframes slide-in {
+        from { transform: translateX(100%); }
+    }
+}
