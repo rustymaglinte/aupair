@@ -1,19 +1,22 @@
-.login {
+.auth-card {
     font-family: 'Raleway', sans-serif;
+    max-width: 480px;
+    margin: 0 auto;
 }
 
-.button {
+.auth-button {
     background-color: #0dcaf0;
     border-color: #0dcaf0;
-    
+    color: #000;
 }
 
-.button:hover {
+.auth-button:hover,
+.auth-button:focus {
     background-color: aqua;
     border-color: aqua;
     color: #000;
 }
 
-.register {
+.auth-switch-link {
     font-weight: bold;
 }

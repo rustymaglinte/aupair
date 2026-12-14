@@ -1,12 +1,13 @@
-import React from "react";
 import { Container, Row, Col, Button } from "react-bootstrap";
 import { Link } from "react-router-dom";
 
 import "./Home.css";
 
+// "Find Au Pair" is for host families and "Find Host" is for au pairs,
+// so each button pre-selects the matching role on the sign-up form.
 const Home = () => {
     return (
-        <div className="home-container" id="home">
+        <div className="home-container">
             <Container className="home-content">
                 <Row>
                     <Col>
@@ -16,21 +17,15 @@ const Home = () => {
                 </Row>
                 <Row className="button-row">
                     <Col md={6} className="button-col1">
-                        <Link to="/login">
-                            <Button variant="light" className="home-button1">Find Au Pair</Button>
-                        </Link>
+                        <Button as={Link} to="/register?role=family" variant="light" className="home-button1">Find Au Pair</Button>
                     </Col>
                     <Col md={6} className="button-col2">
-                        <Link to="/login">
-                            <Button variant="info" className="home-button2">Find Host</Button>
-                        </Link>
+                        <Button as={Link} to="/register?role=aupair" variant="info" className="home-button2">Find Host</Button>
                     </Col>
                 </Row>
                 <Row className="button-row">
-                    <Col className="">
-                        <Link to="/register">
-                            <Button variant="info" className="button-row1">I want to Register</Button>
-                        </Link>
+                    <Col>
+                        <Button as={Link} to="/register" variant="info" className="button-row1">I want to Register</Button>
                     </Col>
                 </Row>
             </Container>

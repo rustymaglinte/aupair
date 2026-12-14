@@ -1,49 +1,110 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { Container, Form, Button, Alert, Row, Col } from 'react-bootstrap';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
-  MDBContainer,
-  MDBTabs,
-  MDBTabsItem,
-  MDBTabsLink,
-  MDBTabsContent,
-  MDBTabsPane,
-  MDBBtn,
-  MDBIcon,
-  MDBInput,
-  MDBCheckbox
-}
-  from 'mdb-react-ui-kit';
+  validateRegister, ROLES, MIN_PASSWORD_LENGTH, AUTH_UNAVAILABLE_MESSAGE,
+} from '../utils/validation';
+import "./Auth.css";
 
+const TEXT_FIELDS = [
+  { name: 'email', label: 'Email', type: 'email', autoComplete: 'email' },
+  {
+    name: 'password', label: 'Password', type: 'password', autoComplete: 'new-password',
+    hint: `At least ${MIN_PASSWORD_LENGTH} characters.`,
+  },
+  { name: 'confirmPassword', label: 'Confirm Password', type: 'password', autoComplete: 'new-password' },
+];
 
 const Register = () => {
+  // ?role=aupair or ?role=family pre-selects the role (set by the "Find" buttons).
+  const [searchParams] = useSearchParams();
+  const initialRole = ROLES[searchParams.get('role')] ? searchParams.get('role') : '';
+
+  const [values, setValues] = useState({
+    role: initialRole, firstName: '', lastName: '', email: '', password: '', confirmPassword: '',
+  });
+  const [errors, setErrors] = useState({});
+  const [submitted, setSubmitted] = useState(false);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setValues((v) => ({ ...v, [name]: value }));
+    setErrors((errs) => ({ ...errs, [name]: undefined }));
+    setSubmitted(false);
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const found = validateRegister(values);
+    setErrors(found);
+    // TODO: call the sign-up API here once a backend exists.
+    setSubmitted(Object.keys(found).length === 0);
+  };
 
   return (
-    <MDBContainer className="p-3 my-5 d-flex flex-column w-50 login">
+    <Container className="page">
+      <div className="auth-card">
+        <h1 className="h4 text-center mb-4">Sign up</h1>
 
-      <MDBTabsContent>
+        {submitted && <Alert variant="info">{AUTH_UNAVAILABLE_MESSAGE}</Alert>}
 
-        <div className="text-center mb-3">
-          <p>Sign up:</p>
+        <Form noValidate onSubmit={handleSubmit}>
+          <Form.Group className="mb-3">
+            <Form.Label as="legend" className="fs-6">I am a…</Form.Label>
+            <div>
+              {Object.entries(ROLES).map(([value, label]) => (
+                <Form.Check
+                  key={value} inline type="radio" name="role" id={`role-${value}`}
+                  value={value} label={label}
+                  checked={values.role === value} onChange={handleChange} isInvalid={!!errors.role}
+                />
+              ))}
+            </div>
+            {errors.role && <div className="invalid-feedback d-block">{errors.role}</div>}
+          </Form.Group>
 
-        </div>
+          <Row>
+            <Form.Group as={Col} sm={6} className="mb-3" controlId="register-firstName">
+              <Form.Label>First Name</Form.Label>
+              <Form.Control
+                name="firstName" autoComplete="given-name"
+                value={values.firstName} onChange={handleChange} isInvalid={!!errors.firstName}
+              />
+              <Form.Control.Feedback type="invalid">{errors.firstName}</Form.Control.Feedback>
+            </Form.Group>
+            <Form.Group as={Col} sm={6} className="mb-3" controlId="register-lastName">
+              <Form.Label>Last Name</Form.Label>
+              <Form.Control
+                name="lastName" autoComplete="family-name"
+                value={values.lastName} onChange={handleChange} isInvalid={!!errors.lastName}
+              />
+              <Form.Control.Feedback type="invalid">{errors.lastName}</Form.Control.Feedback>
+            </Form.Group>
+          </Row>
 
-        <MDBInput wrapperClass='mb-4' label='First Name' id='form1' type='text' />
-        <MDBInput wrapperClass='mb-4' label='Last Name' id='form1' type='text' />
-        <MDBInput wrapperClass='mb-4' label='Email' id='form1' type='email' />
-        <MDBInput wrapperClass='mb-4' label='Password' id='form1' type='password' />
-        <MDBInput wrapperClass='mb-4' label='Confirm Password' id='form1' type='password' />
+          {TEXT_FIELDS.map(({ name, label, type, autoComplete, hint }) => (
+            <Form.Group key={name} className="mb-3" controlId={`register-${name}`}>
+              <Form.Label>{label}</Form.Label>
+              <Form.Control
+                type={type} name={name} autoComplete={autoComplete}
+                value={values[name]} onChange={handleChange} isInvalid={!!errors[name]}
+              />
+              {hint && !errors[name] && <Form.Text muted>{hint}</Form.Text>}
+              <Form.Control.Feedback type="invalid">{errors[name]}</Form.Control.Feedback>
+            </Form.Group>
+          ))}
 
-        <MDBBtn className="mb-4 w-100 button">Sign up</MDBBtn>
-        <p className="text-center">Already a member?<span> </span>
-          <Link to="/login" className='register'> Login </Link>
+          <Button type="submit" className="mt-2 mb-4 w-100 auth-button">Sign up</Button>
+        </Form>
+
+        <p className="text-center">
+          Already a member? <Link to="/login" className="auth-switch-link">Login</Link>
         </p>
         <p className="text-center">
-          <Link to="/"> Back to Home </Link>
+          <Link to="/">Back to Home</Link>
         </p>
-
-      </MDBTabsContent>
-
-    </MDBContainer>
+      </div>
+    </Container>
   );
 }
 
