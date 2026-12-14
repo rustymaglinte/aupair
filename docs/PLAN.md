@@ -46,7 +46,7 @@ Goal: turn the landing page into a polished, interactive, **Filipino-first** au 
 2. Remove `bootstrap` and `react-bootstrap`; rebuild the existing components in plain CSS so the site looks the same as before.
 3. Global CSS in `src/styles/`:
    - `reset.css` — small modern reset
-   - `tokens.css` — colors (Araw gold, Dagat blue, coral, sand, neutrals, success/warning/danger), fonts, fluid type scale, spacing, radii, shadows, motion, breakpoints
+   - `tokens.css` — colors, fonts, fluid type scale, spacing, radii, shadows, motion, breakpoints. (Phase 0 used a blue/gold palette; Phase 1 replaced it with the site's original orange, cyan and black.)
    - `base.css` — element defaults, focus rings, reduced motion
    - `utilities.css` — a few helpers (`.container`, `.visually-hidden`, `.stack`, `.cluster`)
    - `@layer reset, tokens, base, components, utilities` sets precedence without `!important`
@@ -79,8 +79,10 @@ Needed from owner: logo (or a temporary text logo), photos with usage rights. Un
 
 **Done when:** Lighthouse mobile ≥ 90 for performance and accessibility, every visible string translated, usable at 390 px width.
 
-**Result:** Lighthouse mobile, every page: performance 94–100, accessibility 100, best practices 100, SEO 100 (Filipino home page 99/100/100/100). Translation coverage is enforced by `npm test`.
-Not done in this phase: photos (an illustrated hero is used until owner photos exist); per-page social previews (crawlers only see the static tags in `index.html`).
+**Theme decision:** the first Phase 1 redesign (illustrated blue/gold hero, new wording) moved too far from the original site. At the owner's request it was re-themed to the original look while keeping the new pages and sections: the original photo hero with dark overlay, "A Home Away from Home:" headline, orange **Find Au Pair** / cyan **Find Host** / outlined **I want to Register** buttons, near-black navbar with uppercase links, Mission & Vision under the hero, light gray footer, and "Sign in" / "Sign up" wording.
+
+**Result:** Lighthouse mobile, every page: performance 95–100, accessibility 100, best practices 100, SEO 100. Translation coverage is enforced by `npm test`.
+Carried to Phase 5: preload the header photo (pages with the photo header reach LCP at ~2.6 s vs 1.4 s), self-host fonts, code-split routes (JS is 469 KB, 152 KB gzipped). Per-page social previews aren't possible without server rendering; crawlers see the static tags in `index.html`.
 
 ## Phase 2 — Filipino-first guides (L)
 

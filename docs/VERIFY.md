@@ -28,7 +28,7 @@ When a country fact is confirmed, set `lastVerified` to the date and `needsVerif
 
 ## 3. Business claims (owner decisions)
 
-- [ ] **"Free for au pairs"**: shown in the hero, FAQ and sign-up ("Create your free account"). Confirm this is the pricing model.
+- [ ] **"Free"**: the FAQ says the site is free for au pairs, and the closing band says "Create your free profile". Confirm this is the pricing model.
 - [ ] **"Based in Manila"**: About page and footer.
 - [ ] **Contact email** `aupaircentral@gmail.com`: set in [`src/config.js`](../src/config.js).
 - [ ] **Social media links**: none are shown until URLs are added in [`src/components/Footer.jsx`](../src/components/Footer.jsx).
@@ -37,7 +37,7 @@ When a country fact is confirmed, set `lastVerified` to the date and `needsVerif
 ## 4. Sample content to replace
 
 - [ ] The three **stories** on the landing page are fictional and labelled "Sample". Replace them with real, consented stories.
-- [ ] The **hero preview** (Maria, the Jensen family) is decorative and hidden from screen readers. Keep it or swap in real product screenshots later.
+- [ ] The **hero photo** (`src/images/home.webp`) is the site's original image. Confirm you have the rights to use it.
 
 ## 5. Translations
 
