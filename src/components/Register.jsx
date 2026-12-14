@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Container, Form, Button, Alert, Row, Col } from 'react-bootstrap';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router';
 import {
   validateRegister, ROLES, MIN_PASSWORD_LENGTH, AUTH_UNAVAILABLE_MESSAGE,
 } from '../utils/validation';

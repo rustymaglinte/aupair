@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Container, Form, Button, Alert } from 'react-bootstrap';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { validateLogin, AUTH_UNAVAILABLE_MESSAGE } from '../utils/validation';
 import "./Auth.css";
 
