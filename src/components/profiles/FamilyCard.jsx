@@ -50,7 +50,7 @@ const FamilyCard = ({ family, country, layout = 'grid' }) => {
       <div className={styles.cardFoot}>
         <div className={styles.badges}>
           <OfferBadge family={family} country={country} />
-          <Badge>{t('profile:sample')}</Badge>
+          {family.isSample !== false && <Badge>{t('profile:sample')}</Badge>}
         </div>
         <Link to={`/families/${family.id}`} className={styles.viewLink} state={from} aria-hidden="true" tabIndex={-1}>{t('card.view')}</Link>
       </div>

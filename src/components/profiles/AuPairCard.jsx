@@ -46,7 +46,7 @@ const AuPairCard = ({ profile, layout = 'grid' }) => {
       </div>
 
       <div className={styles.cardFoot}>
-        <Badge>{t('profile:sample')}</Badge>
+        {profile.isSample !== false && <Badge>{t('profile:sample')}</Badge>}
         <Link to={`/au-pairs/${profile.id}`} className={styles.viewLink} state={from} aria-hidden="true" tabIndex={-1}>{t('card.view')}</Link>
       </div>
     </Card>

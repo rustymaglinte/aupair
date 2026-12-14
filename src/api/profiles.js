@@ -4,14 +4,20 @@ import { stories } from '../data/stories';
 import { exchangeRates } from '../data/exchangeRates';
 import { searchAuPairs, searchFamilies } from '../features/browse/browse';
 import { mockRequest } from './client';
+import { getPublishedOwnProfile } from './myProfile';
+
+const withOwn = (list, role) => {
+  const own = getPublishedOwnProfile();
+  return own?.role === role ? [own, ...list.filter((x) => x.id !== own.id)] : list;
+};
 
 /** Au pairs matching URL-style filters (see features/browse). */
-export const getAuPairs = (filters, { signal } = {}) => mockRequest(() => searchAuPairs(auPairs, filters), { signal });
-export const getAuPair = (id, { signal } = {}) => mockRequest(() => auPairs.find((p) => p.id === id), { signal });
+export const getAuPairs = (filters, { signal } = {}) => mockRequest(() => searchAuPairs(withOwn(auPairs, 'aupair'), filters), { signal });
+export const getAuPair = (id, { signal } = {}) => mockRequest(() => withOwn(auPairs, 'aupair').find((p) => p.id === id), { signal });
 
 export const getFamilies = (filters, { signal } = {}) =>
-  mockRequest(() => searchFamilies(families, filters, exchangeRates.rates), { signal });
-export const getFamily = (id, { signal } = {}) => mockRequest(() => families.find((f) => f.id === id), { signal });
+  mockRequest(() => searchFamilies(withOwn(families, 'family'), filters, exchangeRates.rates), { signal });
+export const getFamily = (id, { signal } = {}) => mockRequest(() => withOwn(families, 'family').find((f) => f.id === id), { signal });
 
 /** Profiles by id, in the given order, skipping unknown ids (used by the shortlist). */
 export const getProfilesByIds = ({ aupairs = [], families: familyIds = [] }, { signal } = {}) =>
