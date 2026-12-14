@@ -41,3 +41,11 @@ export function formatApproxPhp(amount, lang = 'en') {
   if (amount == null) return '';
   return formatMoney(Math.round(amount / 100) * 100, 'PHP', lang);
 }
+
+/** Formats a 'YYYY-MM' month, e.g. "March 2027". */
+export function formatMonth(yearMonth, lang = 'en') {
+  if (!yearMonth) return '';
+  const date = new Date(`${yearMonth}-01T00:00:00`);
+  if (Number.isNaN(date.getTime())) return yearMonth;
+  return new Intl.DateTimeFormat(LOCALES[lang] ?? LOCALES.en, { month: 'long', year: 'numeric' }).format(date);
+}

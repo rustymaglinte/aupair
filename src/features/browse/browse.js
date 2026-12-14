@@ -6,6 +6,8 @@
 import { toPhp } from '../../utils/currency';
 
 export const REGIONS = ['luzon', 'visayas', 'mindanao'];
+// Languages offered as a filter: Philippine languages first, then others au pairs list.
+export const AU_PAIR_LANGUAGES = ['tl', 'ceb', 'hil', 'ilo', 'bik', 'war', 'pam', 'cbk', 'fil-sign', 'en', 'da', 'sv', 'de'];
 export const AGE_BANDS = { '18-22': [18, 22], '23-26': [23, 26], '27-30': [27, 30] };
 export const MIN_EXPERIENCE = ['1', '2', '3', '5'];
 export const KID_GROUPS = ['baby', 'toddler', 'school', 'teen'];

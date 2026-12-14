@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatApproxPhp, formatDate, formatMoney, toPhp } from './currency';
+import { formatApproxPhp, formatDate, formatMoney, formatMonth, toPhp } from './currency';
 
 const rates = { EUR: 60, NOK: 5 };
 
@@ -32,6 +32,11 @@ describe('formatting', () => {
     expect(formatDate('2026-12-14', 'en')).toMatch(/14 December 2026|December 14, 2026/);
     expect(formatDate('2026-12-14', 'fil')).toMatch(/2026/);
     expect(formatDate(null)).toBe('');
+  });
+
+  it('formats year-month values', () => {
+    expect(formatMonth('2027-03', 'en')).toMatch(/March 2027/);
+    expect(formatMonth('')).toBe('');
   });
 
   it('rounds approximate pesos to the nearest hundred', () => {
