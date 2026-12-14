@@ -82,6 +82,18 @@
         }
     }
 
+    /* For dark backgrounds such as the hero. */
+    .onDark {
+        color: var(--color-text-inverse);
+        background: transparent;
+        border-color: color-mix(in srgb, var(--gray-0) 60%, transparent);
+
+        &:hover:not(:disabled) {
+            background: color-mix(in srgb, var(--gray-0) 12%, transparent);
+            border-color: var(--gray-0);
+        }
+    }
+
     .danger {
         color: var(--color-text-inverse);
         background: var(--color-danger);

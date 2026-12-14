@@ -4,7 +4,7 @@ import styles from './Button.module.css';
 
 /**
  * Button, or any element styled as one via `as` (e.g. `as={Link}`).
- * variant: primary | accent | secondary | ghost | danger
+ * variant: primary | accent | secondary | ghost | danger | onDark
  * size: sm | md | lg
  */
 const Button = forwardRef(function Button(

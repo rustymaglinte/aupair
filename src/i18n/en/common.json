@@ -23,5 +23,26 @@
     "findHost": "Find Host",
     "contact": "Contact",
     "location": "Manila, Philippines"
+  },
+  "status": {
+    "open": "Open",
+    "restricted": "Restricted",
+    "suspended": "Suspended",
+    "not_available": "No au pair visa"
+  },
+  "verification": {
+    "unverified": "Not yet verified",
+    "verified": "Verified {{date}}",
+    "source": "Source",
+    "sources": "Sources",
+    "opensInNewTab": "(opens in a new tab)"
+  },
+  "comingSoon": "Coming soon",
+  "sample": "Sample",
+  "cta": {
+    "aupair": "I'm an au pair",
+    "family": "We're a host family",
+    "joinFree": "Join free",
+    "learnMore": "Learn more"
   }
 }

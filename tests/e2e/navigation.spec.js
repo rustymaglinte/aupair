@@ -12,7 +12,7 @@ async function openNavIfCollapsed(page) {
 
 test('main navigation reaches every page', async ({ page }) => {
   await page.goto('./');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('A Home Away from Home:');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your home away from home starts here');
 
   await (await openNavIfCollapsed(page)).getByRole('link', { name: 'LOGIN', exact: true }).click();
   await expect(page).toHaveURL(/\/login$/);
@@ -27,11 +27,11 @@ test('main navigation reaches every page', async ({ page }) => {
 
 test('hero buttons pre-select the matching role', async ({ page }) => {
   await page.goto('./');
-  await page.getByRole('link', { name: 'Find Au Pair' }).first().click();
+  await page.getByRole('link', { name: "We're a host family" }).first().click();
   await expect(page.getByLabel('Host family')).toBeChecked();
 
   await page.goto('./');
-  await page.getByRole('link', { name: 'Find Host' }).first().click();
+  await page.getByRole('link', { name: "I'm an au pair" }).first().click();
   await expect(page.getByLabel('Au pair')).toBeChecked();
 });
 

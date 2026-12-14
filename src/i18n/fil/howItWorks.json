@@ -1,0 +1,46 @@
+{
+  "steps": {
+    "aupair": [
+      {
+        "title": "Gumawa ng profile",
+        "text": "Ibahagi ang iyong karanasan sa pag-aalaga ng bata, ang mga wikang alam mo, at isang maikling video introduction."
+      },
+      {
+        "title": "Kilalanin ang mga pamilya",
+        "text": "Mag-message sa mga host family at makipag-video call nang hindi bababa sa tatlong beses bago magdesisyon."
+      },
+      {
+        "title": "Magkasundo sa patas na kontrata",
+        "text": "Siguraduhing umaabot sa legal na minimum ng bansa ang pocket money, at ipasertipika ang kontrata sa embahada ng Pilipinas."
+      },
+      {
+        "title": "Maghanda at lumipad",
+        "text": "Mag-apply ng visa, magparehistro sa CFO, dumalo sa Country Familiarization Seminar, at maghanda sa pag-alis."
+      }
+    ],
+    "family": [
+      {
+        "title": "Ikuwento ang inyong pamilya",
+        "text": "Ilarawan ang inyong tahanan, ang mga bata, at ang uri ng tulong na kailangan ninyo."
+      },
+      {
+        "title": "Kilalanin ang mga Pilipinong au pair",
+        "text": "Mag-browse ng mga profile, manood ng mga video introduction, at mag-message sa mga au pair na gusto ninyo."
+      },
+      {
+        "title": "Mag-video call at pumili",
+        "text": "Kilalanin ang isa't isa sa ilang video call bago mag-alok."
+      },
+      {
+        "title": "Pumirma at salubungin",
+        "text": "Magkasundo sa kontratang sumusunod sa patakaran ng inyong bansa, at salubungin ang inyong au pair sa inyong tahanan."
+      }
+    ]
+  },
+  "tabs": {
+    "label": "Para kanino ito?",
+    "aupair": "Para sa au pair",
+    "family": "Para sa host family"
+  },
+  "stepLabel": "Hakbang {{n}}"
+}

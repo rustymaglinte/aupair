@@ -1,0 +1,263 @@
+@layer components {
+    .more {
+        display: flex;
+        justify-content: center;
+        margin-top: var(--space-10);
+    }
+
+    /* ---- Why ------------------------------------------------------------ */
+    .features {
+        display: grid;
+        gap: var(--space-6);
+        padding: 0;
+        list-style: none;
+
+        @media (width >= 640px) {
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--space-8) var(--space-10);
+        }
+    }
+
+    .feature {
+        display: flex;
+        gap: var(--space-4);
+    }
+
+    .featureIcon {
+        display: grid;
+        flex-shrink: 0;
+        place-items: center;
+        width: 3rem;
+        height: 3rem;
+        font-size: var(--text-xl);
+        color: var(--araw-700);
+        background: var(--color-accent-subtle);
+        border-radius: var(--radius-md);
+    }
+
+    .featureTitle {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2);
+        margin-bottom: var(--space-2);
+        font-size: var(--text-xl);
+    }
+
+    .featureText {
+        margin: 0;
+        line-height: var(--leading-relaxed);
+        color: var(--color-text-muted);
+    }
+
+    /* ---- Countries ------------------------------------------------------- */
+    .countries {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+        gap: var(--space-5);
+        padding: 0;
+        list-style: none;
+
+        > li {
+            display: flex;
+            flex-direction: column;
+
+            > * {
+                flex: 1;
+            }
+        }
+    }
+
+    .countrySkeleton {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3);
+        min-height: 12rem;
+    }
+
+    .error {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--space-3);
+        text-align: center;
+
+        p {
+            margin: 0;
+        }
+    }
+
+    .disclaimer {
+        max-width: 44rem;
+        margin: var(--space-8) auto 0;
+        font-size: var(--text-sm);
+        text-align: center;
+        color: var(--color-text-muted);
+    }
+
+    /* ---- Safety ---------------------------------------------------------- */
+    .flags {
+        display: grid;
+        gap: var(--space-5);
+        padding: 0;
+        list-style: none;
+
+        @media (width >= 960px) {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    .flag {
+        padding: var(--space-6);
+        background: var(--color-highlight-subtle);
+        border: 1px solid var(--coral-100);
+        border-radius: var(--radius-lg);
+    }
+
+    .flagIcon {
+        display: grid;
+        place-items: center;
+        width: 3rem;
+        height: 3rem;
+        margin-bottom: var(--space-4);
+        font-size: var(--text-xl);
+        color: var(--color-text-inverse);
+        background: var(--coral-600);
+        border-radius: 50%;
+    }
+
+    .flagTitle {
+        margin-bottom: var(--space-2);
+        font-size: var(--text-xl);
+    }
+
+    .flagText {
+        margin: 0;
+        line-height: var(--leading-relaxed);
+        color: var(--gray-700);
+    }
+
+    .report {
+        max-width: 44rem;
+        margin: var(--space-8) auto 0;
+        text-align: center;
+        color: var(--color-text-muted);
+
+        a {
+            font-weight: var(--weight-bold);
+            color: var(--color-primary);
+        }
+    }
+
+    /* ---- Stories --------------------------------------------------------- */
+
+    /* Swipeable row on phones, three columns on desktop. */
+    .stories {
+        display: grid;
+        grid-auto-columns: min(85%, 22rem);
+        grid-auto-flow: column;
+        gap: var(--space-4);
+        padding: 0 0 var(--space-4);
+        margin: 0;
+        overflow-x: auto;
+        list-style: none;
+        scroll-snap-type: x mandatory;
+        overscroll-behavior-x: contain;
+
+        @media (width >= 960px) {
+            grid-auto-flow: row;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-6);
+            overflow: visible;
+        }
+    }
+
+    .storyItem {
+        display: flex;
+        scroll-snap-align: start;
+    }
+
+    .story {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: var(--space-4);
+        margin: 0;
+    }
+
+    .quoteIcon {
+        font-size: var(--text-2xl);
+        color: var(--araw-500);
+    }
+
+    .quote {
+        flex: 1;
+        margin: 0;
+        font-size: var(--text-lg);
+        line-height: var(--leading-relaxed);
+    }
+
+    .author {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        font-size: var(--text-sm);
+    }
+
+    .authorText {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+    }
+
+    .authorMeta {
+        color: var(--color-text-muted);
+    }
+
+    .sampleBadge {
+        align-self: flex-start;
+    }
+
+    .note {
+        margin: var(--space-4) 0 0;
+        font-size: var(--text-sm);
+        text-align: center;
+        color: var(--color-text-subtle);
+    }
+
+    /* ---- Final call to action -------------------------------------------- */
+    .cta {
+        padding-block: var(--space-16);
+        color: var(--color-text-inverse);
+        background:
+            radial-gradient(circle at 50% 120%, color-mix(in srgb, var(--araw-400) 30%, transparent), transparent 55%),
+            var(--dagat-900);
+    }
+
+    .ctaInner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .ctaTitle {
+        margin-bottom: var(--space-3);
+        font-size: var(--text-4xl);
+        text-wrap: balance;
+    }
+
+    .ctaText {
+        max-width: 34rem;
+        margin-bottom: var(--space-8);
+        font-size: var(--text-lg);
+        color: var(--dagat-100);
+    }
+
+    .ctaActions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: var(--space-3);
+    }
+}

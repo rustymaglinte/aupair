@@ -1,0 +1,128 @@
+{
+  "meta": {
+    "description": "Au Pair Central connects Filipino au pairs with host families abroad, and guides you through every step from the first video call to departure."
+  },
+  "hero": {
+    "eyebrow": "Made for Filipino au pairs",
+    "title": "Your home away from home starts here",
+    "lead": "Au Pair Central connects Filipino au pairs with caring host families abroad, and guides you through every step, from your first video call to your CFO seminar.",
+    "trust": [
+      "Free for au pairs",
+      "Follows official CFO and embassy steps",
+      "In English and Filipino"
+    ],
+    "preview": {
+      "profileName": "Maria, 24",
+      "profileMeta": "Iloilo · Hiligaynon, Tagalog, English",
+      "profileTags": [
+        "Childcare",
+        "Cooking",
+        "Swimming"
+      ],
+      "videoIntro": "Video intro",
+      "journeyTitle": "Your journey",
+      "journeyProgress": "5 of 8 steps",
+      "journeySteps": [
+        "Contract certified by the embassy",
+        "Visa approved",
+        "CFO seminar"
+      ],
+      "messageFrom": "The Jensen family · Oslo",
+      "message": "Hi Maria! We'd love to have a video call this weekend."
+    }
+  },
+  "how": {
+    "eyebrow": "How it works",
+    "title": "A clear path, for au pairs and families",
+    "intro": "Whether you're starting your journey from the Philippines or welcoming an au pair into your home, here's what to expect.",
+    "cta": "See the full guide"
+  },
+  "why": {
+    "eyebrow": "Why Au Pair Central",
+    "title": "Built around the Filipino journey",
+    "intro": "Big au pair sites are made for everyone. We focus on what Filipino au pairs actually go through.",
+    "features": [
+      {
+        "title": "Step-by-step journey tracker",
+        "text": "From your first video call to the CFO seminar and departure, see exactly what to do next.",
+        "soon": true
+      },
+      {
+        "title": "Country rules for Filipinos",
+        "text": "Which countries accept Filipino au pairs right now, the minimum pocket money, and what each embassy requires.",
+        "soon": true
+      },
+      {
+        "title": "Scam protection",
+        "text": "Learn the warning signs, check any offer, and know who to contact if something feels wrong.",
+        "soon": true
+      },
+      {
+        "title": "English and Filipino",
+        "text": "Read everything in the language you're most comfortable with.",
+        "soon": false
+      }
+    ]
+  },
+  "countries": {
+    "eyebrow": "Destinations",
+    "title": "Where can Filipino au pairs go?",
+    "intro": "Rules change often, and some countries limit or pause au pair contracts for Filipinos. Here's a snapshot.",
+    "disclaimer": "Always confirm with the Philippine embassy and the CFO before you sign anything. Full guides for every country are coming soon.",
+    "error": "We couldn't load the countries.",
+    "retry": "Try again"
+  },
+  "safety": {
+    "eyebrow": "Stay safe",
+    "title": "Know the red flags",
+    "intro": "Scammers target Filipinos looking for au pair placements. These are the most common warning signs.",
+    "flags": [
+      {
+        "title": "They ask you for money",
+        "text": "A host family should never ask you to send them money, whether for \"processing\", a ticket deposit or anything else."
+      },
+      {
+        "title": "The offer looks too good",
+        "text": "Unusually high pocket money, no video call, or pressure to decide quickly are common signs of a scam."
+      },
+      {
+        "title": "A UK offer or a tourist visa",
+        "text": "The UK has no au pair visa for Filipinos, and you should never travel on a tourist visa to work as an au pair."
+      }
+    ],
+    "report": "If something feels wrong, stop and ask. You can report suspicious offers to the Department of Migrant Workers (DMW).",
+    "reportLink": "Visit the DMW website"
+  },
+  "stories": {
+    "eyebrow": "Stories",
+    "title": "Families across the sea",
+    "intro": "What au pairs and host families say about the experience.",
+    "note": "These are sample stories to show the format. Real stories will replace them.",
+    "items": [
+      {
+        "quote": "I was nervous about living so far from home, but my host family made me feel like a big sister from day one. We still video-call every Sunday.",
+        "name": "Ana, 25",
+        "meta": "From Cebu, au pair in Norway"
+      },
+      {
+        "quote": "We wanted someone who would truly become part of our family. Our au pair taught our kids Tagalog songs, and now they ask to visit the Philippines.",
+        "name": "The Andersen family",
+        "meta": "Host family in Bergen"
+      },
+      {
+        "quote": "My advice: ask lots of questions on your video calls, read your contract carefully, and never pay anyone to get a placement.",
+        "name": "Joy, 23",
+        "meta": "From Davao, au pair in Belgium"
+      }
+    ]
+  },
+  "faq": {
+    "eyebrow": "Questions",
+    "title": "Frequently asked questions",
+    "more": "See all questions"
+  },
+  "cta": {
+    "title": "Ready to start your journey?",
+    "text": "Create your free profile in a few minutes. Families and au pairs are waiting to meet you."
+  }
+}

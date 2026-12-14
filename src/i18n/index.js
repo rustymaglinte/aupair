@@ -1,7 +1,14 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import enCommon from './en/common.json';
-import filCommon from './fil/common.json';
+
+// Every src/i18n/<language>/<namespace>.json file is bundled automatically.
+const files = import.meta.glob('./*/*.json', { eager: true, import: 'default' });
+const resources = {};
+for (const [path, strings] of Object.entries(files)) {
+  const [, lng, ns] = path.match(/^\.\/([^/]+)\/([^/]+)\.json$/);
+  resources[lng] ??= {};
+  resources[lng][ns] = strings;
+}
 
 export const LANGUAGES = ['en', 'fil'];
 const STORAGE_KEY = 'apc-language';
@@ -17,10 +24,7 @@ const save = (lng) => {
 const saved = readSaved();
 
 i18n.use(initReactI18next).init({
-  resources: {
-    en: { common: enCommon },
-    fil: { common: filCommon },
-  },
+  resources,
   lng: LANGUAGES.includes(saved) ? saved : 'en',
   fallbackLng: 'en', // Missing Filipino strings show in English.
   defaultNS: 'common',

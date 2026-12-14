@@ -23,5 +23,26 @@
     "findHost": "Maghanap ng Host Family",
     "contact": "Makipag-ugnayan",
     "location": "Maynila, Pilipinas"
+  },
+  "status": {
+    "open": "Bukas",
+    "restricted": "May limitasyon",
+    "suspended": "Suspendido",
+    "not_available": "Walang au pair visa"
+  },
+  "verification": {
+    "unverified": "Hindi pa beripikado",
+    "verified": "Beripikado {{date}}",
+    "source": "Pinagmulan",
+    "sources": "Mga pinagmulan",
+    "opensInNewTab": "(bubukas sa bagong tab)"
+  },
+  "comingSoon": "Malapit na",
+  "sample": "Halimbawa",
+  "cta": {
+    "aupair": "Au pair ako",
+    "family": "Host family kami",
+    "joinFree": "Sumali nang libre",
+    "learnMore": "Alamin pa"
   }
 }

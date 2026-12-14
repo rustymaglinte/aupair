@@ -1,0 +1,67 @@
+@layer components {
+    .tabs {
+        align-items: center;
+
+        > div[role='tablist'] {
+            align-self: center;
+        }
+    }
+
+    .steps {
+        display: grid;
+        gap: var(--space-5);
+        padding: 0;
+        list-style: none;
+        counter-reset: none;
+
+        @media (width >= 640px) {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        @media (width >= 1200px) {
+            grid-template-columns: repeat(4, 1fr);
+        }
+    }
+
+    .step {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+        padding: var(--space-6);
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .icon {
+        display: grid;
+        place-items: center;
+        width: 3rem;
+        height: 3rem;
+        margin-bottom: var(--space-2);
+        font-size: var(--text-xl);
+        color: var(--color-primary);
+        background: var(--color-primary-subtle);
+        border-radius: var(--radius-md);
+    }
+
+    .number {
+        font-size: var(--text-xs);
+        font-weight: var(--weight-bold);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--araw-700);
+    }
+
+    .title {
+        margin: 0;
+        font-size: var(--text-xl);
+    }
+
+    .text {
+        margin: 0;
+        color: var(--color-text-muted);
+        line-height: var(--leading-relaxed);
+    }
+}

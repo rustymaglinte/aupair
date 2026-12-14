@@ -1,0 +1,56 @@
+{
+  "items": [
+    {
+      "id": "what",
+      "q": "Ano ang au pair?",
+      "a": "Ang au pair ay isang kabataang tumitira sa isang host family sa ibang bansa bilang bahagi ng cultural exchange. Tumutulong ka sa pag-aalaga ng bata at magagaang gawaing-bahay, at binibigyan ka ng pamilya ng sariling kuwarto, pagkain, at buwanang pocket money. Ito ay cultural exchange, hindi trabahong kasambahay, at may limitasyon sa oras ang bawat bansa."
+    },
+    {
+      "id": "cost",
+      "q": "Libre ba ang Au Pair Central para sa mga au pair?",
+      "a": "Oo. Libre para sa mga au pair ang paggawa ng profile at pakikipag-ugnayan sa mga pamilya. Huwag kailanman magbayad sa host family, o sa sinumang nangangakong garantisado ang iyong placement."
+    },
+    {
+      "id": "who",
+      "q": "Sino ang puwedeng maging au pair?",
+      "a": "May sariling patakaran ang bawat bansa. Karamihan ng mga programa sa Europa ay tumatanggap ng mga au pair na nasa edad 18 hanggang 30 at walang sariling anak. Alamin ang mga kinakailangan ng iyong destinasyon bago mag-apply."
+    },
+    {
+      "id": "cfo",
+      "q": "Kailangan ko bang pumunta sa CFO?",
+      "a": "Oo, kung pupunta ka sa Europa bilang au pair. Bago umalis, kailangan mong magparehistro sa Commission on Filipinos Overseas (CFO) at dumalo sa kanilang Country Familiarization Seminar. Dalhin ang iyong pasaporte, visa, authenticated na kontrata, at patunay ng health insurance."
+    },
+    {
+      "id": "countries",
+      "q": "Saang mga bansa puwedeng pumunta ang mga Pilipinong au pair?",
+      "a": "Depende sa bansa, at nagbabago ito sa paglipas ng panahon. Maraming bansa sa Europa ang tumatanggap ng mga Pilipinong au pair, pero may mga limitasyon ang ilan. Halimbawa, noong 2026 itinigil ng Embahada ng Pilipinas sa Netherlands ang pag-apruba ng mga bagong kontrata ng au pair, at walang au pair visa ang UK para sa mga Pilipino. Laging kumpirmahin sa embahada ng Pilipinas bago pumirma ng anuman."
+    },
+    {
+      "id": "pocketMoney",
+      "q": "Magkano ang matatanggap kong pocket money?",
+      "a": "May legal na minimum ang bawat bansa, at dapat magbayad ang mga pamilya nang hindi bababa roon. Ikumpara ang anumang alok sa minimum ng bansang iyon, at mag-ingat sa mga alok na masyadong mataas o mababa."
+    },
+    {
+      "id": "contract",
+      "q": "Kailangan bang sertipikado ang aking kontrata?",
+      "a": "Oo. Kailangang i-authenticate ng embahada o konsulado ng Pilipinas sa iyong destinasyon ang iyong kontrata bilang au pair bago ka bumiyahe. Proteksyon mo rin ito kung magkaproblema sa hinaharap."
+    },
+    {
+      "id": "families",
+      "q": "Paano ginagamit ng mga host family ang Au Pair Central?",
+      "a": "Gumagawa ng profile ang mga host family, nagba-browse ng mga Pilipinong au pair, at kinikilala ang mga kandidato sa pamamagitan ng mga mensahe at video call bago magkasundo sa kontrata."
+    },
+    {
+      "id": "help",
+      "q": "Ano ang dapat kong gawin kapag may kakaiba?",
+      "a": "Huminto, at huwag magpadala ng pera o dokumento. Makipag-ugnayan sa embahada ng Pilipinas sa bansang iyon, o i-report ang alok sa Department of Migrant Workers (DMW)."
+    }
+  ],
+  "featured": [
+    "what",
+    "cost",
+    "cfo",
+    "countries",
+    "pocketMoney"
+  ]
+}

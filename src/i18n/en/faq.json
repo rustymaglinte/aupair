@@ -1,0 +1,56 @@
+{
+  "items": [
+    {
+      "id": "what",
+      "q": "What is an au pair?",
+      "a": "An au pair is a young person who lives with a host family abroad as part of a cultural exchange. You help with childcare and light household tasks, and the family gives you a private room, meals and monthly pocket money. It is a cultural exchange, not domestic work, and each country limits the hours."
+    },
+    {
+      "id": "cost",
+      "q": "Is Au Pair Central free for au pairs?",
+      "a": "Yes. Creating a profile and connecting with families is free for au pairs. Never pay a host family, or anyone who promises to guarantee you a placement."
+    },
+    {
+      "id": "who",
+      "q": "Who can become an au pair?",
+      "a": "Each country sets its own rules. Most European programs accept au pairs aged about 18 to 30 who don't have children of their own. Check the requirements for your destination before you apply."
+    },
+    {
+      "id": "cfo",
+      "q": "Do I need to go to the CFO?",
+      "a": "Yes, if you are going to Europe as an au pair. Before you leave, you must register with the Commission on Filipinos Overseas (CFO) and attend its Country Familiarization Seminar. Bring your passport, visa, authenticated contract and proof of health insurance."
+    },
+    {
+      "id": "countries",
+      "q": "Which countries can Filipino au pairs go to?",
+      "a": "It depends on the country, and it changes over time. Several European countries welcome Filipino au pairs, but some have limits. For example, in 2026 the Philippine Embassy in the Netherlands stopped approving new au pair contracts, and the UK has no au pair visa for Filipinos. Always confirm with the Philippine embassy before you sign anything."
+    },
+    {
+      "id": "pocketMoney",
+      "q": "How much pocket money will I get?",
+      "a": "Each country sets a legal minimum, and families must pay at least that much. Compare any offer with the minimum for that country, and be careful with offers that are far above or below it."
+    },
+    {
+      "id": "contract",
+      "q": "Does my contract need to be certified?",
+      "a": "Yes. The Philippine embassy or consulate in your destination country must authenticate your au pair contract before you travel. This also protects you if problems come up later."
+    },
+    {
+      "id": "families",
+      "q": "How do host families use Au Pair Central?",
+      "a": "Host families create a profile, browse Filipino au pairs, and get to know candidates through messages and video calls before agreeing on a contract."
+    },
+    {
+      "id": "help",
+      "q": "What should I do if something feels wrong?",
+      "a": "Stop, and don't send money or documents. Contact the Philippine embassy in that country, or report the offer to the Department of Migrant Workers (DMW)."
+    }
+  ],
+  "featured": [
+    "what",
+    "cost",
+    "cfo",
+    "countries",
+    "pocketMoney"
+  ]
+}

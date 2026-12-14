@@ -1,0 +1,128 @@
+{
+  "meta": {
+    "description": "Ikinokonekta ng Au Pair Central ang mga Pilipinong au pair sa mga host family sa ibang bansa, at ginagabayan ka sa bawat hakbang mula sa unang video call hanggang sa pag-alis."
+  },
+  "hero": {
+    "eyebrow": "Para sa mga Pilipinong au pair",
+    "title": "Dito nagsisimula ang iyong tahanan, malayo sa tahanan",
+    "lead": "Ikinokonekta ng Au Pair Central ang mga Pilipinong au pair sa mga mapagmalasakit na host family sa ibang bansa, at ginagabayan ka sa bawat hakbang, mula sa unang video call hanggang sa CFO seminar.",
+    "trust": [
+      "Libre para sa mga au pair",
+      "Sumusunod sa opisyal na proseso ng CFO at embahada",
+      "Sa English at Filipino"
+    ],
+    "preview": {
+      "profileName": "Maria, 24",
+      "profileMeta": "Iloilo · Hiligaynon, Tagalog, English",
+      "profileTags": [
+        "Pag-aalaga ng bata",
+        "Pagluluto",
+        "Paglangoy"
+      ],
+      "videoIntro": "Video intro",
+      "journeyTitle": "Ang iyong paglalakbay",
+      "journeyProgress": "5 sa 8 hakbang",
+      "journeySteps": [
+        "Kontratang sertipikado ng embahada",
+        "Aprubadong visa",
+        "CFO seminar"
+      ],
+      "messageFrom": "Pamilya Jensen · Oslo",
+      "message": "Hi Maria! Gusto sana naming makipag-video call ngayong weekend."
+    }
+  },
+  "how": {
+    "eyebrow": "Paano ito gumagana",
+    "title": "Malinaw na daan para sa au pair at pamilya",
+    "intro": "Nagsisimula ka man ng iyong paglalakbay mula sa Pilipinas o tatanggap ng au pair sa inyong tahanan, narito ang aasahan mo.",
+    "cta": "Tingnan ang buong gabay"
+  },
+  "why": {
+    "eyebrow": "Bakit Au Pair Central",
+    "title": "Ginawa para sa paglalakbay ng Pilipino",
+    "intro": "Ang malalaking au pair site ay para sa lahat. Kami ay nakatuon sa tunay na pinagdadaanan ng mga Pilipinong au pair.",
+    "features": [
+      {
+        "title": "Gabay sa bawat hakbang",
+        "text": "Mula sa unang video call hanggang sa CFO seminar at pag-alis, makikita mo kung ano ang susunod na gagawin.",
+        "soon": true
+      },
+      {
+        "title": "Mga patakaran ng bansa para sa Pilipino",
+        "text": "Aling mga bansa ang tumatanggap ng Pilipinong au pair ngayon, ang pinakamababang pocket money, at ang hinihingi ng bawat embahada.",
+        "soon": true
+      },
+      {
+        "title": "Proteksyon laban sa scam",
+        "text": "Alamin ang mga babala, suriin ang anumang alok, at alamin kung sino ang lalapitan kapag may mali.",
+        "soon": true
+      },
+      {
+        "title": "English at Filipino",
+        "text": "Basahin ang lahat sa wikang pinakakomportable ka.",
+        "soon": false
+      }
+    ]
+  },
+  "countries": {
+    "eyebrow": "Mga destinasyon",
+    "title": "Saan puwedeng pumunta ang mga Pilipinong au pair?",
+    "intro": "Madalas magbago ang mga patakaran, at may mga bansang naglilimita o pansamantalang humihinto sa mga kontrata ng au pair para sa mga Pilipino. Narito ang isang buod.",
+    "disclaimer": "Laging kumpirmahin sa embahada ng Pilipinas at sa CFO bago pumirma ng anuman. Malapit na ang buong gabay para sa bawat bansa.",
+    "error": "Hindi namin ma-load ang mga bansa.",
+    "retry": "Subukan muli"
+  },
+  "safety": {
+    "eyebrow": "Mag-ingat",
+    "title": "Alamin ang mga babala",
+    "intro": "Tinatarget ng mga scammer ang mga Pilipinong naghahanap ng au pair placement. Ito ang mga pinakakaraniwang babala.",
+    "flags": [
+      {
+        "title": "Humihingi sila ng pera",
+        "text": "Hindi dapat humingi ng pera sa iyo ang isang host family, para man sa \"processing\", deposito sa tiket, o anumang iba pa."
+      },
+      {
+        "title": "Masyadong maganda ang alok",
+        "text": "Napakataas na pocket money, walang video call, o pagmamadali sa iyong desisyon ay karaniwang palatandaan ng scam."
+      },
+      {
+        "title": "Alok sa UK o tourist visa",
+        "text": "Walang au pair visa ang UK para sa mga Pilipino, at huwag kailanman bumiyahe gamit ang tourist visa para magtrabaho bilang au pair."
+      }
+    ],
+    "report": "Kapag may kakaiba, huminto at magtanong. Maaari mong i-report ang mga kahina-hinalang alok sa Department of Migrant Workers (DMW).",
+    "reportLink": "Bisitahin ang website ng DMW"
+  },
+  "stories": {
+    "eyebrow": "Mga kuwento",
+    "title": "Mga pamilyang pinag-uugnay ng dagat",
+    "intro": "Ang sinasabi ng mga au pair at host family tungkol sa karanasan.",
+    "note": "Mga halimbawang kuwento ito para ipakita ang format. Papalitan ito ng mga totoong kuwento.",
+    "items": [
+      {
+        "quote": "Kinabahan ako na titira ako nang ganito kalayo sa bahay, pero mula sa unang araw, pinaramdam ng host family ko na parang ate nila ako. Nagvi-video call pa rin kami tuwing Linggo.",
+        "name": "Ana, 25",
+        "meta": "Mula Cebu, au pair sa Norway"
+      },
+      {
+        "quote": "Gusto namin ng taong tunay na magiging bahagi ng aming pamilya. Tinuruan ng aming au pair ang mga bata ng mga awiting Tagalog, at ngayon gusto na nilang bumisita sa Pilipinas.",
+        "name": "Pamilya Andersen",
+        "meta": "Host family sa Bergen"
+      },
+      {
+        "quote": "Payo ko: magtanong nang marami sa mga video call, basahing mabuti ang kontrata, at huwag kailanman magbayad kaninuman para makakuha ng placement.",
+        "name": "Joy, 23",
+        "meta": "Mula Davao, au pair sa Belgium"
+      }
+    ]
+  },
+  "faq": {
+    "eyebrow": "Mga tanong",
+    "title": "Mga madalas itanong",
+    "more": "Tingnan ang lahat ng tanong"
+  },
+  "cta": {
+    "title": "Handa ka na bang magsimula?",
+    "text": "Gumawa ng libreng profile sa loob ng ilang minuto. Naghihintay ang mga pamilya at au pair na makilala ka."
+  }
+}

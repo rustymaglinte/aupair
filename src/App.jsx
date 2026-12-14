@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router';
 import { ToastProvider } from './ui/Toast';
 import Layout from './components/Layout';
-import Landing from './components/Landing';
+import Home from './pages/Home/Home';
 import Login from './components/Login';
 import Register from './components/Register';
 import NotFound from './components/NotFound';
@@ -17,7 +17,7 @@ const App = () => {
       <BrowserRouter basename={import.meta.env.BASE_URL}>
         <Routes>
           <Route element={<Layout />}>
-            <Route index element={<Landing />} />
+            <Route index element={<Home />} />
             <Route path="login" element={<Login />} />
             <Route path="register" element={<Register />} />
             {StyleGuide && (

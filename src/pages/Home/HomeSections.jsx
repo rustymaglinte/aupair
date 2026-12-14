@@ -1,0 +1,179 @@
+import { Link } from 'react-router';
+import { useTranslation } from 'react-i18next';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {
+  faRoute, faEarthEurope, faShieldHeart, faLanguage, faHandHoldingDollar,
+  faWandMagicSparkles, faPassport, faQuoteLeft, faArrowRight,
+} from '@fortawesome/free-solid-svg-icons';
+import { Avatar, Badge, Button, Card, Skeleton } from '../../ui';
+import { getCountries } from '../../api/countries';
+import { useApi } from '../../hooks/useApi';
+import Section from '../../components/Section';
+import Reveal from '../../components/Reveal';
+import StepsTabs from '../../components/StepsTabs';
+import FaqList from '../../components/FaqList';
+import CountryCard from '../../components/CountryCard';
+import styles from './HomeSections.module.css';
+
+export const HowItWorksSection = () => {
+  const { t } = useTranslation('home');
+  return (
+    <Section tone="subtle" eyebrow={t('how.eyebrow')} title={t('how.title')} intro={t('how.intro')}>
+      <StepsTabs />
+      <div className={styles.more}>
+        <Button as={Link} to="/how-it-works" variant="secondary">
+          {t('how.cta')} <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
+        </Button>
+      </div>
+    </Section>
+  );
+};
+
+const FEATURE_ICONS = [faRoute, faEarthEurope, faShieldHeart, faLanguage];
+
+export const WhySection = () => {
+  const { t } = useTranslation(['home', 'common']);
+  const features = t('why.features', { returnObjects: true });
+  return (
+    <Section eyebrow={t('why.eyebrow')} title={t('why.title')} intro={t('why.intro')}>
+      <ul className={styles.features}>
+        {features.map((feature, i) => (
+          <Reveal as="li" key={feature.title} delay={i * 80} className={styles.feature}>
+            <span className={styles.featureIcon} aria-hidden="true">
+              <FontAwesomeIcon icon={FEATURE_ICONS[i]} />
+            </span>
+            <div>
+              <h3 className={styles.featureTitle}>
+                {feature.title}
+                {feature.soon && <Badge tone="accent">{t('common:comingSoon')}</Badge>}
+              </h3>
+              <p className={styles.featureText}>{feature.text}</p>
+            </div>
+          </Reveal>
+        ))}
+      </ul>
+    </Section>
+  );
+};
+
+export const CountriesSection = () => {
+  const { t } = useTranslation('home');
+  const { data, error, loading, reload } = useApi((signal) => getCountries({ signal }), []);
+
+  return (
+    <Section tone="muted" eyebrow={t('countries.eyebrow')} title={t('countries.title')} intro={t('countries.intro')}>
+      {error ? (
+        <div className={styles.error} role="alert">
+          <p>{t('countries.error')}</p>
+          <Button variant="secondary" size="sm" onClick={reload}>{t('countries.retry')}</Button>
+        </div>
+      ) : (
+        <ul className={styles.countries} aria-busy={loading}>
+          {loading && !data
+            ? Array.from({ length: 6 }, (_, i) => (
+              <li key={i}>
+                <Card className={styles.countrySkeleton}>
+                  <Skeleton width="50%" height="1.5rem" />
+                  <Skeleton />
+                  <Skeleton width="80%" />
+                </Card>
+              </li>
+            ))
+            : data.map((country, i) => (
+              <Reveal as="li" key={country.slug} delay={(i % 3) * 80}>
+                <CountryCard country={country} />
+              </Reveal>
+            ))}
+        </ul>
+      )}
+      <p className={styles.disclaimer}>{t('countries.disclaimer')}</p>
+    </Section>
+  );
+};
+
+const FLAG_ICONS = [faHandHoldingDollar, faWandMagicSparkles, faPassport];
+
+export const SafetySection = () => {
+  const { t } = useTranslation('home');
+  const flags = t('safety.flags', { returnObjects: true });
+  return (
+    <Section eyebrow={t('safety.eyebrow')} title={t('safety.title')} intro={t('safety.intro')}>
+      <ul className={styles.flags}>
+        {flags.map((flag, i) => (
+          <Reveal as="li" key={flag.title} delay={i * 80} className={styles.flag}>
+            <span className={styles.flagIcon} aria-hidden="true"><FontAwesomeIcon icon={FLAG_ICONS[i]} /></span>
+            <h3 className={styles.flagTitle}>{flag.title}</h3>
+            <p className={styles.flagText}>{flag.text}</p>
+          </Reveal>
+        ))}
+      </ul>
+      <p className={styles.report}>
+        {t('safety.report')}{' '}
+        <a href="https://dmw.gov.ph/" target="_blank" rel="noreferrer">
+          {t('safety.reportLink')}
+          <span className="visually-hidden"> {t('common:verification.opensInNewTab')}</span>
+        </a>
+      </p>
+    </Section>
+  );
+};
+
+export const StoriesSection = () => {
+  const { t } = useTranslation(['home', 'common']);
+  const stories = t('stories.items', { returnObjects: true });
+  return (
+    <Section tone="subtle" eyebrow={t('stories.eyebrow')} title={t('stories.title')} intro={t('stories.intro')}>
+      <ul className={styles.stories}>
+        {stories.map((story, i) => (
+          <Reveal as="li" key={story.name} delay={i * 80} className={styles.storyItem}>
+            <Card as="figure" className={styles.story}>
+              <FontAwesomeIcon icon={faQuoteLeft} className={styles.quoteIcon} aria-hidden="true" />
+              <blockquote className={styles.quote}>{story.quote}</blockquote>
+              <figcaption className={styles.author}>
+                <Avatar name={story.name} />
+                <span className={styles.authorText}>
+                  <strong>{story.name}</strong>
+                  <span className={styles.authorMeta}>{story.meta}</span>
+                </span>
+                <Badge className={styles.sampleBadge}>{t('common:sample')}</Badge>
+              </figcaption>
+            </Card>
+          </Reveal>
+        ))}
+      </ul>
+      <p className={styles.note}>{t('stories.note')}</p>
+    </Section>
+  );
+};
+
+export const FaqSection = () => {
+  const { t } = useTranslation(['home', 'faq']);
+  return (
+    <Section eyebrow={t('faq.eyebrow')} title={t('faq.title')}>
+      <div className="container-narrow">
+        <FaqList ids={t('faq:featured', { returnObjects: true })} />
+        <div className={styles.more}>
+          <Button as={Link} to="/faq" variant="secondary">
+            {t('faq.more')} <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
+          </Button>
+        </div>
+      </div>
+    </Section>
+  );
+};
+
+export const CtaSection = () => {
+  const { t } = useTranslation(['home', 'common']);
+  return (
+    <section className={styles.cta} aria-labelledby="cta-title">
+      <Reveal className={`container ${styles.ctaInner}`}>
+        <h2 id="cta-title" className={styles.ctaTitle}>{t('cta.title')}</h2>
+        <p className={styles.ctaText}>{t('cta.text')}</p>
+        <div className={styles.ctaActions}>
+          <Button as={Link} to="/register?role=aupair" variant="accent" size="lg">{t('common:cta.aupair')}</Button>
+          <Button as={Link} to="/register?role=family" variant="onDark" size="lg">{t('common:cta.family')}</Button>
+        </div>
+      </Reveal>
+    </section>
+  );
+};

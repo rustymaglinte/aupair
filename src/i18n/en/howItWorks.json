@@ -1,0 +1,46 @@
+{
+  "steps": {
+    "aupair": [
+      {
+        "title": "Create your profile",
+        "text": "Share your experience with children, the languages you speak, and a short video introduction."
+      },
+      {
+        "title": "Get to know families",
+        "text": "Message host families and have at least three video calls before you decide."
+      },
+      {
+        "title": "Agree on a fair contract",
+        "text": "Make sure the pocket money meets your destination's legal minimum, then have the contract certified by the Philippine embassy."
+      },
+      {
+        "title": "Prepare and fly",
+        "text": "Apply for your visa, register with the CFO, attend the Country Familiarization Seminar, and get ready to leave."
+      }
+    ],
+    "family": [
+      {
+        "title": "Tell us about your family",
+        "text": "Describe your home, your children and the kind of help you're looking for."
+      },
+      {
+        "title": "Meet Filipino au pairs",
+        "text": "Browse profiles, watch video introductions and message the au pairs you like."
+      },
+      {
+        "title": "Video-call and choose",
+        "text": "Get to know each other over several calls before you make an offer."
+      },
+      {
+        "title": "Sign and welcome",
+        "text": "Agree on a contract that meets your country's rules, and welcome your au pair home."
+      }
+    ]
+  },
+  "tabs": {
+    "label": "Who is this for?",
+    "aupair": "For au pairs",
+    "family": "For host families"
+  },
+  "stepLabel": "Step {{n}}"
+}

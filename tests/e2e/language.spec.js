@@ -7,7 +7,7 @@ test('language switch translates the navbar and footer and survives a reload', a
   };
 
   await openMenu();
-  await page.getByRole('button', { name: 'Filipino' }).click();
+  await page.getByRole('button', { name: 'Filipino', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'fil');
   if (isMobile) await page.keyboard.press('Escape');
 
