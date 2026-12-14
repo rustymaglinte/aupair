@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest';
+import { act, render, renderHook, screen } from '@testing-library/react';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
+import SessionProvider from './SessionProvider';
+import RequireAuth from './RequireAuth';
+import { safeNext, useSession } from './sessionContext';
+
+const wrapper = ({ children }) => <SessionProvider>{children}</SessionProvider>;
+
+describe('session', () => {
+  it('signs up, signs out and signs in again', async () => {
+    const { result } = renderHook(() => useSession(), { wrapper });
+    expect(result.current.user).toBeNull();
+    await act(() => result.current.signUp({ role: 'family', firstName: 'Lars', lastName: 'Jensen', email: 'lars@example.com', password: 'x' }));
+    expect(result.current.user.firstName).toBe('Lars');
+    await act(() => result.current.signOut());
+    expect(result.current.user).toBeNull();
+    await act(() => result.current.signIn({ email: 'lars@example.com', password: 'y' }));
+    expect(result.current.user.role).toBe('family');
+  });
+});
+
+describe('RequireAuth', () => {
+  const ShowLogin = () => {
+    const { search } = useLocation();
+    return <p>login page {search}</p>;
+  };
+  const app = (url) => render(
+    <SessionProvider>
+      <MemoryRouter initialEntries={[url]}>
+        <Routes>
+          <Route path="/login" element={<ShowLogin />} />
+          <Route path="/dashboard" element={<RequireAuth><p>secret dashboard</p></RequireAuth>} />
+        </Routes>
+      </MemoryRouter>
+    </SessionProvider>,
+  );
+
+  it('redirects signed-out visitors to sign in, remembering where they were going', () => {
+    app('/dashboard?tab=messages');
+    expect(screen.getByText(/login page/)).toHaveTextContent('?next=%2Fdashboard%3Ftab%3Dmessages');
+  });
+
+  it('shows the page when signed in', () => {
+    localStorage.setItem('apc-accounts', JSON.stringify([{ id: 'u1', role: 'aupair', firstName: 'Ana', lastName: 'C', email: 'a@b.c' }]));
+    localStorage.setItem('apc-session', JSON.stringify({ userId: 'u1' }));
+    app('/dashboard');
+    expect(screen.getByText('secret dashboard')).toBeInTheDocument();
+  });
+});
+
+describe('safeNext', () => {
+  it('allows only in-app paths', () => {
+    expect(safeNext('/messages')).toBe('/messages');
+    expect(safeNext('https://evil.example')).toBe('/dashboard');
+    expect(safeNext('//evil.example')).toBe('/dashboard');
+    expect(safeNext(null)).toBe('/dashboard');
+  });
+});
