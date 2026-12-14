@@ -1,0 +1,191 @@
+@layer components {
+    .page {
+        padding-block: var(--space-8) var(--space-16);
+    }
+
+    .back {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        margin-bottom: var(--space-6);
+        font-weight: var(--weight-bold);
+        color: var(--color-link);
+    }
+
+    .loading {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+    }
+
+    .layout {
+        display: grid;
+        gap: var(--space-8);
+        align-items: start;
+
+        @media (width >= 960px) {
+            grid-template-columns: 1fr 19rem;
+        }
+    }
+
+    .main {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-8);
+        min-width: 0;
+    }
+
+    .aside {
+        @media (width >= 960px) {
+            position: sticky;
+            top: calc(var(--nav-height) + var(--space-4));
+        }
+
+        /* On phones, actions come first. */
+        @media (width < 960px) {
+            order: -1;
+        }
+    }
+
+    .actionsCard {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--space-3);
+        text-align: center;
+    }
+
+    .avatar {
+        margin-bottom: var(--space-1);
+    }
+
+    .asideName {
+        margin: 0;
+        font-size: var(--text-xl);
+        font-weight: var(--weight-bold);
+    }
+
+    .actions {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3);
+        width: 100%;
+        margin-top: var(--space-2);
+    }
+
+    .sampleNote {
+        margin: 0;
+        font-size: var(--text-sm);
+        color: var(--color-text-muted);
+    }
+
+    .heading {
+        margin-bottom: var(--space-4);
+        font-size: var(--text-2xl);
+    }
+
+    .facts {
+        display: grid;
+        gap: var(--space-4) var(--space-8);
+        margin: 0;
+
+        @media (width >= 640px) {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    .fact {
+        dt {
+            margin-bottom: var(--space-1);
+            font-size: var(--text-sm);
+            color: var(--color-text-muted);
+        }
+
+        dd {
+            margin: 0;
+        }
+    }
+
+    .factIcon {
+        width: 1rem;
+        margin-inline-end: var(--space-2);
+        color: var(--color-accent-text);
+    }
+
+    .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+    }
+
+    .bio {
+        font-size: var(--text-lg);
+        line-height: var(--leading-relaxed);
+    }
+
+    .bioNote {
+        margin: 0;
+        font-size: var(--text-sm);
+        color: var(--color-text-subtle);
+    }
+
+    .video {
+        display: flex;
+        align-items: center;
+        gap: var(--space-4);
+        padding: var(--space-5);
+        color: var(--color-text-muted);
+        background: var(--color-bg-muted);
+        border-radius: var(--radius-lg);
+
+        svg {
+            font-size: var(--text-2xl);
+            color: var(--color-link);
+        }
+
+        p {
+            margin: 0;
+        }
+    }
+
+    .offer {
+        padding: var(--space-5);
+        border: 1px solid var(--color-border);
+        border-inline-start: 4px solid var(--offer-color);
+        border-radius: var(--radius-lg);
+    }
+
+    .offerOk { --offer-color: var(--color-success); }
+    .offerProblem { --offer-color: var(--color-danger); }
+    .offerWarning { --offer-color: var(--color-warning); }
+
+    .offerHead {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-2);
+        margin-bottom: var(--space-4);
+
+        h2 {
+            margin: 0;
+        }
+    }
+
+    .issues {
+        padding-inline-start: var(--space-5);
+        margin: var(--space-4) 0;
+        color: var(--color-danger-text);
+    }
+
+    .approx {
+        display: block;
+        font-size: var(--text-sm);
+        color: var(--color-text-muted);
+    }
+
+    .guideLink {
+        font-weight: var(--weight-bold);
+        color: var(--color-link);
+    }
+}

@@ -1,0 +1,50 @@
+import { useTranslation } from 'react-i18next';
+import { getFamilies } from '../../api/profiles';
+import { getCountries } from '../../api/countries';
+import { useApi } from '../../hooks/useApi';
+import { usePageMeta } from '../../hooks/usePageMeta';
+import { upcomingMonths, useUrlFilters } from '../../hooks/useUrlFilters';
+import { FAMILY_SORTS, KID_GROUPS } from '../../features/browse/browse';
+import { formatMonth } from '../../utils/currency';
+import FamilyCard from '../../components/profiles/FamilyCard';
+import BrowseLayout from './BrowseLayout';
+
+const MONTHS = upcomingMonths(12);
+
+const Families = () => {
+  const { t, i18n } = useTranslation(['browse', 'profile']);
+  const lang = i18n.resolvedLanguage;
+  usePageMeta(t('families.title'), t('families.metaDescription'));
+
+  const countries = useApi((signal) => getCountries({ signal }), []);
+  const open = (countries.data ?? []).filter((c) => c.statusForFilipinos === 'open');
+  const schema = { country: open.map((c) => c.slug), kids: KID_GROUPS, start: 'month', sort: FAMILY_SORTS, view: ['grid', 'list'] };
+  const { values, set, clear } = useUrlFilters(schema);
+  const { view, ...query } = values;
+  const results = useApi((signal) => getFamilies(query, { signal }), [query]);
+  const countryOf = (slug) => countries.data?.find((c) => c.slug === slug);
+
+  const fields = [
+    { key: 'country', label: t('filters.countryFamily'), anyLabel: t('filters.anyCountry'), options: open.map((c) => ({ value: c.slug, label: c.name[lang] ?? c.name.en })) },
+    { key: 'kids', label: t('filters.kids'), anyLabel: t('filters.anyKids'), options: KID_GROUPS.map((k) => ({ value: k, label: t(`profile:kids.${k}`) })) },
+    { key: 'start', label: t('filters.start'), anyLabel: t('filters.anyDate'), options: MONTHS.map((m) => ({ value: m, label: formatMonth(m, lang) })) },
+  ];
+
+  return (
+    <BrowseLayout
+      header={{ eyebrow: t('families.eyebrow'), title: t('families.heading'), intro: t('families.intro') }}
+      fields={fields}
+      filters={{ ...values, view }}
+      onFilter={set}
+      onClear={() => clear(['sort', 'view'])}
+      sorts={FAMILY_SORTS.map((s) => ({ value: s, label: t(`sort.${s}`) }))}
+      results={results.loading && !results.data ? undefined : results.data}
+      loading={results.loading}
+      error={results.error}
+      onRetry={results.reload}
+      renderItem={(family, layout) => <FamilyCard family={family} country={countryOf(family.country)} layout={layout} />}
+    />
+  );
+};
+
+export default Families;
