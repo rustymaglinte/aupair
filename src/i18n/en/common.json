@@ -42,9 +42,10 @@
   "comingSoon": "Coming soon",
   "sample": "Sample",
   "cta": {
-    "findAuPair": "Find Au Pair",
-    "findHost": "Find Host",
-    "register": "I want to Register"
+    "findAuPair": "Find an Au Pair",
+    "findHost": "Find a Host Family",
+    "forFamilies": "I'm a host family",
+    "forAuPairs": "I'm an au pair"
   },
   "notFound": {
     "title": "Page not found",

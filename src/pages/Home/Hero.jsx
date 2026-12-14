@@ -1,15 +1,13 @@
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCircleCheck } from '@fortawesome/free-solid-svg-icons';
-import { Button } from '../../ui';
+import { faArrowRight, faCircleCheck } from '@fortawesome/free-solid-svg-icons';
 import PhotoBackdrop from '../../components/PhotoBackdrop';
+import AudiencePaths from '../../components/AudiencePaths';
 import styles from './Hero.module.css';
 
-// "Find Au Pair" is for host families and "Find Host" is for au pairs,
-// so each button pre-selects the matching role on the sign-up form.
 const Hero = () => {
-  const { t } = useTranslation(['home', 'common']);
+  const { t } = useTranslation('home');
   const trust = t('hero.trust', { returnObjects: true });
 
   return (
@@ -19,18 +17,12 @@ const Hero = () => {
         <h1 id="hero-title" className={styles.title}>{t('hero.title')}</h1>
         <p className={styles.subtitle}>{t('hero.subtitle')}</p>
 
-        <div className={styles.paths}>
-          <Button as={Link} to="/register?role=family" variant="accent" size="lg" className={styles.pathButton}>
-            {t('common:cta.findAuPair')}
-          </Button>
-          <Button as={Link} to="/register?role=aupair" variant="primary" size="lg" className={styles.pathButton}>
-            {t('common:cta.findHost')}
-          </Button>
-        </div>
+        <AudiencePaths />
 
-        <Button as={Link} to="/register" variant="onDark" size="lg" className={styles.register}>
-          {t('common:cta.register')}
-        </Button>
+        <Link to="/how-it-works" className={styles.howLink}>
+          {t('hero.howLink')}
+          <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
+        </Link>
 
         <ul className={styles.trust}>
           {trust.map((item) => (

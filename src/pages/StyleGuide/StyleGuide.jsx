@@ -61,7 +61,7 @@ const StyleGuide = () => {
       <Section title="Typography">
         <p className={styles.note}>Body: <code>--font-body</code> · Display: <code>--font-display</code> · Sizes are fluid between phone and desktop.</p>
         <p className={styles.display}>Au Pair Central</p>
-        <p className={styles.typeRow} style={{ fontSize: 'var(--text-5xl)', fontWeight: 700 }}>A Home Away from Home:</p>
+        <p className={styles.typeRow} style={{ fontSize: 'var(--text-5xl)', fontWeight: 700 }}>A Home Away from Home</p>
         {TYPE_SCALE.map((size) => (
           <p key={size} className={styles.typeRow} style={{ fontSize: `var(--text-${size})` }}>
             <code>--text-{size}</code> Isang tahanan, malayo sa tahanan

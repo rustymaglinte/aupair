@@ -12,7 +12,7 @@ test('language switch translates the page and survives a reload', async ({ page,
   await expect(page.locator('html')).toHaveAttribute('lang', 'fil');
   if (isMobile) await page.keyboard.press('Escape');
 
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tahanan, Malayo sa Tahanan:');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tahanan, Malayo sa Tahanan');
 
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'fil');

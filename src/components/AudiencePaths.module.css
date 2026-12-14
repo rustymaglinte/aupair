@@ -1,0 +1,27 @@
+@layer components {
+    /* Two equal choices, close together so they read as one decision. */
+    .paths {
+        display: grid;
+        gap: var(--space-5);
+        width: min(100%, 22rem);
+
+        @media (width >= 640px) {
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-4);
+            width: min(100%, 36rem);
+        }
+    }
+
+    .path {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+    }
+
+    .who {
+        font-size: var(--text-sm);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--color-text-inverse-muted);
+    }
+}

@@ -20,52 +20,42 @@
     }
 
     .title {
-        margin-bottom: var(--space-3);
+        margin-bottom: var(--space-4);
         font-size: var(--text-5xl);
         letter-spacing: -0.01em;
         text-wrap: balance;
     }
 
     .subtitle {
+        max-width: 38rem;
         margin-bottom: var(--space-10);
-        font-size: var(--text-2xl);
+        font-size: var(--text-xl);
+        line-height: var(--leading-normal);
         color: var(--color-text-inverse-muted);
         text-wrap: balance;
+    }
 
-        @media (width >= 640px) {
-            margin-bottom: var(--space-16);
+    /* Lower-commitment option for visitors who aren't ready: a link, not a third button. */
+    .howLink {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        margin-top: var(--space-6);
+        padding: var(--space-2);
+        font-weight: var(--weight-bold);
+        color: var(--color-text-inverse);
+        text-decoration: underline;
+        text-decoration-color: var(--color-primary);
+        text-decoration-thickness: 2px;
+        text-underline-offset: 0.3em;
+
+        svg {
+            color: var(--color-primary);
+            transition: translate var(--duration-fast) var(--ease-out);
         }
-    }
 
-    .paths {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-4);
-        width: min(100%, 16rem);
-        margin-bottom: var(--space-6);
-
-        @media (width >= 640px) {
-            flex-direction: row;
-            justify-content: center;
-            gap: clamp(var(--space-8), 12vw, 10rem);
-            width: auto;
-            margin-bottom: var(--space-12);
-        }
-    }
-
-    .pathButton {
-        min-width: 11rem;
-        font-weight: var(--weight-regular);
-    }
-
-    .register {
-        width: min(100%, 16rem);
-        margin-bottom: var(--space-12);
-
-        @media (width >= 640px) {
-            width: 20rem;
-            min-height: 4rem;
-            font-size: var(--text-xl);
+        &:hover svg {
+            translate: 3px 0;
         }
     }
 
@@ -74,11 +64,12 @@
         flex-wrap: wrap;
         justify-content: center;
         gap: var(--space-2) var(--space-6);
-        padding: 0;
-        margin: 0;
+        padding: var(--space-6) 0 0;
+        margin: var(--space-8) 0 0;
         font-size: var(--text-sm);
         color: var(--color-text-inverse-muted);
         list-style: none;
+        border-top: 1px solid color-mix(in srgb, var(--gray-0) 15%, transparent);
 
         li {
             display: inline-flex;

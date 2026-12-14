@@ -3,8 +3,9 @@
     "description": "Au Pair Central connects Filipino au pairs with host families abroad, and guides you through every step from the first video call to departure."
   },
   "hero": {
-    "title": "A Home Away from Home:",
-    "subtitle": "Connecting Au Pairs and Host Families",
+    "title": "A Home Away from Home",
+    "subtitle": "Connecting Filipino au pairs with caring host families abroad, with guidance at every step.",
+    "howLink": "Not sure yet? See how it works",
     "trust": [
       "Made for Filipino au pairs",
       "Follows official CFO and embassy steps",
@@ -13,7 +14,7 @@
   },
   "how": {
     "eyebrow": "How it works",
-    "title": "A clear path, for au pairs and families",
+    "title": "A clear path for au pairs and families",
     "intro": "Whether you're starting your journey from the Philippines or welcoming an au pair into your home, here's what to expect.",
     "cta": "See the full guide"
   },
@@ -103,6 +104,8 @@
   },
   "cta": {
     "title": "Ready to start your journey?",
-    "text": "Create your free profile in a few minutes. Families and au pairs are waiting to meet you."
+    "text": "Creating your profile takes just a few minutes.",
+    "signInPrompt": "Already a member?",
+    "signIn": "Sign in"
   }
 }

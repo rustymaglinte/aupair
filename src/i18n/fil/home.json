@@ -3,8 +3,9 @@
     "description": "Ikinokonekta ng Au Pair Central ang mga Pilipinong au pair sa mga host family sa ibang bansa, at ginagabayan ka sa bawat hakbang mula sa unang video call hanggang sa pag-alis."
   },
   "hero": {
-    "title": "Tahanan, Malayo sa Tahanan:",
-    "subtitle": "Pinag-uugnay ang mga Au Pair at Host Family",
+    "title": "Tahanan, Malayo sa Tahanan",
+    "subtitle": "Pinag-uugnay ang mga Pilipinong au pair at mapagmalasakit na host family sa ibang bansa, na may gabay sa bawat hakbang.",
+    "howLink": "Hindi pa sigurado? Alamin kung paano ito gumagana",
     "trust": [
       "Para sa mga Pilipinong au pair",
       "Sumusunod sa opisyal na proseso ng CFO at embahada",
@@ -103,6 +104,8 @@
   },
   "cta": {
     "title": "Handa ka na bang magsimula?",
-    "text": "Gumawa ng libreng profile sa loob ng ilang minuto. Naghihintay ang mga pamilya at au pair na makilala ka."
+    "text": "Ilang minuto lang ang kailangan para gumawa ng profile.",
+    "signInPrompt": "Miyembro na?",
+    "signIn": "Mag-sign in"
   }
 }

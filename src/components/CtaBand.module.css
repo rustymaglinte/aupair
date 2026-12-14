@@ -27,10 +27,16 @@
         color: var(--color-text-inverse-muted);
     }
 
-    .actions {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: var(--space-3);
+    .signIn {
+        margin: var(--space-6) 0 0;
+        color: var(--color-text-inverse-muted);
+
+        a {
+            font-weight: var(--weight-bold);
+            color: var(--color-text-inverse);
+            text-decoration-color: var(--color-primary);
+            text-decoration-thickness: 2px;
+            text-underline-offset: 0.3em;
+        }
     }
 }

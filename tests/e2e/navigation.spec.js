@@ -12,7 +12,7 @@ async function openNav(page) {
 
 test('main navigation reaches every page', async ({ page }) => {
   await page.goto('./');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('A Home Away from Home:');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('A Home Away from Home');
 
   for (const [name, path, heading] of [
     ['How it works', /\/how-it-works$/, 'How Au Pair Central works'],
@@ -55,11 +55,11 @@ test('desktop navbar fits in both languages at its narrowest and widest', async 
 
 test('hero buttons pre-select the matching role', async ({ page }) => {
   await page.goto('./');
-  await page.getByRole('link', { name: 'Find Au Pair' }).first().click();
+  await page.getByRole('link', { name: 'Find an Au Pair' }).first().click();
   await expect(page.getByText('Signing up as:')).toContainText('Host family');
 
   await page.goto('./');
-  await page.getByRole('link', { name: 'Find Host' }).first().click();
+  await page.getByRole('link', { name: 'Find a Host Family' }).first().click();
   await expect(page.getByText('Signing up as:')).toContainText('Au pair');
 });
 

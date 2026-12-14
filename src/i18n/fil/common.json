@@ -43,8 +43,9 @@
   "sample": "Halimbawa",
   "cta": {
     "findAuPair": "Maghanap ng Au Pair",
-    "findHost": "Maghanap ng Host",
-    "register": "Gusto kong Magparehistro"
+    "findHost": "Maghanap ng Host Family",
+    "forFamilies": "Host family kami",
+    "forAuPairs": "Au pair ako"
   },
   "notFound": {
     "title": "Hindi nahanap ang pahina",
