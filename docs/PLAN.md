@@ -21,7 +21,7 @@ Goal: turn the landing page into a polished, interactive, **Filipino-first** au 
 | 2 — Filipino-first guides | Done (branch `phase-2-guides`) |
 | 3 — Browse, profiles and stories | Done (branch `phase-3-browse`) |
 | 4 — Account area | Done (branch `phase-4-account`) |
-| 5 — Polish and launch prep | Next |
+| 5 — Polish and launch prep | Done (branch `phase-5-launch`); deploy is the owner's step ([DEPLOY.md](DEPLOY.md)) |
 
 ## Site map (target)
 
@@ -133,9 +133,30 @@ Needed from owner: verification of every country fact (a checklist will be gener
 
 **Result:** demo accounts in the browser (no passwords stored; redirects after sign-in only to in-app paths), an account menu, a 5-step profile builder per role with live preview, draft autosave and the live fair-offer check, publishing into the browse lists, role-specific dashboards with suggestions, and messages with an English/Filipino scam check (money, documents, moving to another app) on incoming and outgoing text. Pages that crash now show a friendly error instead of a blank screen. `docs/API_CONTRACT.md` describes every data call as a future endpoint and what a real backend must add. Lighthouse mobile on Phase 3–4 pages: performance 92–95 on a first visit, accessibility 100 (one heading-order issue fixed). Not built: real replies in messages, working Report/Block, photo and video upload.
 
-## Phase 5 — Polish and launch prep (M)
+## Phase 5 — Polish and launch prep (M) — ✅ done
 
 Accessibility audit (keyboard, focus, labels, contrast); route-level code splitting, responsive lazy images, font subsetting, LCP < 2.5 s on mobile, total CSS well under 40 KB; sitemap, `robots.txt`, structured data for FAQ and organization; deploy to rustymaglinte.com/aupaircentral/; content audit removing sample tags from verified facts and dropping anything unverified.
+
+**Result:**
+- **Loading:** each page's code, its translations (lazy i18next backend) and the sample data now load on first use. The startup script went from 680 KB (213 KB gzipped) at the end of Phase 4 to 468 KB (153 KB gzipped). The main stylesheet is 40 KB (9 KB gzipped); each page's CSS loads with that page.
+- **Fonts and photo:** fonts are self-hosted (Latin subset) and the header photo is preloaded.
+- **Layout shift:** `<main>` is at least one screen tall, so the footer no longer jumps while a page loads.
+- **Accessibility:**
+  - a skip link
+  - focus moves to the content after following a link
+  - loading headings say "Loading…" instead of being empty
+  - avatars are decorative, so names aren't read twice
+  - the account menu's visible text matches its label
+  - axe runs in e2e on every page (signed in and out, desktop and phone)
+- **SEO:** a generated `sitemap.xml`, Organization/WebSite JSON-LD and FAQPage JSON-LD.
+- **Docs:** `docs/DEPLOY.md` covers upload, page-refresh rules for Cloudflare, nginx and Apache, caching, and the root robots.txt lines.
+
+Lighthouse mobile, first visit, on 21 pages: performance 95–100, accessibility/best practices/SEO 100, CLS ≤ 0.035. LCP is 2.4–2.7 s on pages with the photo header (simulated slow 4G) and 1.2–1.3 s on account pages.
+
+**Not done (owner steps):**
+- deploying
+- adding the robots.txt lines at the domain root
+- the content audit: facts stay marked unverified until checked against VERIFY.md
 
 ---
 

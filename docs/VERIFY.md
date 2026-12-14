@@ -60,7 +60,7 @@ Sources: CFO Citizen's Charter 6th ed. (27 Feb 2026), the CFO au pair seminar pa
 
 - [ ] **"Free"**: the FAQ says the site is free for au pairs, and the closing band says "Create your free profile". Confirm this is the pricing model.
 - [ ] **"Based in Manila"**: About page and footer.
-- [ ] **Contact email** `aupaircentral@gmail.com`: set in [`src/config.js`](../src/config.js).
+- [ ] **Contact email** `aupaircentral@gmail.com`: set in [`src/config.js`](../src/config.js) and in the structured data in [`index.html`](../index.html).
 - [ ] **Social media links**: none are shown until URLs are added in [`src/components/Footer.jsx`](../src/components/Footer.jsx).
 - [ ] **Disclaimer** in the footer: "not affiliated with the CFO, DFA or DMW". Keep, or replace with legal wording.
 
@@ -80,3 +80,11 @@ Sources: CFO Citizen's Charter 6th ed. (27 Feb 2026), the CFO au pair seminar pa
 ## 9. Translations
 
 - [ ] Native-speaker review of every file in [`src/i18n/fil/`](../src/i18n/fil/) and the Filipino text in `src/data/countries.js` and `src/data/helpContacts.js`. `npm test` checks every English string has a Filipino counterpart with the same placeholders; it cannot check that the wording is natural.
+
+## 10. Going live (see [DEPLOY.md](DEPLOY.md))
+
+- [ ] The host rewrites unknown `/aupaircentral/*` paths to `index.html` (refreshing `/aupaircentral/countries/denmark` must work; on the current live site it gives a 404).
+- [ ] The old Bootstrap `index.html` has been replaced.
+- [ ] The `Disallow` and `Sitemap` lines are added to the domain's root `robots.txt`.
+- [ ] The sitemap is submitted to Google Search Console and Bing Webmaster Tools.
+- [ ] The social preview (`og-image.jpg`, title, description) looks right when the link is shared.

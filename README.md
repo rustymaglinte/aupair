@@ -59,9 +59,13 @@ Until a backend exists, pages call functions in `src/api/`, which wrap data in `
 
 ## Deployment
 
-The app is built to be served from `/aupaircentral/`. To host it under a different path, change `base` in `vite.config.js`; routes pick it up automatically.
+`npm run build` writes the site to `dist/`, built to be served from `/aupaircentral/` (`base` in `vite.config.js`; routes pick it up automatically). The server must serve `index.html` for any path under `/aupaircentral/` so deep links work on refresh. [`docs/DEPLOY.md`](docs/DEPLOY.md) has the steps, rewrite rules for Cloudflare, nginx and Apache, caching, and the robots.txt lines for the domain root.
 
-Because it uses browser routing, the server must serve `index.html` for any path under `/aupaircentral/` so deep links like `/aupaircentral/login` work on refresh.
+## Performance and accessibility
+
+- Each page's code, its translations and the sample data load on first use; the home page doesn't wait for the rest.
+- Fonts are self-hosted (`@fontsource`, Latin subset), and the header photo is preloaded in `index.html`. If you change the photo, update the preload and `src/components/PhotoBackdrop.jsx` together.
+- `tests/e2e/a11y.spec.js` runs axe (WCAG 2.2 AA plus best practices) on every page, signed in and out, on desktop and phone. A new page should be added to its list.
 
 ## Structure
 
@@ -71,7 +75,8 @@ src/
   ui/              design-system components (Button, Card, Field, Modal, Tabs, …)
   components/      shared site pieces: Navigation, NavGroup, ShortlistLink, Footer, Section,
                    PageHeader, PhotoBackdrop, AudiencePaths, Reveal, StepsTabs, FaqList,
-                   CountryCard, CtaBand, MissionVision, NotFound; profiles/ (cards, save button)
+                   CountryCard, CtaBand, MissionVision, NotFound, PageLoading, ErrorBoundary,
+                   JsonLd; profiles/ (cards, save button)
   pages/           Home, HowItWorks, About, Faq, Contact, Auth (Login, Register),
                    Countries (list, guide, offer checker), Journey, Safety,
                    Browse (au pairs, families, profiles), Shortlist, Stories,
@@ -88,6 +93,7 @@ src/
   utils/           form validation, currency and date formatting
   config.js        site-wide settings
 public/            favicon, touch icon, social preview image
+scripts/           sitemap.xml generator (runs during the build)
 tests/
   setup.js         Vitest setup
   e2e/             Playwright specs
@@ -95,4 +101,5 @@ docs/
   PLAN.md          execution plan
   VERIFY.md        pre-launch checklist
   API_CONTRACT.md  what a real backend must provide
+  DEPLOY.md        build, upload and server setup
 ```
