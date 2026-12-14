@@ -8,7 +8,6 @@
     margin-left: 2rem;
     color: #fff;
     font-family: 'Raleway', sans-serif;
-    opacity: 1 !important;
     text-decoration: none;
     padding: 0;
 }
@@ -32,9 +31,16 @@
 }
 
 .custom-navbar {
-    background-color: #101010 !important;
-    opacity: 0.8;  
-   
+    background-color: rgba(16, 16, 16, 0.85);
+}
+
+.custom-navbar .navbar-toggler {
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
+/* Default toggler icon is dark; invert it for the dark navbar. */
+.custom-navbar .navbar-toggler-icon {
+    filter: invert(1);
 }
 
 .custom-navbrand {
@@ -42,7 +48,6 @@
     font-family: 'Playfair Display', serif;
     font-style: italic;
     font-size: 200%;
-    opacity: 1 !important;
 }
 
 .off-canvass {
@@ -50,8 +55,14 @@
 }
 
 @media (max-width: 768px) {
-    .links, .button-link {     
+    .links, .button-link {
         color: #000;
+    }
+
+    .links {
+        margin-left: 0;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #eee;
     }
 
     .custom-navbrand {
