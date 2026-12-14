@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatApproxPhp, formatMoney, toPhp } from './currency';
+import { formatApproxPhp, formatDate, formatMoney, toPhp } from './currency';
 
 const rates = { EUR: 60, NOK: 5 };
 
@@ -20,6 +20,18 @@ describe('formatting', () => {
   it('formats money with the currency', () => {
     expect(formatMoney(500, 'EUR')).toMatch(/€\s?500/);
     expect(formatMoney(7000, 'NOK')).toMatch(/7,000/);
+  });
+
+  it('never rounds amounts that have cents', () => {
+    expect(formatMoney(195.75, 'USD')).toMatch(/\$195\.75/);
+    expect(formatMoney(551.1, 'EUR')).toMatch(/551\.10/);
+    expect(formatMoney(450, 'EUR')).not.toMatch(/\./);
+  });
+
+  it('formats ISO dates for each language', () => {
+    expect(formatDate('2026-12-14', 'en')).toMatch(/14 December 2026|December 14, 2026/);
+    expect(formatDate('2026-12-14', 'fil')).toMatch(/2026/);
+    expect(formatDate(null)).toBe('');
   });
 
   it('rounds approximate pesos to the nearest hundred', () => {

@@ -3,6 +3,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons';
 import { Card } from '../ui';
 import StatusBadge from './StatusBadge';
+import { formatDate } from '../utils/currency';
 import styles from './CountryCard.module.css';
 
 /** One destination with its status for Filipinos, a note, its source and verification state. */
@@ -27,7 +28,7 @@ const CountryCard = ({ country }) => {
           </a>
         )}
         {country.lastVerified
-          ? <span className={styles.verified}>{t('verification.verified', { date: country.lastVerified })}</span>
+          ? <span className={styles.verified}>{t('verification.verified', { date: formatDate(country.lastVerified, lang) })}</span>
           : <span className={styles.unverified}>{t('verification.unverified')}</span>}
       </div>
     </Card>

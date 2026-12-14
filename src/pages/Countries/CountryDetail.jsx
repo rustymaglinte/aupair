@@ -10,6 +10,7 @@ import { usePageMeta } from '../../hooks/usePageMeta';
 import PageHeader from '../../components/PageHeader';
 import StatusBadge from '../../components/StatusBadge';
 import NotFound from '../../components/NotFound';
+import { formatDate } from '../../utils/currency';
 import CountryFacts from './CountryFacts';
 import OfferChecker from './OfferChecker';
 import styles from './CountryDetail.module.css';
@@ -68,7 +69,7 @@ const CountryDetail = () => {
                 <h2 id="facts-heading" className={styles.heading}>{t('detail.keyFacts')}</h2>
                 <CountryFacts country={data} rates={rates.data?.rates} />
                 {rates.data?.asOf && data.pocketMoney && (
-                  <p className={styles.note}>{t('facts.approxNote', { date: rates.data.asOf })}</p>
+                  <p className={styles.note}>{t('facts.approxNote', { date: formatDate(rates.data.asOf, lang) })}</p>
                 )}
               </section>
 
@@ -112,7 +113,7 @@ const CountryDetail = () => {
                 </ul>
                 <h3 className={styles.asideSubheading}>{t('detail.verification')}</h3>
                 <p className={data.lastVerified ? styles.verified : styles.unverified}>
-                  {data.lastVerified ? t('detail.verifiedText', { date: data.lastVerified }) : t('detail.unverifiedText')}
+                  {data.lastVerified ? t('detail.verifiedText', { date: formatDate(data.lastVerified, lang) }) : t('detail.unverifiedText')}
                 </p>
               </Card>
             </aside>

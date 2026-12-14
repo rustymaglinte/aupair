@@ -11,15 +11,29 @@ export function toPhp(amount, currency, rates) {
   return rate ? amount * rate : null;
 }
 
-/** Formats money for the given UI language, e.g. "€500" or "NOK 7,000". */
-export function formatMoney(amount, currency, lang = 'en', { maximumFractionDigits = 0 } = {}) {
+/**
+ * Formats money for the given UI language, e.g. "€500" or "$195.75".
+ * Whole amounts show no decimals; amounts with cents show them exactly,
+ * because legal minimums must not be rounded.
+ */
+export function formatMoney(amount, currency, lang = 'en') {
   if (amount == null) return '';
+  const hasCents = Math.round(amount * 100) % 100 !== 0;
   return new Intl.NumberFormat(LOCALES[lang] ?? LOCALES.en, {
     style: 'currency',
     currency,
     currencyDisplay: 'symbol',
-    maximumFractionDigits,
+    minimumFractionDigits: hasCents ? 2 : 0,
+    maximumFractionDigits: hasCents ? 2 : 0,
   }).format(amount);
+}
+
+/** Formats an ISO date (2026-12-14) as a readable date in the UI language. */
+export function formatDate(iso, lang = 'en') {
+  if (!iso) return '';
+  const date = new Date(`${iso}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return iso;
+  return new Intl.DateTimeFormat(LOCALES[lang] ?? LOCALES.en, { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
 }
 
 /** Pesos rounded to the nearest hundred, since the rate is only approximate. */
