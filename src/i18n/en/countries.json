@@ -1,0 +1,77 @@
+{
+  "list": {
+    "title": "Countries",
+    "metaDescription": "Where Filipino au pairs can go: status, minimum pocket money, ages and hours for each country.",
+    "eyebrow": "Country guides",
+    "heading": "Where can Filipino au pairs go?",
+    "intro": "Rules differ by country and change often. Compare destinations, then open a guide for the details and official sources.",
+    "searchLabel": "Search countries",
+    "searchPlaceholder": "Type a country name",
+    "statusFilter": "Status",
+    "allStatuses": "All",
+    "sortLabel": "Sort by",
+    "sortName": "Name",
+    "sortPocketMoney": "Pocket money (highest first)",
+    "count_one": "{{count}} country",
+    "count_other": "{{count}} countries",
+    "noResults": "No countries match",
+    "noResultsText": "Try another name or choose a different status.",
+    "clearFilters": "Clear filters",
+    "viewGuide": "View guide",
+    "error": "We couldn't load the countries.",
+    "retry": "Try again",
+    "disclaimer": "Always confirm with the Philippine embassy and the CFO before you sign anything."
+  },
+  "facts": {
+    "pocketMoney": "Minimum pocket money",
+    "perMonth": "per month",
+    "perWeek": "per week",
+    "approx": "≈ {{amount}}",
+    "approxNote": "Peso amounts are approximate, using rates from {{date}}.",
+    "age": "Age",
+    "ageValue": "{{min}} to {{max}} years",
+    "hours": "Working hours",
+    "hoursValue": "Up to {{hours}} hours a week",
+    "hoursPerDay": "(max. {{perDay}} a day)",
+    "stay": "Length of stay",
+    "stayValue": "Up to {{max}} months",
+    "stayRange": "{{min}} to {{max}} months",
+    "unknown": "Not yet confirmed"
+  },
+  "detail": {
+    "eyebrow": "Country guide",
+    "back": "All countries",
+    "statusLabel": "Status for Filipino au pairs",
+    "keyFacts": "Key facts",
+    "requirements": "Requirements",
+    "embassy": "Philippine embassy",
+    "embassySite": "Embassy website",
+    "auPairPage": "Au pair guidelines",
+    "sources": "Sources",
+    "verification": "Verification",
+    "unverifiedText": "We haven't confirmed these details with official sources yet. Check them with the embassy before you rely on them.",
+    "verifiedText": "Checked against official sources on {{date}}.",
+    "notFound": "We don't have a guide for that country yet."
+  },
+  "offer": {
+    "title": "Check an offer",
+    "intro": "Compare a host family's offer with this country's rules.",
+    "pocketMoney": "Pocket money offered ({{currency}} {{period}})",
+    "hours": "Hours per week",
+    "check": "Check offer",
+    "noRules": "We don't know this country's limits yet, so we can't check the offer.",
+    "results": {
+      "ok": "This offer meets the rules we know for this country.",
+      "below_minimum": "The pocket money is {{shortBy}} below the legal minimum of {{minimum}}.",
+      "over_hours": "That's {{overBy}} hours a week more than the legal maximum of {{maxHours}}.",
+      "unusually_high": "This pocket money is far above the minimum of {{minimum}}. Offers that look too good are a common scam sign: check the family carefully.",
+      "unavailable": "Filipino au pairs can't currently go to this country through the normal process, so be very careful with any offer."
+    },
+    "headline": {
+      "ok": "Looks fair",
+      "problem": "Problem found",
+      "warning": "Be careful",
+      "unknown": "Can't check"
+    }
+  }
+}

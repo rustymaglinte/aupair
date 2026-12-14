@@ -1,0 +1,74 @@
+@layer components {
+    .facts {
+        display: grid;
+        gap: var(--space-4);
+        margin: 0;
+
+        @media (width >= 640px) {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    .fact {
+        padding: var(--space-4);
+        background: var(--color-bg-subtle);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-lg);
+
+        dt {
+            margin-bottom: var(--space-1);
+            font-size: var(--text-sm);
+            color: var(--color-text-muted);
+        }
+
+        dd {
+            margin: 0;
+        }
+    }
+
+    .icon {
+        margin-inline-end: var(--space-2);
+        color: var(--color-accent-text);
+    }
+
+    .approx {
+        display: block;
+        font-size: var(--text-sm);
+        color: var(--color-text-muted);
+    }
+
+    .unknown {
+        font-style: italic;
+        color: var(--color-text-subtle);
+    }
+
+    /* Compact: a plain label/value list for country cards. */
+    .compact {
+        gap: var(--space-2);
+        font-size: var(--text-sm);
+
+        @media (width >= 640px) {
+            grid-template-columns: 1fr;
+        }
+
+        .fact {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 0 var(--space-3);
+            padding: 0 0 var(--space-2);
+            background: none;
+            border: 0;
+            border-bottom: 1px solid var(--color-border);
+            border-radius: 0;
+
+            dt {
+                margin: 0;
+            }
+        }
+
+        dd {
+            text-align: end;
+        }
+    }
+}

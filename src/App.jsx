@@ -8,6 +8,8 @@ import HowItWorks from './pages/HowItWorks/HowItWorks';
 import About from './pages/About/About';
 import Faq from './pages/Faq/Faq';
 import Contact from './pages/Contact/Contact';
+import Countries from './pages/Countries/Countries';
+import CountryDetail from './pages/Countries/CountryDetail';
 import Login from './pages/Auth/Login';
 import Register from './pages/Auth/Register';
 import NotFound from './components/NotFound';
@@ -28,6 +30,8 @@ const App = () => {
             <Route path="about" element={<About />} />
             <Route path="faq" element={<Faq />} />
             <Route path="contact" element={<Contact />} />
+            <Route path="countries" element={<Countries />} />
+            <Route path="countries/:slug" element={<CountryDetail />} />
             <Route path="login" element={<Login />} />
             <Route path="register" element={<Register />} />
             {StyleGuide && (

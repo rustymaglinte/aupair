@@ -1,0 +1,77 @@
+{
+  "list": {
+    "title": "Mga bansa",
+    "metaDescription": "Saan puwedeng pumunta ang mga Pilipinong au pair: status, pinakamababang pocket money, edad, at oras sa bawat bansa.",
+    "eyebrow": "Gabay sa mga bansa",
+    "heading": "Saan puwedeng pumunta ang mga Pilipinong au pair?",
+    "intro": "Iba-iba ang patakaran ng bawat bansa at madalas itong magbago. Paghambingin ang mga destinasyon, at buksan ang gabay para sa detalye at mga opisyal na pinagmulan.",
+    "searchLabel": "Maghanap ng bansa",
+    "searchPlaceholder": "I-type ang pangalan ng bansa",
+    "statusFilter": "Status",
+    "allStatuses": "Lahat",
+    "sortLabel": "Ayusin ayon sa",
+    "sortName": "Pangalan",
+    "sortPocketMoney": "Pocket money (pinakamataas muna)",
+    "count_one": "{{count}} bansa",
+    "count_other": "{{count}} bansa",
+    "noResults": "Walang tugmang bansa",
+    "noResultsText": "Subukan ang ibang pangalan o pumili ng ibang status.",
+    "clearFilters": "I-clear ang mga filter",
+    "viewGuide": "Tingnan ang gabay",
+    "error": "Hindi namin ma-load ang mga bansa.",
+    "retry": "Subukan muli",
+    "disclaimer": "Laging kumpirmahin sa embahada ng Pilipinas at sa CFO bago pumirma ng anuman."
+  },
+  "facts": {
+    "pocketMoney": "Pinakamababang pocket money",
+    "perMonth": "kada buwan",
+    "perWeek": "kada linggo",
+    "approx": "≈ {{amount}}",
+    "approxNote": "Tantiya lang ang halaga sa piso, batay sa palitan noong {{date}}.",
+    "age": "Edad",
+    "ageValue": "{{min}} hanggang {{max}} taong gulang",
+    "hours": "Oras ng trabaho",
+    "hoursValue": "Hanggang {{hours}} oras kada linggo",
+    "hoursPerDay": "(max. {{perDay}} kada araw)",
+    "stay": "Haba ng pananatili",
+    "stayValue": "Hanggang {{max}} buwan",
+    "stayRange": "{{min}} hanggang {{max}} buwan",
+    "unknown": "Hindi pa kumpirmado"
+  },
+  "detail": {
+    "eyebrow": "Gabay sa bansa",
+    "back": "Lahat ng bansa",
+    "statusLabel": "Status para sa mga Pilipinong au pair",
+    "keyFacts": "Mahahalagang detalye",
+    "requirements": "Mga kinakailangan",
+    "embassy": "Embahada ng Pilipinas",
+    "embassySite": "Website ng embahada",
+    "auPairPage": "Mga alituntunin para sa au pair",
+    "sources": "Mga pinagmulan",
+    "verification": "Beripikasyon",
+    "unverifiedText": "Hindi pa namin nakukumpirma ang mga detalyeng ito sa mga opisyal na pinagmulan. Tiyakin muna sa embahada bago umasa rito.",
+    "verifiedText": "Sinuri batay sa mga opisyal na pinagmulan noong {{date}}.",
+    "notFound": "Wala pa kaming gabay para sa bansang iyan."
+  },
+  "offer": {
+    "title": "Suriin ang alok",
+    "intro": "Ikumpara ang alok ng host family sa mga patakaran ng bansang ito.",
+    "pocketMoney": "Inaalok na pocket money ({{currency}} {{period}})",
+    "hours": "Oras kada linggo",
+    "check": "Suriin ang alok",
+    "noRules": "Hindi pa namin alam ang mga limitasyon ng bansang ito, kaya hindi pa namin masuri ang alok.",
+    "results": {
+      "ok": "Pasok ang alok na ito sa mga patakarang alam namin para sa bansang ito.",
+      "below_minimum": "Kulang nang {{shortBy}} ang pocket money sa legal na minimum na {{minimum}}.",
+      "over_hours": "Lampas ito nang {{overBy}} oras kada linggo sa legal na maximum na {{maxHours}}.",
+      "unusually_high": "Napakataas ng pocket money na ito kumpara sa minimum na {{minimum}}. Karaniwang palatandaan ng scam ang mga alok na sobrang ganda: suriing mabuti ang pamilya.",
+      "unavailable": "Hindi pa makapunta ang mga Pilipinong au pair sa bansang ito sa karaniwang proseso, kaya mag-ingat nang husto sa anumang alok."
+    },
+    "headline": {
+      "ok": "Mukhang patas",
+      "problem": "May problema",
+      "warning": "Mag-ingat",
+      "unknown": "Hindi masuri"
+    }
+  }
+}

@@ -1,0 +1,93 @@
+import { useId, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button, Field, Input } from '../../ui';
+import { checkOffer } from '../../features/offer-check/checkOffer';
+import { formatMoney } from '../../utils/currency';
+import styles from './OfferChecker.module.css';
+
+// How each result is presented: also the key for its headline text.
+const TONE = {
+  ok: 'ok',
+  unknown: 'unknown',
+  below_minimum: 'problem',
+  over_hours: 'problem',
+  unusually_high: 'warning',
+  unavailable: 'warning',
+};
+
+/** Lets someone type in an offer and compares it with the country's rules. */
+const OfferChecker = ({ country }) => {
+  const { t, i18n } = useTranslation('countries');
+  const lang = i18n.resolvedLanguage;
+  const headingId = useId();
+  const [values, setValues] = useState({ pocketMoney: '', hoursPerWeek: '' });
+  const [outcome, setOutcome] = useState(null);
+
+  const { pocketMoney, maxHoursPerWeek } = country;
+  const hasRules = pocketMoney || maxHoursPerWeek;
+  const currency = pocketMoney?.currency ?? 'EUR';
+  const money = (amount) => formatMoney(amount, currency, lang);
+
+  const handleChange = (e) => {
+    setValues((v) => ({ ...v, [e.target.name]: e.target.value }));
+    setOutcome(null);
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const toNumber = (v) => (v === '' ? null : Number(v));
+    setOutcome(checkOffer(country, {
+      pocketMoney: toNumber(values.pocketMoney),
+      hoursPerWeek: toNumber(values.hoursPerWeek),
+    }));
+  };
+
+  const describe = (issue) => t(`offer.results.${issue.type}`, {
+    shortBy: issue.shortBy != null ? money(issue.shortBy) : undefined,
+    minimum: issue.minimum != null ? money(issue.minimum) : undefined,
+    overBy: issue.overBy,
+    maxHours: issue.maxHours,
+  });
+
+  return (
+    <section className={styles.checker} aria-labelledby={headingId}>
+      <h2 id={headingId} className={styles.title}>{t('offer.title')}</h2>
+      <p className={styles.intro}>{t('offer.intro')}</p>
+
+      {!hasRules ? (
+        <p className={styles.noRules}>{t('offer.noRules')}</p>
+      ) : (
+        <form className={styles.form} onSubmit={handleSubmit} noValidate>
+          {pocketMoney && (
+            <Field label={t('offer.pocketMoney', { currency, period: t(pocketMoney.period === 'week' ? 'facts.perWeek' : 'facts.perMonth') })}>
+              <Input type="number" inputMode="decimal" min="0" name="pocketMoney" value={values.pocketMoney} onChange={handleChange} />
+            </Field>
+          )}
+          {maxHoursPerWeek && (
+            <Field label={t('offer.hours')}>
+              <Input type="number" inputMode="numeric" min="0" name="hoursPerWeek" value={values.hoursPerWeek} onChange={handleChange} />
+            </Field>
+          )}
+          <Button type="submit">{t('offer.check')}</Button>
+        </form>
+      )}
+
+      <div role="status" aria-live="polite">
+        {outcome && (
+          <div className={`${styles.result} ${styles[TONE[outcome.result]]}`}>
+            <p className={styles.headline}>{t(`offer.headline.${TONE[outcome.result]}`)}</p>
+            {outcome.issues.length === 0 ? (
+              <p>{t(outcome.result === 'unknown' ? 'offer.noRules' : 'offer.results.ok')}</p>
+            ) : (
+              <ul>
+                {outcome.issues.map((issue) => <li key={issue.type}>{describe(issue)}</li>)}
+              </ul>
+            )}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+};
+
+export default OfferChecker;
