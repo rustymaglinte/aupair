@@ -24,6 +24,12 @@ describe('demo accounts', () => {
     expect(getCurrentUser()).toEqual(user);
   });
 
+  it('forgets the session immediately on sign-out, before the reply', () => {
+    localStorage.setItem('apc-session', JSON.stringify({ userId: 'u1' }));
+    logout();
+    expect(localStorage.getItem('apc-session')).toBeNull();
+  });
+
   it('rejects unknown emails', async () => {
     await expect(login({ email: 'nobody@example.com', password: 'x' })).rejects.toMatchObject({ status: 401 });
   });

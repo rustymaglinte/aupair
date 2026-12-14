@@ -55,10 +55,12 @@ const NavLinks = ({ className, onNavigate, mobile = false }) => {
   const { t } = useTranslation();
   const { user, signOut } = useSession();
   const navigate = useNavigate();
+  // Leave the current page first: if it requires an account, signing out while
+  // still on it would bounce to the sign-in page instead of home.
   const handleSignOut = async () => {
     onNavigate?.();
-    await signOut();
     navigate('/');
+    await signOut();
   };
 
   const accountItems = ACCOUNT_ITEMS.map((item) => ({ to: item.to, label: t(item.labelKey) }));

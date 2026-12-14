@@ -70,10 +70,9 @@ export function login({ email }, options) {
 }
 
 export function logout(options) {
-  return mockRequest(() => {
-    write(SESSION_KEY, null);
-    return true;
-  }, options);
+  // Forget the session on this device immediately, not after the (simulated) server reply.
+  write(SESSION_KEY, null);
+  return mockRequest(() => true, options);
 }
 
 /** Updates the signed-in user's account fields (name, role). */
