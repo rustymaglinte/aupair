@@ -2,7 +2,7 @@
 
 A Filipino-first site that connects au pairs with host families. Live at https://rustymaglinte.com/aupaircentral/.
 
-This is currently a front-end only React app. Sign-in and sign-up forms validate input, but no accounts are created until a backend is connected. See [`docs/PLAN.md`](docs/PLAN.md) for the roadmap.
+This is currently a front-end only React app. Sign-in, sign-up and contact forms validate input, but nothing is sent until a backend is connected. See [`docs/PLAN.md`](docs/PLAN.md) for the roadmap and [`docs/VERIFY.md`](docs/VERIFY.md) for facts that must be checked before launch.
 
 ## Stack
 
@@ -46,11 +46,12 @@ On WSL or Linux, `--with-deps` installs system libraries with `sudo`.
 - **CSS Modules** (`Component.module.css`) for component styles, with camelCase class names (`styles.panelTitle`).
 - **Breakpoints**, mobile-first: 640px, 960px, 1200px, written as `@media (width >= 960px)`.
 - **Utilities** in `src/styles/utilities.css`: `.container`, `.container-narrow`, `.page`, `.stack`, `.cluster`, `.visually-hidden`.
-- The `--legacy-*` tokens hold the current site's colors and go away with the Phase 1 redesign.
 
 ## Translations
 
-Strings live in `src/i18n/en/*.json` and `src/i18n/fil/*.json`. Missing Filipino strings fall back to English. The chosen language is remembered in the browser and sets `<html lang>`.
+Strings live in `src/i18n/<language>/<namespace>.json` (one namespace per page or area, loaded automatically). The chosen language is remembered in the browser and sets `<html lang>`. `npm test` fails if a Filipino file is missing a key, has an empty string, or uses different `{{placeholders}}` than English. Form validators return translation keys, not text.
+
+Site-wide settings such as the contact email live in [`src/config.js`](src/config.js).
 
 ## Sample data
 
@@ -68,15 +69,20 @@ Because it uses browser routing, the server must serve `index.html` for any path
 src/
   styles/          reset, tokens, base, utilities, index (layer order)
   ui/              design-system components (Button, Card, Field, Modal, Tabs, …)
-  components/      site sections and current pages
-  pages/           route pages (StyleGuide so far)
+  components/      shared site pieces: Navigation, Footer, Logo, Section, PageHeader,
+                   Reveal, StepsTabs, FaqList, CountryCard, CtaBand, NotFound
+  pages/           Home, HowItWorks, About, Faq, Contact, Auth (Login, Register), StyleGuide
   i18n/            setup + en/ and fil/ strings
-  api/             fake async API (mockRequest)
-  hooks/           useApi
+  api/             fake async API (mockRequest, countries)
+  hooks/           useApi, useInView, usePageMeta
   data/            sample data and its conventions
   utils/           form validation
+  config.js        site-wide settings
+public/            favicon, touch icon, social preview image
 tests/
   setup.js         Vitest setup
   e2e/             Playwright specs
-docs/PLAN.md       execution plan
+docs/
+  PLAN.md          execution plan
+  VERIFY.md        pre-launch fact checklist
 ```

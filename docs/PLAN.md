@@ -17,8 +17,9 @@ Goal: turn the landing page into a polished, interactive, **Filipino-first** au 
 | Phase | Status |
 |---|---|
 | 0 — Foundation | Done (branch `phase-0-foundation`) |
-| 1 — Landing redesign | Next |
-| 2–5 | Not started |
+| 1 — Landing redesign | Done (branch `phase-1-landing`) |
+| 2 — Filipino-first guides | Next |
+| 3–5 | Not started |
 
 ## Site map (target)
 
@@ -60,7 +61,7 @@ Goal: turn the landing page into a polished, interactive, **Filipino-first** au 
 
 **Done when:** the site looks as it did with Bootstrap gone, the style guide shows every component, the language switch works in the navbar and footer, and all checks pass.
 
-## Phase 1 — Landing redesign and supporting pages (L)
+## Phase 1 — Landing redesign and supporting pages (L) — ✅ done
 
 Landing sections:
 1. Hero — headline for both audiences, two paths ("I'm an au pair", "We're a host family"), trust line ("Free for au pairs · Verified families · Guided by official CFO steps").
@@ -77,6 +78,9 @@ Also: new navbar (solid on scroll, mobile menu, language switch) and footer; Abo
 Needed from owner: logo (or a temporary text logo), photos with usage rights. Until then: licensed stock photos and illustrated avatars, no AI-generated faces.
 
 **Done when:** Lighthouse mobile ≥ 90 for performance and accessibility, every visible string translated, usable at 390 px width.
+
+**Result:** Lighthouse mobile, every page: performance 94–100, accessibility 100, best practices 100, SEO 100 (Filipino home page 99/100/100/100). Translation coverage is enforced by `npm test`.
+Not done in this phase: photos (an illustrated hero is used until owner photos exist); per-page social previews (crawlers only see the static tags in `index.html`).
 
 ## Phase 2 — Filipino-first guides (L)
 
