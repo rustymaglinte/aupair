@@ -1,0 +1,110 @@
+{
+  "title": "Gabay sa paglalakbay",
+  "metaDescription": "Hakbang-hakbang na checklist para sa mga Pilipinong au pair: mula sa paghahanap ng pamilya hanggang sa CFO seminar at pag-alis.",
+  "eyebrow": "Gabay sa paglalakbay",
+  "heading": "Ang iyong paglalakbay, hakbang-hakbang",
+  "intro": "Lahat ng kailangang gawin ng isang Pilipinong au pair, mula sa unang video call hanggang sa unang linggo mo sa ibang bansa. I-tsek ang bawat natapos; nananatili sa browser na ito ang iyong progreso.",
+  "setup": {
+    "heading": "Ang iyong destinasyon",
+    "destination": "Saan ka pupunta?",
+    "destinationHint": "Kapag pumili ka ng bansa, madaragdagan ang mga hakbang ng mga link para sa bansang iyon.",
+    "choose": "Pumili ng bansa",
+    "closed": "Hindi pa makapunta ang mga Pilipinong au pair sa {{country}} sa karaniwang proseso.",
+    "readGuide": "Basahin ang gabay para sa {{country}}"
+  },
+  "progress": {
+    "label": "{{done}} sa {{total}} gawain ang tapos"
+  },
+  "actions": {
+    "print": "I-print ang checklist",
+    "reset": "I-reset",
+    "resetConfirm": "Burahin ang lahat ng na-tsek na gawain at ang napiling bansa?"
+  },
+  "step": "Hakbang {{n}}",
+  "done": "Tapos",
+  "steps": {
+    "profile": {
+      "title": "Buuin ang iyong profile",
+      "summary": "Ipakita sa mga pamilya kung sino ka at kung ano ang kaya mo.",
+      "tasks": {
+        "profileWrite": "Isulat ang iyong karanasan sa pag-aalaga ng bata at ang mga wikang alam mo",
+        "profileVideo": "Mag-record ng maikling video introduction",
+        "profileDocs": "Siguraduhing balido ang iyong pasaporte sa buong pananatili mo"
+      }
+    },
+    "match": {
+      "title": "Maghanap ng pamilya at kilalanin sila",
+      "summary": "Huwag magmadali. Mas mahalaga ang tamang pamilya kaysa sa mabilis na desisyon.",
+      "tasks": {
+        "matchCheckCountry": "Tiyaking bukas sa mga Pilipinong au pair ang bansa ng pamilya",
+        "matchVideoCalls": "Makipag-video call nang ilang beses sa buong pamilya",
+        "matchDuties": "Magkasundo na pag-aalaga ng bata at magaang gawaing-bahay lang ang iyong gawain"
+      }
+    },
+    "contract": {
+      "title": "Magkasundo sa patas na kontrata",
+      "summary": "Gamitin ang opisyal na kontrata ng bansa para sa au pair at suriin ito batay sa mga patakaran.",
+      "tasks": {
+        "contractTemplate": "Gamitin ang opisyal na form ng kontrata ng bansa para sa au pair",
+        "contractFair": "Tiyaking pasok sa patakaran ng bansa ang pocket money at oras",
+        "contractCosts": "Kumpirmahing ang host family ang magbabayad ng iyong visa, CFO seminar fee, at pamasahe",
+        "contractRepatriation": "Tiyaking nakasaad sa kontrata na sagot ng pamilya ang repatriation kung magkasakit ka, masaktan, o mamatay"
+      }
+    },
+    "authenticate": {
+      "title": "Ipa-authenticate ang kontrata",
+      "summary": "Kailangang i-authenticate (attest) ng embahada ng Pilipinas na sumasaklaw sa iyong destinasyon ang kontrata. Ang host family ang gagawa nito sa kanilang bansa, kadalasan nang personal.",
+      "tasks": {
+        "authFamilySubmits": "Isinumite ng iyong host family ang pinirmahang kontrata sa embahada ng Pilipinas",
+        "authReceived": "Natanggap mo ang authenticated na kontrata mula sa iyong host family"
+      }
+    },
+    "visa": {
+      "title": "Mag-apply ng visa",
+      "summary": "Mag-apply ng au pair visa o residence permit ayon sa proseso ng bansang pupuntahan.",
+      "tasks": {
+        "visaApply": "Isumite ang iyong aplikasyon para sa visa o residence permit",
+        "visaInsurance": "Kumuha ng health at travel insurance na sakop ang buong pananatili mo",
+        "visaReceived": "Natanggap mo ang iyong au pair visa o residence permit"
+      }
+    },
+    "cfo": {
+      "title": "Magparehistro sa CFO at dumalo sa seminar",
+      "summary": "Kailangang magparehistro sa Commission on Filipinos Overseas ang mga au pair na papuntang Europa at personal na dumalo sa Country Familiarization Seminar sa opisina ng CFO sa Maynila, Baguio, Cebu, Davao, o Cagayan de Oro.",
+      "tasks": {
+        "cfoBook": "Mag-book ng appointment online at i-print ang barcoded na kumpirmasyon",
+        "cfoDocuments": "Ihanda ang pasaporte, visa, authenticated na kontrata, insurance, at isang balidong ID",
+        "cfoActivities": "Magplano ng pitong cultural activity kasama ang iyong host family",
+        "cfoAttend": "Personal na dumalo sa seminar at bayaran ang ₱30 documentary stamp tax",
+        "cfoCertificate": "Sagutan ang online feedback form para matanggap ang iyong CFO certificate"
+      }
+    },
+    "depart": {
+      "title": "Umalis ng Pilipinas",
+      "summary": "Susuriin ng mga immigration officer ang iyong mga dokumento sa paliparan.",
+      "tasks": {
+        "departDocuments": "Dalhin ang pasaporte na may visa, authenticated na kontrata, at CFO certificate",
+        "departNoTourist": "Huwag kailanman bumiyahe gamit ang tourist visa o nang wala ang mga dokumentong ito",
+        "departTravelTax": "Itanong sa CFO kung exempted ka sa travel tax at terminal fee"
+      }
+    },
+    "arrive": {
+      "title": "Mag-adjust sa ibang bansa",
+      "summary": "Magparehistro kung saan kailangan at panatilihing malapit ang tulong.",
+      "tasks": {
+        "arriveRegisterLocal": "Magparehistro sa lokal na awtoridad ayon sa hinihingi ng bansa",
+        "arriveRegisterEmbassy": "Magparehistro sa embahada ng Pilipinas",
+        "arriveContacts": "I-save ang contact details ng embahada at ang 1343 Actionline",
+        "arriveKeepCertificate": "Itago ang iyong CFO certificate: kakailanganin mo ito ulit kapag umuwi ka"
+      }
+    }
+  },
+  "links": {
+    "cfoAuPair": "CFO: seminar para sa au pair",
+    "cfoCharter": "Citizen's Charter ng CFO (PDF)",
+    "countryGuide": "Gabay para sa {{country}}",
+    "embassyAuPair": "Mga alituntunin ng embahada para sa au pair ({{country}})",
+    "embassy": "Embahada ng Pilipinas para sa {{country}}"
+  },
+  "disclaimer": "Batay sa gabay ng CFO at ng mga embahada ng Pilipinas, na maaaring magbago. Laging kumpirmahin ang kasalukuyang mga kinakailangan sa CFO at sa embahada."
+}

@@ -102,4 +102,10 @@
     .disclaimer {
         font-size: var(--text-sm);
     }
+
+    @media print {
+        .footer {
+            display: none;
+        }
+    }
 }

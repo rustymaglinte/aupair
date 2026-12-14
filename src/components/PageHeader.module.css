@@ -36,4 +36,20 @@
         color: var(--color-text-inverse-muted);
         text-wrap: pretty;
     }
+
+    /* Printing: a plain title instead of the photo band. */
+    @media print {
+        .header {
+            padding: 0 0 var(--space-4);
+            color: var(--color-text);
+        }
+
+        .header > div:first-child {
+            display: none;
+        }
+
+        .intro {
+            color: var(--color-text-muted);
+        }
+    }
 }

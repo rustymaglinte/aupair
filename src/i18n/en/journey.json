@@ -1,0 +1,110 @@
+{
+  "title": "Journey tracker",
+  "metaDescription": "Step-by-step checklist for Filipino au pairs: from finding a family to the CFO seminar and departure.",
+  "eyebrow": "Journey tracker",
+  "heading": "Your journey, step by step",
+  "intro": "Everything a Filipino au pair needs to do, from the first video call to your first week abroad. Tick things off as you go; your progress stays in this browser.",
+  "setup": {
+    "heading": "Your destination",
+    "destination": "Where are you going?",
+    "destinationHint": "Choosing a country adds links for that country to the steps.",
+    "choose": "Choose a country",
+    "closed": "Filipino au pairs can't currently go to {{country}} through the normal process.",
+    "readGuide": "Read the {{country}} guide"
+  },
+  "progress": {
+    "label": "{{done}} of {{total}} tasks done"
+  },
+  "actions": {
+    "print": "Print checklist",
+    "reset": "Reset",
+    "resetConfirm": "Clear all ticked tasks and your chosen country?"
+  },
+  "step": "Step {{n}}",
+  "done": "Done",
+  "steps": {
+    "profile": {
+      "title": "Build your profile",
+      "summary": "Show families who you are and what you can do.",
+      "tasks": {
+        "profileWrite": "Write about your experience with children and the languages you speak",
+        "profileVideo": "Record a short video introduction",
+        "profileDocs": "Make sure your passport is valid for your whole stay"
+      }
+    },
+    "match": {
+      "title": "Find a family and get to know them",
+      "summary": "Take your time. A good match matters more than a fast one.",
+      "tasks": {
+        "matchCheckCountry": "Check that the family's country is open to Filipino au pairs",
+        "matchVideoCalls": "Have several video calls with the whole family",
+        "matchDuties": "Agree that your tasks are childcare and light housework only"
+      }
+    },
+    "contract": {
+      "title": "Agree on a fair contract",
+      "summary": "Use the host country's official au pair contract and check it against the rules.",
+      "tasks": {
+        "contractTemplate": "Use the host country's official au pair contract form",
+        "contractFair": "Check that pocket money and hours meet the country's rules",
+        "contractCosts": "Confirm the host family pays your visa, CFO seminar fee and airfare",
+        "contractRepatriation": "Check the contract says the family covers repatriation if you get sick, are injured or die"
+      }
+    },
+    "authenticate": {
+      "title": "Get the contract authenticated",
+      "summary": "The Philippine embassy covering your host country must authenticate (attest) the contract. Your host family does this in their country, usually in person.",
+      "tasks": {
+        "authFamilySubmits": "Your host family submits the signed contract to the Philippine embassy",
+        "authReceived": "You receive the authenticated contract from your host family"
+      }
+    },
+    "visa": {
+      "title": "Apply for your visa",
+      "summary": "Apply for the au pair visa or residence permit following the host country's process.",
+      "tasks": {
+        "visaApply": "Submit your visa or residence permit application",
+        "visaInsurance": "Get health and travel insurance that covers your whole stay",
+        "visaReceived": "Receive your au pair visa or residence permit"
+      }
+    },
+    "cfo": {
+      "title": "Register with the CFO and attend the seminar",
+      "summary": "Au pairs bound for Europe must register with the Commission on Filipinos Overseas and attend its Country Familiarization Seminar in person, at a CFO office in Manila, Baguio, Cebu, Davao or Cagayan de Oro.",
+      "tasks": {
+        "cfoBook": "Book an appointment online and print the barcoded confirmation",
+        "cfoDocuments": "Prepare your passport, visa, authenticated contract, insurance and one valid ID",
+        "cfoActivities": "Plan seven cultural activities with your host family",
+        "cfoAttend": "Attend the seminar in person and pay the ₱30 documentary stamp tax",
+        "cfoCertificate": "Complete the online feedback form to receive your CFO certificate"
+      }
+    },
+    "depart": {
+      "title": "Leave the Philippines",
+      "summary": "Immigration officers will check your documents at the airport.",
+      "tasks": {
+        "departDocuments": "Carry your passport with visa, authenticated contract and CFO certificate",
+        "departNoTourist": "Never travel on a tourist visa or without these documents",
+        "departTravelTax": "Ask the CFO whether you're exempt from travel tax and the terminal fee"
+      }
+    },
+    "arrive": {
+      "title": "Settle in abroad",
+      "summary": "Register where you need to and keep help close.",
+      "tasks": {
+        "arriveRegisterLocal": "Register with local authorities as your host country requires",
+        "arriveRegisterEmbassy": "Register with the Philippine embassy",
+        "arriveContacts": "Save the embassy's contact details and the 1343 Actionline",
+        "arriveKeepCertificate": "Keep your CFO certificate: you'll need it again if you visit home"
+      }
+    }
+  },
+  "links": {
+    "cfoAuPair": "CFO: seminar for au pairs",
+    "cfoCharter": "CFO Citizen's Charter (PDF)",
+    "countryGuide": "{{country}} guide",
+    "embassyAuPair": "Philippine embassy au pair guidelines ({{country}})",
+    "embassy": "Philippine embassy for {{country}}"
+  },
+  "disclaimer": "Based on CFO and Philippine embassy guidance, which can change. Always confirm the current requirements with the CFO and the embassy."
+}
