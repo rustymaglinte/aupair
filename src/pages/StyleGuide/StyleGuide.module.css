@@ -1,0 +1,154 @@
+@layer components {
+    .guide {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-12);
+        color: var(--color-text);
+
+        code {
+            font-size: var(--text-xs);
+            color: var(--color-text-muted);
+        }
+    }
+
+    .lead {
+        color: var(--color-text-muted);
+    }
+
+    .section {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-5);
+    }
+
+    .sectionTitle {
+        padding-bottom: var(--space-2);
+        font-size: var(--text-2xl);
+        border-bottom: 2px solid var(--color-accent);
+    }
+
+    .palette {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+    }
+
+    .paletteName {
+        margin: 0;
+        font-size: var(--text-base);
+    }
+
+    .swatches {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+        gap: var(--space-3);
+    }
+
+    .swatch {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-1);
+    }
+
+    .chip {
+        height: 3rem;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+    }
+
+    .note {
+        margin: 0;
+        color: var(--color-text-muted);
+    }
+
+    .display {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: var(--text-4xl);
+        font-style: italic;
+    }
+
+    .typeRow {
+        display: flex;
+        align-items: baseline;
+        gap: var(--space-4);
+        margin: 0;
+        line-height: var(--leading-tight);
+
+        code {
+            min-width: 6rem;
+        }
+    }
+
+    .spacing {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+    }
+
+    .spaceRow {
+        display: flex;
+        align-items: center;
+        gap: var(--space-4);
+
+        code {
+            min-width: 6rem;
+        }
+    }
+
+    .spaceBar {
+        height: 0.75rem;
+        background: var(--color-primary);
+        border-radius: var(--radius-sm);
+    }
+
+    .boxes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-4);
+    }
+
+    .box {
+        display: grid;
+        place-items: center;
+        width: 8rem;
+        height: 5rem;
+        background: var(--color-bg-subtle);
+        border: 1px solid var(--color-border);
+    }
+
+    .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+        gap: var(--space-4);
+    }
+
+    .cardLink {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .cardTitle {
+        margin-bottom: var(--space-1);
+        font-size: var(--text-lg);
+    }
+
+    .cardText {
+        margin: 0;
+        font-size: var(--text-sm);
+        color: var(--color-text-muted);
+    }
+
+    .form {
+        display: grid;
+        gap: var(--space-5);
+        max-width: 32rem;
+    }
+
+    .skeletonCard {
+        display: flex;
+        gap: var(--space-4);
+        align-items: center;
+        max-width: 28rem;
+    }
+}

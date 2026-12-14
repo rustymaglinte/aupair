@@ -1,23 +1,33 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router';
+import { ToastProvider } from './ui/Toast';
 import Layout from './components/Layout';
 import Landing from './components/Landing';
 import Login from './components/Login';
 import Register from './components/Register';
 import NotFound from './components/NotFound';
 
+// Development-only page; the `import.meta.env.DEV` check removes it from production builds.
+const StyleGuide = import.meta.env.DEV ? lazy(() => import('./pages/StyleGuide/StyleGuide')) : null;
+
 const App = () => {
   return (
-    // BASE_URL comes from `base` in vite.config.js, so route paths stay relative.
-    <BrowserRouter basename={import.meta.env.BASE_URL}>
-      <Routes>
-        <Route element={<Layout />}>
-          <Route index element={<Landing />} />
-          <Route path="login" element={<Login />} />
-          <Route path="register" element={<Register />} />
-          <Route path="*" element={<NotFound />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+    <ToastProvider>
+      {/* BASE_URL comes from `base` in vite.config.js, so route paths stay relative. */}
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route index element={<Landing />} />
+            <Route path="login" element={<Login />} />
+            <Route path="register" element={<Register />} />
+            {StyleGuide && (
+              <Route path="styleguide" element={<Suspense fallback={null}><StyleGuide /></Suspense>} />
+            )}
+            <Route path="*" element={<NotFound />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </ToastProvider>
   );
 }
 
