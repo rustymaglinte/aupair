@@ -12,6 +12,14 @@ Goal: turn the landing page into a polished, interactive, **Filipino-first** au 
 - **Git:** one branch and PR per phase; commits split by purpose, one-line messages.
 - **Every phase:** lint (JS + CSS), unit tests, end-to-end tests and a manual desktop/phone check before the PR.
 
+## Status
+
+| Phase | Status |
+|---|---|
+| 0 — Foundation | Done (branch `phase-0-foundation`) |
+| 1 — Landing redesign | Next |
+| 2–5 | Not started |
+
 ## Site map (target)
 
 | Route | Page | Phase |
@@ -31,7 +39,7 @@ Goal: turn the landing page into a polished, interactive, **Filipino-first** au 
 
 ---
 
-## Phase 0 — Foundation (M)
+## Phase 0 — Foundation (M) — ✅ done
 
 1. Upgrade tooling: Vite 4 → 8, `@vitejs/plugin-react-swc` 4, ESLint 8 → 9 (flat config). React stays on 18 (React Router is pinned to 7.18.6, the last release supporting React 18).
 2. Remove `bootstrap` and `react-bootstrap`; rebuild the existing components in plain CSS so the site looks the same as before.
