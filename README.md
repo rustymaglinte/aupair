@@ -69,15 +69,19 @@ Because it uses browser routing, the server must serve `index.html` for any path
 src/
   styles/          reset, tokens, base, utilities, index (layer order)
   ui/              design-system components (Button, Card, Field, Modal, Tabs, …)
-  components/      shared site pieces: Navigation, Footer, Logo, Section, PageHeader,
-                   Reveal, StepsTabs, FaqList, CountryCard, CtaBand, NotFound
+  components/      shared site pieces: Navigation, NavGroup, ShortlistLink, Footer, Section,
+                   PageHeader, PhotoBackdrop, AudiencePaths, Reveal, StepsTabs, FaqList,
+                   CountryCard, CtaBand, MissionVision, NotFound; profiles/ (cards, save button)
   pages/           Home, HowItWorks, About, Faq, Contact, Auth (Login, Register),
-                   Countries (list, guide, offer checker), Journey, Safety, StyleGuide
-  features/        offer-check (fair-offer rules), safety (scam checker logic)
+                   Countries (list, guide, offer checker), Journey, Safety,
+                   Browse (au pairs, families, profiles), Shortlist, Stories, StyleGuide
+  features/        offer-check (fair-offer rules), safety (scam checker logic),
+                   browse (search and sort rules), shortlist (saved profiles)
   i18n/            setup + en/ and fil/ strings
   api/             fake async API (mockRequest, countries, exchangeRates)
-  hooks/           useApi, useInView, usePageMeta, useStoredState
-  data/            countries, journey steps, help contacts, exchange rates
+  hooks/           useApi, useInView, usePageMeta, useStoredState, useUrlFilters
+  data/            countries, journey steps, help contacts, exchange rates,
+                   sample au pairs, families and stories
   utils/           form validation, currency and date formatting
   config.js        site-wide settings
 public/            favicon, touch icon, social preview image

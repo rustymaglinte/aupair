@@ -66,7 +66,8 @@ Sources: CFO Citizen's Charter 6th ed. (27 Feb 2026), the CFO au pair seminar pa
 
 ## 7. Sample content to replace
 
-- [ ] The three **stories** on the landing page are fictional and labelled "Sample". Replace them with real, consented stories.
+- [ ] **All 24 au pair profiles, 16 host family profiles and 6 stories** (`src/data/auPairs.js`, `families.js`, `stories.js`) are fictional and labelled "Sample". Remove or replace them before launch; the landing page shows three of the stories.
+- [ ] Two sample families deliberately break the rules (Huber: too many hours; Korhonen: below the minimum) to demonstrate the fair-offer check. Keep or drop that demo deliberately.
 - [ ] The **hero photo** (`src/images/home.webp`) is the site's original image. Confirm you have the rights to use it.
 
 ## 8. Translations

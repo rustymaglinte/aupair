@@ -19,8 +19,9 @@ Goal: turn the landing page into a polished, interactive, **Filipino-first** au 
 | 0 — Foundation | Done (branch `phase-0-foundation`) |
 | 1 — Landing redesign | Done (branch `phase-1-landing`) |
 | 2 — Filipino-first guides | Done (branch `phase-2-guides`) |
-| 3 — Browse, profiles and stories | Next |
-| 4–5 | Not started |
+| 3 — Browse, profiles and stories | Done (branch `phase-3-browse`) |
+| 4 — Account area | Next |
+| 5 | Not started |
 
 ## Site map (target)
 
@@ -109,7 +110,7 @@ Needed from owner: verification of every country fact (a checklist will be gener
 
 **Done when:** every country shows source and verification date, journey progress survives reload, the offer checker and fair-offer check are tested.
 
-## Phase 3 — Browse, profiles and stories (L)
+## Phase 3 — Browse, profiles and stories (L) — ✅ done
 
 - Sample data: ~24 au pairs (region Luzon/Visayas/Mindanao and province, languages, experience, skills, availability, video intro, badges, preferred countries) and ~16 families (country, city, children's ages, pocket money, hours).
 - Browse: filters (country, region, languages, age, start date, experience) kept in the URL; sorting; grid/list; skeletons; empty states.
@@ -117,6 +118,8 @@ Needed from owner: verification of every country fact (a checklist will be gener
 - Shortlist saved in the browser with a navbar count. Stories list and detail, filterable by country.
 
 **Done when:** filters and sorting combine and survive reload, phone layouts work, end-to-end tests cover search → profile → save → shortlist.
+
+**Result:** 24 sample au pairs, 16 sample families (only in countries open to Filipinos; two deliberately break the rules to show the fair-offer check) and 6 sample stories, all labelled "Sample" with initials avatars. Browse pages with URL filters, sorting and grid/list views; profile pages whose Back link returns to the filtered list; a browser-saved shortlist with a navbar heart count; stories with a country filter. "Find an Au Pair" / "Find a Host Family" now lead to these pages. A FIND menu joins GUIDES; the full navbar now starts at 1280px so the Filipino labels still fit. Member-written text (bios, stories) stays in English and is marked `lang="en"`. Not built: photo galleries and real video intros (no media yet). The JS bundle is now 627 KB (197 KB gzipped): route-level code splitting in Phase 5 matters more now.
 
 ## Phase 4 — Account area with sample data (L)
 
