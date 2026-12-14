@@ -110,6 +110,7 @@ const Countries = () => {
               </ul>
             ) : visible.length === 0 ? (
               <EmptyState
+            headingLevel={2}
                 icon={<FontAwesomeIcon icon={faMagnifyingGlass} />}
                 title={t('list.noResults')}
                 description={t('list.noResultsText')}

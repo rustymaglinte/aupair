@@ -31,6 +31,7 @@ const Shortlist = () => {
       <div className={`container ${styles.page}`}>
         {count === 0 ? (
           <EmptyState
+            headingLevel={2}
             icon={<FontAwesomeIcon icon={faHeart} />}
             title={t('shortlist.empty.title')}
             description={t('shortlist.empty.text')}
