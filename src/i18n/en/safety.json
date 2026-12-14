@@ -1,0 +1,93 @@
+{
+  "title": "Stay safe",
+  "metaDescription": "Au pair scam warning signs for Filipinos, a quick offer safety check, and official places to get help.",
+  "eyebrow": "Stay safe",
+  "heading": "Know the red flags",
+  "intro": "Scammers target Filipinos looking for au pair placements. Learn the warning signs, check an offer, and know who to contact.",
+  "flags": {
+    "title": "Warning signs",
+    "items": [
+      {
+        "title": "They ask you for money",
+        "text": "A host family should never ask you to send money, whether for \"processing\", a visa, a ticket deposit or anything else."
+      },
+      {
+        "title": "The offer looks too good",
+        "text": "Pocket money far above the country's minimum, or promises of an easy job with lots of free time, are common bait."
+      },
+      {
+        "title": "A UK offer or a tourist visa",
+        "text": "The UK has no au pair visa for Filipinos. Never travel on a tourist visa to work as an au pair."
+      },
+      {
+        "title": "No video call",
+        "text": "A real family will want to meet you on video, more than once. Be wary of anyone who only writes messages."
+      },
+      {
+        "title": "Pressure to decide fast",
+        "text": "Deadlines like \"answer today or lose the place\" are meant to stop you from checking."
+      },
+      {
+        "title": "Generic messages and odd references",
+        "text": "Messages starting \"Dear Au Pair\", or references from \"former au pairs\" you can't verify, may come from scammers."
+      },
+      {
+        "title": "Requests for documents or bank details",
+        "text": "Don't send your passport, IDs or bank details until you have checked the family and the contract."
+      }
+    ]
+  },
+  "checker": {
+    "title": "Is this offer safe?",
+    "intro": "Answer a few questions about the offer you received. Nothing you enter leaves your browser.",
+    "answers": {
+      "yes": "Yes",
+      "no": "No",
+      "unsure": "Not sure"
+    },
+    "questions": {
+      "askedToPay": "Has the family, or anyone helping them, asked you to pay or send money?",
+      "ukOrTouristVisa": "Is the offer for the UK, or are you asked to travel on a tourist visa?",
+      "videoCalled": "Have you had a video call with the family?",
+      "tooGood": "Is the pocket money much higher than the country's minimum?",
+      "pressured": "Are they pushing you to decide or send documents quickly?",
+      "contractAuthenticated": "Will your contract be authenticated by the Philippine embassy?"
+    },
+    "concerns": {
+      "askedToPay": "They asked you for money. Real host families don't. Stop and don't send anything.",
+      "ukOrTouristVisa": "There is no legal way to be an au pair in the UK as a Filipino, and working on a tourist visa is illegal.",
+      "videoCalled": "Have at least one video call, ideally several, with the whole family before you agree to anything.",
+      "tooGood": "Offers far above the minimum are a common scam bait. Compare it with the country guide.",
+      "pressured": "Pressure to rush is a warning sign. Take the time you need to check.",
+      "contractAuthenticated": "Your contract must be authenticated by the Philippine embassy in that country. Without it, the CFO won't register you."
+    },
+    "unsureNote": "You weren't sure about this, so check it before you go further.",
+    "results": {
+      "incomplete": {
+        "title": "Keep going",
+        "text": "Answer every question to see a result."
+      },
+      "looks_ok": {
+        "title": "No warning signs found",
+        "text": "Nothing you answered points to a scam. Stay alert, and still confirm everything with the embassy and the CFO."
+      },
+      "be_careful": {
+        "title": "Be careful",
+        "text": "Some answers need checking before you continue:"
+      },
+      "likely_scam": {
+        "title": "This looks like a scam",
+        "text": "Don't send money or documents. Report the offer and ask for help:"
+      }
+    },
+    "reset": "Start again"
+  },
+  "help": {
+    "title": "Get help",
+    "intro": "If you think you're being scammed, or you're abroad and need help, contact these official offices.",
+    "website": "Website",
+    "phone": "Phone",
+    "email": "Email",
+    "emptyNote": "Official contact details will appear here once they have been confirmed."
+  }
+}

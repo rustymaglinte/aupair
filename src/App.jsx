@@ -10,6 +10,7 @@ import Faq from './pages/Faq/Faq';
 import Contact from './pages/Contact/Contact';
 import Countries from './pages/Countries/Countries';
 import CountryDetail from './pages/Countries/CountryDetail';
+import Safety from './pages/Safety/Safety';
 import Login from './pages/Auth/Login';
 import Register from './pages/Auth/Register';
 import NotFound from './components/NotFound';
@@ -32,6 +33,7 @@ const App = () => {
             <Route path="contact" element={<Contact />} />
             <Route path="countries" element={<Countries />} />
             <Route path="countries/:slug" element={<CountryDetail />} />
+            <Route path="safety" element={<Safety />} />
             <Route path="login" element={<Login />} />
             <Route path="register" element={<Register />} />
             {StyleGuide && (

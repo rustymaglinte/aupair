@@ -1,0 +1,93 @@
+{
+  "title": "Mag-ingat",
+  "metaDescription": "Mga palatandaan ng au pair scam para sa mga Pilipino, mabilisang pagsusuri ng alok, at mga opisyal na tanggapang maaaring lapitan.",
+  "eyebrow": "Mag-ingat",
+  "heading": "Alamin ang mga babala",
+  "intro": "Tinatarget ng mga scammer ang mga Pilipinong naghahanap ng au pair placement. Alamin ang mga babala, suriin ang alok, at alamin kung sino ang lalapitan.",
+  "flags": {
+    "title": "Mga babala",
+    "items": [
+      {
+        "title": "Humihingi sila ng pera",
+        "text": "Hindi dapat humingi ng pera sa iyo ang isang host family, para man sa \"processing\", visa, deposito sa tiket, o anumang iba pa."
+      },
+      {
+        "title": "Masyadong maganda ang alok",
+        "text": "Pocket money na mas mataas nang husto sa minimum ng bansa, o pangakong madaling trabaho na maraming libreng oras, ay karaniwang pain."
+      },
+      {
+        "title": "Alok sa UK o tourist visa",
+        "text": "Walang au pair visa ang UK para sa mga Pilipino. Huwag kailanman bumiyahe gamit ang tourist visa para magtrabaho bilang au pair."
+      },
+      {
+        "title": "Walang video call",
+        "text": "Gugustuhin ng tunay na pamilya na makilala ka sa video, nang higit sa isang beses. Mag-ingat sa sinumang puro mensahe lang."
+      },
+      {
+        "title": "Pagmamadali sa desisyon",
+        "text": "Ang mga deadline gaya ng \"sumagot ngayon o mawawala ang puwesto\" ay para pigilan kang magsuri."
+      },
+      {
+        "title": "Pangkalahatang mensahe at kakaibang reference",
+        "text": "Ang mga mensaheng nagsisimula sa \"Dear Au Pair\", o mga reference mula sa \"dating au pair\" na hindi mo matiyak, ay maaaring galing sa scammer."
+      },
+      {
+        "title": "Paghingi ng dokumento o detalye ng bangko",
+        "text": "Huwag ipadala ang pasaporte, ID, o detalye ng bangko hangga't hindi mo pa nasusuri ang pamilya at ang kontrata."
+      }
+    ]
+  },
+  "checker": {
+    "title": "Ligtas ba ang alok na ito?",
+    "intro": "Sagutin ang ilang tanong tungkol sa alok na natanggap mo. Hindi lumalabas sa iyong browser ang anumang inilagay mo.",
+    "answers": {
+      "yes": "Oo",
+      "no": "Hindi",
+      "unsure": "Hindi sigurado"
+    },
+    "questions": {
+      "askedToPay": "Hiningan ka ba ng pamilya, o ng sinumang tumutulong sa kanila, na magbayad o magpadala ng pera?",
+      "ukOrTouristVisa": "Para ba sa UK ang alok, o pinabibiyahe ka gamit ang tourist visa?",
+      "videoCalled": "Nakapag-video call ka na ba sa pamilya?",
+      "tooGood": "Mas mataas ba nang husto ang pocket money kaysa sa minimum ng bansa?",
+      "pressured": "Minamadali ka ba nilang magdesisyon o magpadala ng dokumento?",
+      "contractAuthenticated": "Ia-authenticate ba ng embahada ng Pilipinas ang iyong kontrata?"
+    },
+    "concerns": {
+      "askedToPay": "Hiningan ka nila ng pera. Hindi ito ginagawa ng tunay na host family. Huminto at huwag magpadala ng anuman.",
+      "ukOrTouristVisa": "Walang legal na paraan para maging au pair sa UK ang isang Pilipino, at ilegal ang magtrabaho gamit ang tourist visa.",
+      "videoCalled": "Makipag-video call nang kahit isang beses, mas mabuti kung ilang beses, sa buong pamilya bago pumayag sa anuman.",
+      "tooGood": "Karaniwang pain ng scam ang mga alok na mas mataas nang husto sa minimum. Ikumpara ito sa gabay ng bansa.",
+      "pressured": "Babala ang pagmamadali. Maglaan ng sapat na panahon para magsuri.",
+      "contractAuthenticated": "Kailangang i-authenticate ng embahada ng Pilipinas sa bansang iyon ang iyong kontrata. Kung wala ito, hindi ka irerehistro ng CFO."
+    },
+    "unsureNote": "Hindi ka sigurado rito, kaya suriin ito bago magpatuloy.",
+    "results": {
+      "incomplete": {
+        "title": "Ituloy lang",
+        "text": "Sagutin ang lahat ng tanong para makita ang resulta."
+      },
+      "looks_ok": {
+        "title": "Walang nakitang babala",
+        "text": "Walang sagot mo na nagtuturo sa scam. Manatiling alerto, at kumpirmahin pa rin ang lahat sa embahada at sa CFO."
+      },
+      "be_careful": {
+        "title": "Mag-ingat",
+        "text": "May mga sagot na kailangang suriin bago ka magpatuloy:"
+      },
+      "likely_scam": {
+        "title": "Mukhang scam ito",
+        "text": "Huwag magpadala ng pera o dokumento. I-report ang alok at humingi ng tulong:"
+      }
+    },
+    "reset": "Magsimula muli"
+  },
+  "help": {
+    "title": "Humingi ng tulong",
+    "intro": "Kung sa tingin mo ay sina-scam ka, o nasa ibang bansa ka at kailangan ng tulong, lapitan ang mga opisyal na tanggapang ito.",
+    "website": "Website",
+    "phone": "Telepono",
+    "email": "Email",
+    "emptyNote": "Lalabas dito ang mga opisyal na contact details kapag nakumpirma na ang mga ito."
+  }
+}
