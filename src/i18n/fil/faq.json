@@ -52,5 +52,14 @@
     "cfo",
     "countries",
     "pocketMoney"
-  ]
+  ],
+  "page": {
+    "title": "FAQ",
+    "metaDescription": "Mga sagot sa karaniwang tanong tungkol sa pagiging au pair o pagtanggap ng Pilipinong au pair.",
+    "eyebrow": "Mga tanong",
+    "heading": "Mga madalas itanong",
+    "intro": "Diretsong sagot tungkol sa pagiging au pair, sa CFO, sa mga kontrata, at sa pag-iingat.",
+    "contact": "Hindi mo nakita ang sagot?",
+    "contactLink": "Makipag-ugnayan sa amin"
+  }
 }

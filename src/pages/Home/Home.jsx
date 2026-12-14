@@ -3,8 +3,9 @@ import { usePageMeta } from '../../hooks/usePageMeta';
 import Hero from './Hero';
 import {
   HowItWorksSection, WhySection, CountriesSection, SafetySection,
-  StoriesSection, FaqSection, CtaSection,
+  StoriesSection, FaqSection,
 } from './HomeSections';
+import CtaBand from '../../components/CtaBand';
 
 const Home = () => {
   const { t } = useTranslation('home');
@@ -19,7 +20,7 @@ const Home = () => {
       <SafetySection />
       <StoriesSection />
       <FaqSection />
-      <CtaSection />
+      <CtaBand />
     </>
   );
 };

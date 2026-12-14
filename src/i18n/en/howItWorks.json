@@ -42,5 +42,35 @@
     "aupair": "For au pairs",
     "family": "For host families"
   },
-  "stepLabel": "Step {{n}}"
+  "stepLabel": "Step {{n}}",
+  "page": {
+    "title": "How it works",
+    "metaDescription": "How Au Pair Central works for Filipino au pairs and host families, step by step.",
+    "eyebrow": "Step by step",
+    "heading": "How Au Pair Central works",
+    "intro": "A clear path for Filipino au pairs and the families who welcome them, from the first message to the first day together.",
+    "checks": {
+      "aupair": {
+        "title": "Before you sign, check that:",
+        "items": [
+          "The pocket money meets the legal minimum for that country.",
+          "Your working hours and days off are written in the contract.",
+          "The contract will be authenticated by the Philippine embassy.",
+          "Your health insurance covers your whole stay.",
+          "You've had several video calls with the whole family."
+        ]
+      },
+      "family": {
+        "title": "Good to know for host families:",
+        "items": [
+          "Au pairing is a cultural exchange. Your country limits the hours an au pair can help.",
+          "Filipino au pairs must register with the CFO and attend a seminar before leaving, so plan extra time.",
+          "Your au pair needs a private room, meals and the pocket money your country requires.",
+          "The contract must be authenticated by the Philippine embassy in your country."
+        ]
+      }
+    },
+    "questions": "Still have questions?",
+    "questionsLink": "Read the FAQ"
+  }
 }

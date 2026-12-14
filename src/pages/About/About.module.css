@@ -1,0 +1,74 @@
+@layer components {
+    .missionVision {
+        display: grid;
+        gap: var(--space-6);
+        padding-block: var(--space-16);
+
+        @media (width >= 960px) {
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-12);
+        }
+    }
+
+    .statement {
+        padding-inline-start: var(--space-6);
+        border-inline-start: 4px solid var(--color-accent);
+    }
+
+    .statementTitle {
+        margin-bottom: var(--space-3);
+        font-size: var(--text-3xl);
+    }
+
+    .statementText {
+        margin: 0;
+        font-size: var(--text-lg);
+        line-height: var(--leading-relaxed);
+        color: var(--color-text-muted);
+    }
+
+    .values {
+        display: grid;
+        gap: var(--space-5);
+        padding: 0;
+        list-style: none;
+
+        @media (width >= 640px) {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        @media (width >= 1200px) {
+            grid-template-columns: repeat(4, 1fr);
+        }
+    }
+
+    .value {
+        padding: var(--space-6);
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-lg);
+    }
+
+    .valueIcon {
+        display: grid;
+        place-items: center;
+        width: 3rem;
+        height: 3rem;
+        margin-bottom: var(--space-4);
+        font-size: var(--text-xl);
+        color: var(--color-primary);
+        background: var(--color-primary-subtle);
+        border-radius: var(--radius-md);
+    }
+
+    .valueTitle {
+        margin-bottom: var(--space-2);
+        font-size: var(--text-xl);
+    }
+
+    .valueText {
+        margin: 0;
+        line-height: var(--leading-relaxed);
+        color: var(--color-text-muted);
+    }
+}

@@ -1,0 +1,48 @@
+@layer components {
+    .header {
+        position: relative;
+        padding-block: calc(var(--nav-height) + var(--space-12)) var(--space-16);
+        color: var(--color-text-inverse);
+        background:
+            radial-gradient(circle at 85% 0%, color-mix(in srgb, var(--araw-400) 30%, transparent), transparent 40%),
+            linear-gradient(160deg, var(--dagat-800), var(--dagat-900) 70%);
+    }
+
+    .inner {
+        max-width: 48rem;
+        text-align: center;
+    }
+
+    .eyebrow {
+        margin-bottom: var(--space-2);
+        font-size: var(--text-sm);
+        font-weight: var(--weight-bold);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--araw-400);
+    }
+
+    .title {
+        margin-bottom: var(--space-4);
+        font-size: var(--text-5xl);
+        letter-spacing: -0.02em;
+        text-wrap: balance;
+    }
+
+    .intro {
+        margin: 0 auto;
+        max-width: 40rem;
+        font-size: var(--text-lg);
+        line-height: var(--leading-relaxed);
+        color: var(--dagat-100);
+        text-wrap: pretty;
+    }
+
+    .wave {
+        position: absolute;
+        inset: auto 0 -1px;
+        width: 100%;
+        height: clamp(1.5rem, 4vw, 3rem);
+        fill: var(--color-bg);
+    }
+}

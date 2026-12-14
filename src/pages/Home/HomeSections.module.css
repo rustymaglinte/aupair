@@ -224,40 +224,4 @@
         text-align: center;
         color: var(--color-text-subtle);
     }
-
-    /* ---- Final call to action -------------------------------------------- */
-    .cta {
-        padding-block: var(--space-16);
-        color: var(--color-text-inverse);
-        background:
-            radial-gradient(circle at 50% 120%, color-mix(in srgb, var(--araw-400) 30%, transparent), transparent 55%),
-            var(--dagat-900);
-    }
-
-    .ctaInner {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-    }
-
-    .ctaTitle {
-        margin-bottom: var(--space-3);
-        font-size: var(--text-4xl);
-        text-wrap: balance;
-    }
-
-    .ctaText {
-        max-width: 34rem;
-        margin-bottom: var(--space-8);
-        font-size: var(--text-lg);
-        color: var(--dagat-100);
-    }
-
-    .ctaActions {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: var(--space-3);
-    }
 }

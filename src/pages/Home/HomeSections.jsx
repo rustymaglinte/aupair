@@ -161,19 +161,3 @@ export const FaqSection = () => {
     </Section>
   );
 };
-
-export const CtaSection = () => {
-  const { t } = useTranslation(['home', 'common']);
-  return (
-    <section className={styles.cta} aria-labelledby="cta-title">
-      <Reveal className={`container ${styles.ctaInner}`}>
-        <h2 id="cta-title" className={styles.ctaTitle}>{t('cta.title')}</h2>
-        <p className={styles.ctaText}>{t('cta.text')}</p>
-        <div className={styles.ctaActions}>
-          <Button as={Link} to="/register?role=aupair" variant="accent" size="lg">{t('common:cta.aupair')}</Button>
-          <Button as={Link} to="/register?role=family" variant="onDark" size="lg">{t('common:cta.family')}</Button>
-        </div>
-      </Reveal>
-    </section>
-  );
-};

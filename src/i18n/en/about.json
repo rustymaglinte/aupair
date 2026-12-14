@@ -1,0 +1,37 @@
+{
+  "title": "About us",
+  "metaDescription": "Au Pair Central's mission: safe, fair cultural exchange for Filipino au pairs and their host families.",
+  "eyebrow": "About us",
+  "heading": "A home away from home, done right",
+  "intro": "Au Pair Central is based in Manila and exists to make au pairing safer, fairer and clearer for Filipinos and the families who welcome them.",
+  "mission": {
+    "title": "Our mission",
+    "text": "Our mission is to facilitate meaningful cultural exchanges by connecting au pairs with host families from diverse backgrounds, fostering mutual understanding, and promoting global citizenship."
+  },
+  "vision": {
+    "title": "Our vision",
+    "text": "Our vision is to become the leading platform that bridges hearts and unites people from different cultures, fostering a global community where mutual respect and understanding thrive."
+  },
+  "values": {
+    "eyebrow": "What we stand for",
+    "title": "Our values",
+    "items": [
+      {
+        "title": "Safety first",
+        "text": "We teach the warning signs of scams and point you to the official offices that can help."
+      },
+      {
+        "title": "Fair arrangements",
+        "text": "Pocket money, hours and contracts should follow each country's rules, every time."
+      },
+      {
+        "title": "Real cultural exchange",
+        "text": "Au pairing is about sharing cultures and becoming family, not cheap labor."
+      },
+      {
+        "title": "Honest information",
+        "text": "We show where our information comes from, and we say clearly when something hasn't been verified yet."
+      }
+    ]
+  }
+}

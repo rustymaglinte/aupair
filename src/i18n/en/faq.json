@@ -52,5 +52,14 @@
     "cfo",
     "countries",
     "pocketMoney"
-  ]
+  ],
+  "page": {
+    "title": "FAQ",
+    "metaDescription": "Answers to common questions about becoming an au pair or hosting a Filipino au pair.",
+    "eyebrow": "Questions",
+    "heading": "Frequently asked questions",
+    "intro": "Straight answers about au pairing, the CFO, contracts and staying safe.",
+    "contact": "Didn't find your answer?",
+    "contactLink": "Contact us"
+  }
 }

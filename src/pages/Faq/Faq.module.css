@@ -1,0 +1,16 @@
+@layer components {
+    .faq {
+        padding-block: var(--space-12) var(--space-16);
+    }
+
+    .contact {
+        margin-top: var(--space-10);
+        text-align: center;
+        color: var(--color-text-muted);
+
+        a {
+            font-weight: var(--weight-bold);
+            color: var(--color-primary);
+        }
+    }
+}

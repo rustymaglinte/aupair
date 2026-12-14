@@ -42,5 +42,35 @@
     "aupair": "Para sa au pair",
     "family": "Para sa host family"
   },
-  "stepLabel": "Hakbang {{n}}"
+  "stepLabel": "Hakbang {{n}}",
+  "page": {
+    "title": "Paano ito gumagana",
+    "metaDescription": "Paano gumagana ang Au Pair Central para sa mga Pilipinong au pair at host family, hakbang-hakbang.",
+    "eyebrow": "Hakbang-hakbang",
+    "heading": "Paano gumagana ang Au Pair Central",
+    "intro": "Malinaw na daan para sa mga Pilipinong au pair at sa mga pamilyang tumatanggap sa kanila, mula sa unang mensahe hanggang sa unang araw na magkasama.",
+    "checks": {
+      "aupair": {
+        "title": "Bago pumirma, siguraduhing:",
+        "items": [
+          "Umaabot sa legal na minimum ng bansang iyon ang pocket money.",
+          "Nakasulat sa kontrata ang iyong oras ng trabaho at mga araw ng pahinga.",
+          "Ia-authenticate ng embahada ng Pilipinas ang kontrata.",
+          "Sakop ng iyong health insurance ang buong pananatili mo.",
+          "Nakailang video call ka na kasama ang buong pamilya."
+        ]
+      },
+      "family": {
+        "title": "Mabuting malaman ng mga host family:",
+        "items": [
+          "Ang pagiging au pair ay cultural exchange. Nililimitahan ng inyong bansa ang oras ng pagtulong ng au pair.",
+          "Kailangang magparehistro sa CFO at dumalo sa seminar ang mga Pilipinong au pair bago umalis, kaya maglaan ng dagdag na panahon.",
+          "Kailangan ng inyong au pair ng sariling kuwarto, pagkain, at pocket money na hinihingi ng inyong bansa.",
+          "Kailangang i-authenticate ng embahada ng Pilipinas sa inyong bansa ang kontrata."
+        ]
+      }
+    },
+    "questions": "May tanong pa?",
+    "questionsLink": "Basahin ang FAQ"
+  }
 }

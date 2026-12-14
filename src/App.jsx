@@ -3,6 +3,9 @@ import { BrowserRouter, Routes, Route } from 'react-router';
 import { ToastProvider } from './ui/Toast';
 import Layout from './components/Layout';
 import Home from './pages/Home/Home';
+import HowItWorks from './pages/HowItWorks/HowItWorks';
+import About from './pages/About/About';
+import Faq from './pages/Faq/Faq';
 import Login from './components/Login';
 import Register from './components/Register';
 import NotFound from './components/NotFound';
@@ -18,6 +21,9 @@ const App = () => {
         <Routes>
           <Route element={<Layout />}>
             <Route index element={<Home />} />
+            <Route path="how-it-works" element={<HowItWorks />} />
+            <Route path="about" element={<About />} />
+            <Route path="faq" element={<Faq />} />
             <Route path="login" element={<Login />} />
             <Route path="register" element={<Register />} />
             {StyleGuide && (

@@ -1,0 +1,37 @@
+{
+  "title": "Tungkol sa amin",
+  "metaDescription": "Ang misyon ng Au Pair Central: ligtas at patas na cultural exchange para sa mga Pilipinong au pair at kanilang host family.",
+  "eyebrow": "Tungkol sa amin",
+  "heading": "Tahanan, malayo sa tahanan, sa tamang paraan",
+  "intro": "Nakabase sa Maynila ang Au Pair Central at layunin nitong gawing mas ligtas, mas patas, at mas malinaw ang pagiging au pair para sa mga Pilipino at sa mga pamilyang tumatanggap sa kanila.",
+  "mission": {
+    "title": "Ang aming misyon",
+    "text": "Layunin naming mapadali ang makabuluhang palitan ng kultura sa pamamagitan ng pag-uugnay ng mga au pair sa mga host family mula sa iba't ibang pinagmulan, pagpapalalim ng pag-unawa sa isa't isa, at pagtataguyod ng pandaigdigang pagkamamamayan."
+  },
+  "vision": {
+    "title": "Ang aming bisyon",
+    "text": "Pangarap naming maging pangunahing plataporma na nag-uugnay ng mga puso at nagbubuklod sa mga tao mula sa iba't ibang kultura, para sa isang pandaigdigang komunidad na may paggalang at pag-unawa sa isa't isa."
+  },
+  "values": {
+    "eyebrow": "Ang aming pinaninindigan",
+    "title": "Ang aming mga pagpapahalaga",
+    "items": [
+      {
+        "title": "Kaligtasan muna",
+        "text": "Itinuturo namin ang mga palatandaan ng scam at itinuturo ka namin sa mga opisyal na tanggapang makatutulong."
+      },
+      {
+        "title": "Patas na kasunduan",
+        "text": "Dapat sumunod sa patakaran ng bawat bansa ang pocket money, oras, at kontrata, sa lahat ng pagkakataon."
+      },
+      {
+        "title": "Tunay na palitan ng kultura",
+        "text": "Ang pagiging au pair ay pagbabahagi ng kultura at pagiging bahagi ng pamilya, hindi murang paggawa."
+      },
+      {
+        "title": "Tapat na impormasyon",
+        "text": "Ipinapakita namin kung saan galing ang aming impormasyon, at malinaw naming sinasabi kapag hindi pa ito beripikado."
+      }
+    ]
+  }
+}
