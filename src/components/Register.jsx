@@ -35,10 +35,10 @@ const Register = () => {
 
         <MDBBtn className="mb-4 w-100 button">Sign up</MDBBtn>
         <p className="text-center">Already a member?<span> </span>
-          <Link to="/aupaircentral/login" className='register'> Login </Link>
+          <Link to="/login" className='register'> Login </Link>
         </p>
         <p className="text-center">
-          <Link to="/aupaircentral/"> Back to Home </Link>
+          <Link to="/"> Back to Home </Link>
         </p>
 
       </MDBTabsContent>

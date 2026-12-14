@@ -1,32 +1,25 @@
-import React from 'react';
-import {
-  BrowserRouter as Router, Routes, Route, Link, createBrowserRouter,
-  RouterProvider
-} from 'react-router-dom';
-import Register from './components/Register';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import Layout from './components/Layout';
 import Landing from './components/Landing';
 import Login from './components/Login';
-import Navigation from './components/Navigation';
-import MissionAndVision from './components/MissionAndVision';
+import Register from './components/Register';
+import NotFound from './components/NotFound';
 import "./App.css";
 
-
 const App = () => {
-
   return (
-
-    <Router>
-    
+    // BASE_URL comes from `base` in vite.config.js, so route paths stay relative.
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <Routes>
-        <Route exact path="/aupaircentral" element={<Landing />} />
-        <Route path="/aupaircentral/login" element={<Login />} />
-        <Route path="/aupaircentral/register" element={<Register />} />
+        <Route element={<Layout />}>
+          <Route index element={<Landing />} />
+          <Route path="login" element={<Login />} />
+          <Route path="register" element={<Register />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
       </Routes>
-    
-    </Router>
-
-
-  )
+    </BrowserRouter>
+  );
 }
 
 export default App;

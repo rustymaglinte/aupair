@@ -16,19 +16,19 @@ const Home = () => {
                 </Row>
                 <Row className="button-row">
                     <Col md={6} className="button-col1">
-                        <Link to="/aupaircentral/login">
+                        <Link to="/login">
                             <Button variant="light" className="home-button1">Find Au Pair</Button>
                         </Link>
                     </Col>
                     <Col md={6} className="button-col2">
-                        <Link to="/aupaircentral/login">
+                        <Link to="/login">
                             <Button variant="info" className="home-button2">Find Host</Button>
                         </Link>
                     </Col>
                 </Row>
                 <Row className="button-row">
                     <Col className="">
-                        <Link to="/aupaircentral/register">
+                        <Link to="/register">
                             <Button variant="info" className="button-row1">I want to Register</Button>
                         </Link>
                     </Col>
