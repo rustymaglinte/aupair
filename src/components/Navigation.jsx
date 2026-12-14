@@ -4,11 +4,21 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { useTranslation } from 'react-i18next';
 import { cx } from '../ui/cx';
 import LanguageSwitch from './LanguageSwitch';
+import NavGroup from './NavGroup';
 import styles from './Navigation.module.css';
 
+// Items with `children` render as a dropdown on desktop and a labelled group in the mobile menu.
 const NAV_ITEMS = [
   { to: '/', labelKey: 'nav.home', end: true },
-  { to: '/how-it-works', labelKey: 'nav.howItWorks' },
+  {
+    labelKey: 'nav.guides',
+    children: [
+      { to: '/how-it-works', labelKey: 'nav.howItWorks' },
+      { to: '/countries', labelKey: 'nav.countries' },
+      { to: '/journey', labelKey: 'nav.journey' },
+      { to: '/safety', labelKey: 'nav.safety' },
+    ],
+  },
   { to: '/about', labelKey: 'nav.about' },
   { to: '/faq', labelKey: 'nav.faq' },
   { to: '/contact', labelKey: 'nav.contact' },
@@ -21,15 +31,38 @@ const DESKTOP_QUERY = '(min-width: 1200px)';
 
 const linkClass = ({ isActive }) => cx(styles.link, isActive && styles.active);
 
-const NavLinks = ({ className, onNavigate }) => {
+const NavLinks = ({ className, onNavigate, mobile = false }) => {
   const { t } = useTranslation();
   return (
     <ul role="list" className={className}>
-      {NAV_ITEMS.map(({ to, labelKey, end }) => (
-        <li key={to}>
-          <NavLink to={to} end={end} className={linkClass} onClick={onNavigate}>{t(labelKey)}</NavLink>
-        </li>
-      ))}
+      {NAV_ITEMS.map(({ to, labelKey, end, children }) => {
+        if (children) {
+          const items = children.map((child) => ({ to: child.to, label: t(child.labelKey) }));
+          return (
+            <li key={labelKey}>
+              {mobile ? (
+                <>
+                  <span className={styles.groupLabel}>{t(labelKey)}</span>
+                  <ul role="list" className={styles.subLinks}>
+                    {items.map((item) => (
+                      <li key={item.to}>
+                        <NavLink to={item.to} className={linkClass} onClick={onNavigate}>{item.label}</NavLink>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : (
+                <NavGroup label={t(labelKey)} items={items} />
+              )}
+            </li>
+          );
+        }
+        return (
+          <li key={to}>
+            <NavLink to={to} end={end} className={linkClass} onClick={onNavigate}>{t(labelKey)}</NavLink>
+          </li>
+        );
+      })}
     </ul>
   );
 };
@@ -75,7 +108,7 @@ const Navigation = () => {
                   </svg>
                 </Dialog.Close>
               </div>
-              <NavLinks className={styles.panelLinks} onNavigate={close} />
+              <NavLinks className={styles.panelLinks} onNavigate={close} mobile />
               <LanguageSwitch tone="light" className={styles.panelLanguage} />
             </Dialog.Content>
           </Dialog.Portal>

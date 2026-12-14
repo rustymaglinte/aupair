@@ -25,33 +25,31 @@
     "features": [
       {
         "title": "Step-by-step journey tracker",
-        "text": "From your first video call to the CFO seminar and departure, see exactly what to do next.",
-        "soon": true
+        "text": "From your first video call to the CFO seminar and departure, see exactly what to do next."
       },
       {
         "title": "Country rules for Filipinos",
-        "text": "Which countries accept Filipino au pairs right now, the minimum pocket money, and what each embassy requires.",
-        "soon": true
+        "text": "Which countries accept Filipino au pairs right now, the minimum pocket money, and what each embassy requires."
       },
       {
         "title": "Scam protection",
-        "text": "Learn the warning signs, check any offer, and know who to contact if something feels wrong.",
-        "soon": true
+        "text": "Learn the warning signs, check any offer, and know who to contact if something feels wrong."
       },
       {
         "title": "English and Filipino",
-        "text": "Read everything in the language you're most comfortable with.",
-        "soon": false
+        "text": "Read everything in the language you're most comfortable with."
       }
-    ]
+    ],
+    "more": "Open the guide"
   },
   "countries": {
     "eyebrow": "Destinations",
     "title": "Where can Filipino au pairs go?",
     "intro": "Rules change often, and some countries limit or pause au pair contracts for Filipinos. Here's a snapshot.",
-    "disclaimer": "Always confirm with the Philippine embassy and the CFO before you sign anything. Full guides for every country are coming soon.",
+    "disclaimer": "Always confirm with the Philippine embassy and the CFO before you sign anything.",
     "error": "We couldn't load the countries.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "all": "See all countries"
   },
   "safety": {
     "eyebrow": "Stay safe",

@@ -30,6 +30,8 @@ export const HowItWorksSection = () => {
 };
 
 const FEATURE_ICONS = [faRoute, faEarthEurope, faShieldHeart, faLanguage];
+// Where each feature lives; the language feature is site-wide, so it has no page.
+const FEATURE_LINKS = ['/journey', '/countries', '/safety', null];
 
 export const WhySection = () => {
   const { t } = useTranslation(['home', 'common']);
@@ -43,11 +45,14 @@ export const WhySection = () => {
               <FontAwesomeIcon icon={FEATURE_ICONS[i]} />
             </span>
             <div>
-              <h3 className={styles.featureTitle}>
-                {feature.title}
-                {feature.soon && <Badge tone="accent">{t('common:comingSoon')}</Badge>}
-              </h3>
+              <h3 className={styles.featureTitle}>{feature.title}</h3>
               <p className={styles.featureText}>{feature.text}</p>
+              {FEATURE_LINKS[i] && (
+                <Link to={FEATURE_LINKS[i]} className={styles.featureLink}>
+                  {t('why.more')}<span className="visually-hidden">: {feature.title}</span>
+                  <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
+                </Link>
+              )}
             </div>
           </Reveal>
         ))}
@@ -89,6 +94,11 @@ export const CountriesSection = () => {
             ))}
         </ul>
       )}
+      <div className={styles.more}>
+        <Button as={Link} to="/countries" variant="secondary">
+          {t('countries.all')} <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
+        </Button>
+      </div>
       <p className={styles.disclaimer}>{t('countries.disclaimer')}</p>
     </Section>
   );

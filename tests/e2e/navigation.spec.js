@@ -10,19 +10,30 @@ async function openNav(page) {
   return page.getByRole('banner');
 }
 
+// Clicks a nav link, opening the Guides dropdown first on desktop when needed.
+async function clickNavLink(page, name) {
+  const nav = await openNav(page);
+  const link = nav.getByRole('link', { name: new RegExp(`^${name}$`, 'i') });
+  if (!(await link.isVisible())) await nav.getByRole('button', { name: /^guides$/i }).click();
+  await link.click();
+}
+
 test('main navigation reaches every page', async ({ page }) => {
   await page.goto('./');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('A Home Away from Home');
 
   for (const [name, path, heading] of [
     ['How it works', /\/how-it-works$/, 'How Au Pair Central works'],
+    ['Countries', /\/countries$/, 'Where can Filipino au pairs go?'],
+    ['Journey tracker', /\/journey$/, 'Your journey, step by step'],
+    ['Stay safe', /\/safety$/, 'Know the red flags'],
     ['About', /\/about$/, 'A home away from home, done right'],
     ['FAQ', /\/faq$/, 'Frequently asked questions'],
     ['Contact', /\/contact$/, "We'd love to hear from you"],
     ['Login', /\/login$/, 'Sign in'],
     ['Register', /\/register$/, 'Sign up'],
   ]) {
-    await (await openNav(page)).getByRole('link', { name: new RegExp(`^${name}$`, 'i') }).click();
+    await clickNavLink(page, name);
     await expect(page).toHaveURL(path);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading);
   }
@@ -35,6 +46,18 @@ test('the active page is marked in the navigation', async ({ page }) => {
   await page.goto('./faq');
   const nav = await openNav(page);
   await expect(nav.getByRole('link', { name: /^faq$/i })).toHaveAttribute('aria-current', 'page');
+});
+
+test('Guides dropdown opens, closes with Escape and marks the active guide', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The dropdown is desktop only; phones show the group in the menu');
+  await page.goto('./countries');
+  const button = page.getByRole('banner').getByRole('button', { name: /^guides$/i });
+  await button.click();
+  await expect(button).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Countries' })).toHaveAttribute('aria-current', 'page');
+  await page.keyboard.press('Escape');
+  await expect(button).toHaveAttribute('aria-expanded', 'false');
+  await expect(button).toBeFocused();
 });
 
 test('desktop navbar fits in both languages at its narrowest and widest', async ({ browser, isMobile }) => {
@@ -86,7 +109,7 @@ test('mobile menu closes with Escape and after choosing a link', async ({ page, 
 });
 
 test('pages have no horizontal overflow', async ({ page }) => {
-  for (const path of ['./', './how-it-works', './about', './faq', './contact', './login', './register', './nope']) {
+  for (const path of ['./', './how-it-works', './countries', './countries/belgium', './journey', './safety', './about', './faq', './contact', './login', './register', './nope']) {
     await page.goto(path);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     expect(overflow, `horizontal overflow on ${path}`).toBe(false);

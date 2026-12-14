@@ -4,6 +4,10 @@
     "label": "Main",
     "home": "Home",
     "howItWorks": "How it works",
+    "guides": "Guides",
+    "countries": "Countries",
+    "journey": "Journey tracker",
+    "safety": "Stay safe",
     "about": "About",
     "faq": "FAQ",
     "contact": "Contact",
@@ -39,7 +43,6 @@
     "sources": "Sources",
     "opensInNewTab": "(opens in a new tab)"
   },
-  "comingSoon": "Coming soon",
   "sample": "Sample",
   "cta": {
     "findAuPair": "Find an Au Pair",

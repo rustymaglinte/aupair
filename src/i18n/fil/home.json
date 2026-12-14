@@ -25,33 +25,31 @@
     "features": [
       {
         "title": "Gabay sa bawat hakbang",
-        "text": "Mula sa unang video call hanggang sa CFO seminar at pag-alis, makikita mo kung ano ang susunod na gagawin.",
-        "soon": true
+        "text": "Mula sa unang video call hanggang sa CFO seminar at pag-alis, makikita mo kung ano ang susunod na gagawin."
       },
       {
         "title": "Mga patakaran ng bansa para sa Pilipino",
-        "text": "Aling mga bansa ang tumatanggap ng Pilipinong au pair ngayon, ang pinakamababang pocket money, at ang hinihingi ng bawat embahada.",
-        "soon": true
+        "text": "Aling mga bansa ang tumatanggap ng Pilipinong au pair ngayon, ang pinakamababang pocket money, at ang hinihingi ng bawat embahada."
       },
       {
         "title": "Proteksyon laban sa scam",
-        "text": "Alamin ang mga babala, suriin ang anumang alok, at alamin kung sino ang lalapitan kapag may mali.",
-        "soon": true
+        "text": "Alamin ang mga babala, suriin ang anumang alok, at alamin kung sino ang lalapitan kapag may mali."
       },
       {
         "title": "English at Filipino",
-        "text": "Basahin ang lahat sa wikang pinakakomportable ka.",
-        "soon": false
+        "text": "Basahin ang lahat sa wikang pinakakomportable ka."
       }
-    ]
+    ],
+    "more": "Buksan ang gabay"
   },
   "countries": {
     "eyebrow": "Mga destinasyon",
     "title": "Saan puwedeng pumunta ang mga Pilipinong au pair?",
     "intro": "Madalas magbago ang mga patakaran, at may mga bansang naglilimita o pansamantalang humihinto sa mga kontrata ng au pair para sa mga Pilipino. Narito ang isang buod.",
-    "disclaimer": "Laging kumpirmahin sa embahada ng Pilipinas at sa CFO bago pumirma ng anuman. Malapit na ang buong gabay para sa bawat bansa.",
+    "disclaimer": "Laging kumpirmahin sa embahada ng Pilipinas at sa CFO bago pumirma ng anuman.",
     "error": "Hindi namin ma-load ang mga bansa.",
-    "retry": "Subukan muli"
+    "retry": "Subukan muli",
+    "all": "Tingnan ang lahat ng bansa"
   },
   "safety": {
     "eyebrow": "Mag-ingat",

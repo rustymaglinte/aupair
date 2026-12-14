@@ -4,6 +4,10 @@
     "label": "Pangunahin",
     "home": "Tahanan",
     "howItWorks": "Paano ito gumagana",
+    "guides": "Mga gabay",
+    "countries": "Mga bansa",
+    "journey": "Gabay sa paglalakbay",
+    "safety": "Mag-ingat",
     "about": "Tungkol sa amin",
     "faq": "FAQ",
     "contact": "Makipag-ugnayan",
@@ -39,7 +43,6 @@
     "sources": "Mga pinagmulan",
     "opensInNewTab": "(bubukas sa bagong tab)"
   },
-  "comingSoon": "Malapit na",
   "sample": "Halimbawa",
   "cta": {
     "findAuPair": "Maghanap ng Au Pair",
