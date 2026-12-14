@@ -20,8 +20,8 @@ Goal: turn the landing page into a polished, interactive, **Filipino-first** au 
 | 1 — Landing redesign | Done (branch `phase-1-landing`) |
 | 2 — Filipino-first guides | Done (branch `phase-2-guides`) |
 | 3 — Browse, profiles and stories | Done (branch `phase-3-browse`) |
-| 4 — Account area | Next |
-| 5 | Not started |
+| 4 — Account area | Done (branch `phase-4-account`) |
+| 5 — Polish and launch prep | Next |
 
 ## Site map (target)
 
@@ -121,7 +121,7 @@ Needed from owner: verification of every country fact (a checklist will be gener
 
 **Result:** 24 sample au pairs, 16 sample families (only in countries open to Filipinos; two deliberately break the rules to show the fair-offer check) and 6 sample stories, all labelled "Sample" with initials avatars. Browse pages with URL filters, sorting and grid/list views; profile pages whose Back link returns to the filtered list; a browser-saved shortlist with a navbar heart count; stories with a country filter. "Find an Au Pair" / "Find a Host Family" now lead to these pages. A FIND menu joins GUIDES; the full navbar now starts at 1280px so the Filipino labels still fit. Member-written text (bios, stories) stays in English and is marked `lang="en"`. Not built: photo galleries and real video intros (no media yet). The JS bundle is now 627 KB (197 KB gzipped): route-level code splitting in Phase 5 matters more now.
 
-## Phase 4 — Account area with sample data (L)
+## Phase 4 — Account area with sample data (L) — ✅ done
 
 - Fake session: register/login lead to the dashboard, avatar menu, protected routes.
 - Profile builder: multi-step (basics, experience, preferences, photos/video, review), live preview, draft autosave.
@@ -130,6 +130,8 @@ Needed from owner: verification of every country fact (a checklist will be gener
 - `API_CONTRACT.md` describing every `src/api` function for the backend.
 
 **Done when:** end-to-end flow register → build profile → browse → save → message passes.
+
+**Result:** demo accounts in the browser (no passwords stored; redirects after sign-in only to in-app paths), an account menu, a 5-step profile builder per role with live preview, draft autosave and the live fair-offer check, publishing into the browse lists, role-specific dashboards with suggestions, and messages with an English/Filipino scam check (money, documents, moving to another app) on incoming and outgoing text. Pages that crash now show a friendly error instead of a blank screen. `docs/API_CONTRACT.md` describes every data call as a future endpoint and what a real backend must add. Lighthouse mobile on Phase 3–4 pages: performance 92–95 on a first visit, accessibility 100 (one heading-order issue fixed). Not built: real replies in messages, working Report/Block, photo and video upload.
 
 ## Phase 5 — Polish and launch prep (M)
 

@@ -2,7 +2,7 @@
 
 A Filipino-first site that connects au pairs with host families. Live at https://rustymaglinte.com/aupaircentral/.
 
-This is currently a front-end only React app. Sign-in, sign-up and contact forms validate input, but nothing is sent until a backend is connected. See [`docs/PLAN.md`](docs/PLAN.md) for the roadmap and [`docs/VERIFY.md`](docs/VERIFY.md) for facts that must be checked before launch.
+This is currently a front-end only React app. Accounts, profiles and messages are a **demo saved in the browser**: they work end to end, but nothing reaches a server until a backend replaces the modules in `src/api/` (see [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md)). See [`docs/PLAN.md`](docs/PLAN.md) for the roadmap and [`docs/VERIFY.md`](docs/VERIFY.md) for what must be checked before launch.
 
 ## Stack
 
@@ -74,11 +74,14 @@ src/
                    CountryCard, CtaBand, MissionVision, NotFound; profiles/ (cards, save button)
   pages/           Home, HowItWorks, About, Faq, Contact, Auth (Login, Register),
                    Countries (list, guide, offer checker), Journey, Safety,
-                   Browse (au pairs, families, profiles), Shortlist, Stories, StyleGuide
+                   Browse (au pairs, families, profiles), Shortlist, Stories,
+                   Dashboard, ProfileBuilder, Messages, StyleGuide
   features/        offer-check (fair-offer rules), safety (scam checker logic),
-                   browse (search and sort rules), shortlist (saved profiles)
+                   browse (search, sort, suggestions), shortlist (saved profiles),
+                   session (demo sign-in, RequireAuth), profile (own-profile model),
+                   messages (scam keyword check)
   i18n/            setup + en/ and fil/ strings
-  api/             fake async API (mockRequest, countries, exchangeRates)
+  api/             fake async API: countries, exchangeRates, profiles, auth, myProfile, messages
   hooks/           useApi, useInView, usePageMeta, useStoredState, useUrlFilters
   data/            countries, journey steps, help contacts, exchange rates,
                    sample au pairs, families and stories
@@ -90,5 +93,6 @@ tests/
   e2e/             Playwright specs
 docs/
   PLAN.md          execution plan
-  VERIFY.md        pre-launch fact checklist
+  VERIFY.md        pre-launch checklist
+  API_CONTRACT.md  what a real backend must provide
 ```

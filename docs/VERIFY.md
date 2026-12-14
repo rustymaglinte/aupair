@@ -70,6 +70,13 @@ Sources: CFO Citizen's Charter 6th ed. (27 Feb 2026), the CFO au pair seminar pa
 - [ ] Two sample families deliberately break the rules (Huber: too many hours; Korhonen: below the minimum) to demonstrate the fair-offer check. Keep or drop that demo deliberately.
 - [ ] The **hero photo** (`src/images/home.webp`) is the site's original image. Confirm you have the rights to use it.
 
-## 8. Translations
+## 8. Demo accounts and messages (replace with a real backend)
+
+- [ ] **Accounts are a demo:** saved only in the browser, passwords are never stored and any password signs in to a registered email. A real backend must replace `src/api/auth.js`, `myProfile.js` and `messages.js` before launch. See [`docs/API_CONTRACT.md`](API_CONTRACT.md).
+- [ ] **New accounts get two sample conversations** (one deliberately suspicious, to show the safety warning). Remove `sampleConversations` once real messaging exists.
+- [ ] **Report and Block** only explain they're coming; they need a moderation process.
+- [ ] Review the **scam keywords** in `src/features/messages/safetyCheck.js` with someone familiar with current scam wording (English, Filipino and Taglish).
+
+## 9. Translations
 
 - [ ] Native-speaker review of every file in [`src/i18n/fil/`](../src/i18n/fil/) and the Filipino text in `src/data/countries.js` and `src/data/helpContacts.js`. `npm test` checks every English string has a Filipino counterpart with the same placeholders; it cannot check that the wording is natural.
