@@ -75,5 +75,6 @@
     "text": "This page couldn't be shown. Try reloading, or go back to the home page.",
     "reload": "Reload the page"
   },
-  "loading": "Loading…"
+  "loading": "Loading…",
+  "skipToContent": "Skip to main content"
 }

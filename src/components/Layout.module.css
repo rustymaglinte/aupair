@@ -1,0 +1,23 @@
+@layer components {
+    /* Off-screen until a keyboard user tabs to it as the first stop on the page. */
+    .skipLink {
+        position: fixed;
+        top: var(--space-2);
+        left: var(--space-2);
+        z-index: calc(var(--z-toast) + 1);
+        padding: var(--space-3) var(--space-4);
+        background: var(--gray-0);
+        color: var(--gray-900);
+        font-weight: 700;
+        transform: translateY(-200%);
+    }
+
+    .skipLink:focus {
+        transform: none;
+    }
+
+    /* Focus moves here on page changes and from the skip link; it isn't an interactive control. */
+    .main:focus {
+        outline: none;
+    }
+}
