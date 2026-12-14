@@ -1,0 +1,38 @@
+import { describe, expect, it } from 'vitest';
+import { register } from './auth';
+import { getConversation, getConversations, sendMessage, unreadCount } from './messages';
+
+const signUp = (role) => register({ role, firstName: 'A', lastName: 'B', email: `${role}@example.com`, password: 'x' });
+
+describe('messages', () => {
+  it('requires a signed-in member', async () => {
+    await expect(getConversations()).rejects.toMatchObject({ status: 401 });
+    expect(unreadCount()).toBe(0);
+  });
+
+  it('starts au pairs with two sample conversations, newest first, including a suspicious one', async () => {
+    await signUp('aupair');
+    const list = await getConversations();
+    expect(list.map((c) => c.id)).toEqual(['c-jensen', 'c-recruiter']);
+    expect(unreadCount()).toBe(2);
+  });
+
+  it('marks a conversation read when opened and keeps sent messages', async () => {
+    await signUp('family');
+    expect(unreadCount()).toBe(1);
+    const convo = await getConversation('c-jasmine');
+    expect(convo.unread).toBe(0);
+    expect(unreadCount()).toBe(0);
+
+    await sendMessage('c-jasmine', '  Yes, it is!  ');
+    const updated = await getConversation('c-jasmine');
+    expect(updated.messages.at(-1)).toMatchObject({ from: 'me', text: 'Yes, it is!' });
+    expect((await getConversations())[0].id).toBe('c-jasmine');
+  });
+
+  it('404s for unknown conversations', async () => {
+    await signUp('family');
+    expect(await getConversation('nope').catch((e) => e.status)).toBe(404);
+    await expect(sendMessage('nope', 'hi')).rejects.toMatchObject({ status: 404 });
+  });
+});
