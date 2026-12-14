@@ -1,0 +1,42 @@
+{
+  "title": "Contact",
+  "metaDescription": "Contact Au Pair Central with questions about au pairing, partnerships or safety concerns.",
+  "eyebrow": "Contact",
+  "heading": "We'd love to hear from you",
+  "intro": "Questions about au pairing, ideas for working together, or a safety concern? Send us a message.",
+  "form": {
+    "title": "Send a message",
+    "name": "Your name",
+    "email": "Email",
+    "topic": "Topic",
+    "topicPlaceholder": "Choose a topic",
+    "message": "Message",
+    "messageHint": "At least {{min}} characters.",
+    "submit": "Send message",
+    "topics": {
+      "general": "General question",
+      "aupair": "Becoming an au pair",
+      "family": "Hosting an au pair",
+      "safety": "Safety concern",
+      "partnership": "Partnerships",
+      "press": "Press"
+    },
+    "notConnected": "Thanks! Our contact form isn't connected yet, so this message wasn't sent. Please email us at {{email}} for now."
+  },
+  "errors": {
+    "name": "Enter your name.",
+    "emailRequired": "Enter your email address.",
+    "emailInvalid": "Enter a valid email address.",
+    "topic": "Choose a topic.",
+    "message": "Write at least 20 characters."
+  },
+  "info": {
+    "title": "Other ways to reach us",
+    "email": "Email",
+    "location": "Location",
+    "locationValue": "Manila, Philippines",
+    "urgentTitle": "Urgent safety concern?",
+    "urgentText": "If you are abroad and in danger, contact the Philippine embassy in that country right away. You can also reach the Department of Migrant Workers (DMW).",
+    "urgentLink": "Visit the DMW website"
+  }
+}

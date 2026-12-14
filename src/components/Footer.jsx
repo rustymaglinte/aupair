@@ -3,6 +3,7 @@ import { faGem, faHouse, faEnvelope, faPhone, faPrint } from '@fortawesome/free-
 import { faFacebookF, faXTwitter, faInstagram, faLinkedin } from '@fortawesome/free-brands-svg-icons';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { CONTACT_EMAIL } from '../config';
 import styles from "./Footer.module.css";
 
 // Add a URL to show that network's icon. The social bar is hidden while none are set.
@@ -13,7 +14,6 @@ const SOCIAL_LINKS = [
   { label: 'LinkedIn', icon: faLinkedin, url: '' },
 ].filter((s) => s.url);
 
-const CONTACT_EMAIL = 'aupaircentral@gmail.com';
 
 const Footer = () => {
   const { t } = useTranslation();

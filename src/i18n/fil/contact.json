@@ -1,0 +1,42 @@
+{
+  "title": "Makipag-ugnayan",
+  "metaDescription": "Makipag-ugnayan sa Au Pair Central tungkol sa pagiging au pair, pakikipagtulungan, o mga alalahanin sa kaligtasan.",
+  "eyebrow": "Makipag-ugnayan",
+  "heading": "Gusto naming marinig mula sa iyo",
+  "intro": "May tanong tungkol sa pagiging au pair, ideya para sa pakikipagtulungan, o alalahanin sa kaligtasan? Magpadala ng mensahe.",
+  "form": {
+    "title": "Magpadala ng mensahe",
+    "name": "Ang iyong pangalan",
+    "email": "Email",
+    "topic": "Paksa",
+    "topicPlaceholder": "Pumili ng paksa",
+    "message": "Mensahe",
+    "messageHint": "Hindi bababa sa {{min}} na character.",
+    "submit": "Ipadala ang mensahe",
+    "topics": {
+      "general": "Pangkalahatang tanong",
+      "aupair": "Pagiging au pair",
+      "family": "Pagtanggap ng au pair",
+      "safety": "Alalahanin sa kaligtasan",
+      "partnership": "Pakikipagtulungan",
+      "press": "Media"
+    },
+    "notConnected": "Salamat! Hindi pa nakakonekta ang aming contact form, kaya hindi naipadala ang mensaheng ito. Mag-email muna sa amin sa {{email}}."
+  },
+  "errors": {
+    "name": "Ilagay ang iyong pangalan.",
+    "emailRequired": "Ilagay ang iyong email address.",
+    "emailInvalid": "Maglagay ng wastong email address.",
+    "topic": "Pumili ng paksa.",
+    "message": "Sumulat ng hindi bababa sa 20 character."
+  },
+  "info": {
+    "title": "Iba pang paraan para maabot kami",
+    "email": "Email",
+    "location": "Lokasyon",
+    "locationValue": "Maynila, Pilipinas",
+    "urgentTitle": "May agarang alalahanin sa kaligtasan?",
+    "urgentText": "Kung nasa ibang bansa ka at nasa panganib, makipag-ugnayan agad sa embahada ng Pilipinas sa bansang iyon. Maaari mo ring lapitan ang Department of Migrant Workers (DMW).",
+    "urgentLink": "Bisitahin ang website ng DMW"
+  }
+}

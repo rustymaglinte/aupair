@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { MIN_PASSWORD_LENGTH, validateLogin, validateRegister } from './validation';
+import {
+  MIN_MESSAGE_LENGTH, MIN_PASSWORD_LENGTH, validateContact, validateLogin, validateRegister,
+} from './validation';
 
 const validRegistration = {
   role: 'aupair',
@@ -48,5 +50,27 @@ describe('validateRegister', () => {
 
   it('requires matching passwords', () => {
     expect(validateRegister({ ...validRegistration, confirmPassword: 'different1' }).confirmPassword).toBeDefined();
+  });
+});
+
+describe('validateContact', () => {
+  const valid = { name: 'Maria', email: 'maria@example.com', topic: 'general', message: 'Hello, I have a question about Norway.' };
+
+  it('accepts a complete message', () => {
+    expect(validateContact(valid)).toEqual({});
+  });
+
+  it('returns translation keys for each problem', () => {
+    expect(validateContact({ name: ' ', email: 'x@', topic: 'spam', message: 'short' })).toEqual({
+      name: 'errors.name',
+      email: 'errors.emailInvalid',
+      topic: 'errors.topic',
+      message: 'errors.message',
+    });
+  });
+
+  it(`requires at least ${MIN_MESSAGE_LENGTH} characters, ignoring surrounding spaces`, () => {
+    const padded = `   ${'a'.repeat(MIN_MESSAGE_LENGTH - 1)}   `;
+    expect(validateContact({ ...valid, message: padded }).message).toBeDefined();
   });
 });

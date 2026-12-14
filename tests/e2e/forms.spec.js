@@ -25,3 +25,20 @@ test('login validates the email format', async ({ page }) => {
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByText('Enter a valid email address.')).toBeVisible();
 });
+
+test('contact form validates, focuses the first error, then explains it is not connected', async ({ page }) => {
+  await page.goto('./contact');
+  await expect(page).toHaveTitle('Contact · Au Pair Central');
+  await page.getByRole('button', { name: 'Send message' }).click();
+
+  await expect(page.getByLabel(/Your name/)).toBeFocused();
+  await expect(page.getByText('Choose a topic.')).toBeVisible();
+
+  await page.getByLabel(/Your name/).fill('Maria');
+  await page.getByLabel(/Email/).first().fill('maria@example.com');
+  await page.getByLabel(/Topic/).selectOption('safety');
+  await page.getByLabel(/Message/).fill('I received an offer that asks me to pay a fee.');
+  await page.getByRole('button', { name: 'Send message' }).click();
+
+  await expect(page.getByRole('status')).toContainText('aupaircentral@gmail.com');
+});
