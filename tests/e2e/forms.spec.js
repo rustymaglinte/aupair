@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('register: choose a role, fill in details, see the not-available notice', async ({ page }) => {
+test('register: choose a role, fill in details, then land in the profile builder', async ({ page }) => {
   await page.goto('./register');
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByText('Choose whether you are an au pair or a host family.')).toBeVisible();
@@ -19,7 +19,8 @@ test('register: choose a role, fill in details, see the not-available notice', a
   await page.getByLabel('Confirm password').fill('kalamansi8');
   await page.getByRole('button', { name: 'Sign up' }).click();
 
-  await expect(page.getByRole('status')).toContainText("aren't available yet");
+  await expect(page).toHaveURL(/\/profile\/edit\?welcome=1$/);
+  await expect(page.getByText("Welcome, Maria! Let's build your profile.")).toBeVisible();
 });
 
 test('register errors appear in Filipino when Filipino is chosen', async ({ page }) => {

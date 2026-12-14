@@ -1,10 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
+import SessionProvider from '../../features/session/SessionProvider';
 import Register from './Register';
 
-const renderAt = (url) => render(<MemoryRouter initialEntries={[url]}><Register /></MemoryRouter>);
+const Where = () => {
+  const { pathname, search } = useLocation();
+  return <p>now at {pathname}{search}</p>;
+};
+
+const renderAt = (url) => render(
+  <SessionProvider>
+    <MemoryRouter initialEntries={[url]}>
+      <Routes>
+        <Route path="/register" element={<Register />} />
+        <Route path="*" element={<Where />} />
+      </Routes>
+    </MemoryRouter>
+  </SessionProvider>,
+);
 
 describe('Register', () => {
   it('starts on the role step without a role in the URL', () => {
@@ -39,7 +54,7 @@ describe('Register', () => {
     expect(screen.getByRole('radio', { name: 'Au pair' })).toBeChecked();
   });
 
-  it('validates details, clears an error while typing, then shows the notice', async () => {
+  it('validates details, clears an error while typing, then signs up and opens the profile builder', async () => {
     const user = userEvent.setup();
     renderAt('/register?role=aupair');
     await user.click(screen.getByRole('button', { name: 'Sign up' }));
@@ -56,6 +71,7 @@ describe('Register', () => {
     await user.type(screen.getByLabelText('Confirm password'), 'kalamansi8');
     await user.click(screen.getByRole('button', { name: 'Sign up' }));
 
-    expect(screen.getByRole('status')).toHaveTextContent(/aren't available yet/);
+    expect(await screen.findByText('now at /profile/edit?welcome=1')).toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem('apc-session'))).toEqual({ userId: expect.any(String) });
   });
 });
