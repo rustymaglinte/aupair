@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 4173;
+// Dedicated port, never reused: every run builds and serves the current code.
+const PORT = 4321;
 
 // End-to-end tests run against the production build served by `vite preview`.
 // First run on a new machine: `npx playwright install --with-deps chromium`.
@@ -21,7 +22,7 @@ export default defineConfig({
   webServer: {
     command: `npm run build && npx vite preview --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}/aupaircentral/`,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
     timeout: 120_000,
   },
 });
