@@ -10,6 +10,8 @@
 }
 
 html {
+    /* iOS Safari still needs the prefixed form. */
+    /* stylelint-disable-next-line property-no-vendor-prefix */
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
 }

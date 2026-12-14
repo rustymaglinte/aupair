@@ -34,7 +34,7 @@
         gap: var(--space-4);
         margin-block: var(--space-8) var(--space-6);
 
-        @media (min-width: 640px) {
+        @media (width >= 640px) {
             flex-direction: row;
             gap: 8rem;
             margin-block: var(--space-16) var(--space-12);
@@ -80,7 +80,7 @@
         background: transparent;
         border-color: var(--legacy-cyan);
 
-        @media (min-width: 640px) {
+        @media (width >= 640px) {
             width: 20rem;
             padding-block: var(--space-4);
             font-size: var(--text-xl);

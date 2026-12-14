@@ -67,7 +67,7 @@
         display: grid;
         gap: 0 var(--space-4);
 
-        @media (min-width: 640px) {
+        @media (width >= 640px) {
             grid-template-columns: 1fr 1fr;
         }
     }

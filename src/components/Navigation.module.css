@@ -21,7 +21,7 @@
         color: var(--legacy-nav-link);
         text-decoration: none;
 
-        @media (min-width: 960px) {
+        @media (width >= 960px) {
             font-size: 2rem;
         }
     }
@@ -29,7 +29,7 @@
     .desktopLinks {
         display: none;
 
-        @media (min-width: 960px) {
+        @media (width >= 960px) {
             display: flex;
             gap: var(--space-8);
         }
@@ -54,7 +54,7 @@
         border: 1px solid color-mix(in srgb, var(--legacy-nav-link) 50%, transparent);
         border-radius: var(--radius-md);
 
-        @media (min-width: 960px) {
+        @media (width >= 960px) {
             display: none;
         }
     }
