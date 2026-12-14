@@ -6,6 +6,7 @@ import {
   StoriesSection, FaqSection,
 } from './HomeSections';
 import CtaBand from '../../components/CtaBand';
+import MissionVision from '../../components/MissionVision';
 
 const Home = () => {
   const { t } = useTranslation('home');
@@ -14,6 +15,7 @@ const Home = () => {
   return (
     <>
       <Hero />
+      <MissionVision />
       <HowItWorksSection />
       <WhySection />
       <CountriesSection />

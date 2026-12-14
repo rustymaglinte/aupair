@@ -1,32 +1,4 @@
 @layer components {
-    .missionVision {
-        display: grid;
-        gap: var(--space-6);
-        padding-block: var(--space-16);
-
-        @media (width >= 960px) {
-            grid-template-columns: 1fr 1fr;
-            gap: var(--space-12);
-        }
-    }
-
-    .statement {
-        padding-inline-start: var(--space-6);
-        border-inline-start: 4px solid var(--color-accent);
-    }
-
-    .statementTitle {
-        margin-bottom: var(--space-3);
-        font-size: var(--text-3xl);
-    }
-
-    .statementText {
-        margin: 0;
-        font-size: var(--text-lg);
-        line-height: var(--leading-relaxed);
-        color: var(--color-text-muted);
-    }
-
     .values {
         display: grid;
         gap: var(--space-5);

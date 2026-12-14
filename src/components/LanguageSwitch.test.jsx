@@ -17,12 +17,12 @@ describe('LanguageSwitch', () => {
     const [firstSwitch] = screen.getAllByRole('group', { name: 'Language' });
     const within = (name) => firstSwitch.querySelector(`button[lang="${name}"]`);
     expect(within('en')).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText(/A home away from home, made for Filipino au pairs/)).toBeInTheDocument();
+    expect(screen.getByText('Discover the world, become a family.')).toBeInTheDocument();
 
     await user.click(within('fil'));
 
     expect(within('fil')).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText(/para sa mga Pilipinong au pair/)).toBeInTheDocument();
+    expect(screen.getByText('Tuklasin ang mundo, maging bahagi ng isang pamilya.')).toBeInTheDocument();
     expect(document.documentElement.lang).toBe('fil');
     expect(localStorage.getItem('apc-language')).toBe('fil');
   });

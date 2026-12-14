@@ -3,33 +3,13 @@
     "description": "Ikinokonekta ng Au Pair Central ang mga Pilipinong au pair sa mga host family sa ibang bansa, at ginagabayan ka sa bawat hakbang mula sa unang video call hanggang sa pag-alis."
   },
   "hero": {
-    "eyebrow": "Para sa mga Pilipinong au pair",
-    "title": "Dito nagsisimula ang iyong tahanan, malayo sa tahanan",
-    "lead": "Ikinokonekta ng Au Pair Central ang mga Pilipinong au pair sa mga mapagmalasakit na host family sa ibang bansa, at ginagabayan ka sa bawat hakbang, mula sa unang video call hanggang sa CFO seminar.",
+    "title": "Tahanan, Malayo sa Tahanan:",
+    "subtitle": "Pinag-uugnay ang mga Au Pair at Host Family",
     "trust": [
-      "Libre para sa mga au pair",
+      "Para sa mga Pilipinong au pair",
       "Sumusunod sa opisyal na proseso ng CFO at embahada",
       "Sa English at Filipino"
-    ],
-    "preview": {
-      "profileName": "Maria, 24",
-      "profileMeta": "Iloilo · Hiligaynon, Tagalog, English",
-      "profileTags": [
-        "Pag-aalaga ng bata",
-        "Pagluluto",
-        "Paglangoy"
-      ],
-      "videoIntro": "Video intro",
-      "journeyTitle": "Ang iyong paglalakbay",
-      "journeyProgress": "5 sa 8 hakbang",
-      "journeySteps": [
-        "Kontratang sertipikado ng embahada",
-        "Aprubadong visa",
-        "CFO seminar"
-      ],
-      "messageFrom": "Pamilya Jensen · Oslo",
-      "message": "Hi Maria! Gusto sana naming makipag-video call ngayong weekend."
-    }
+    ]
   },
   "how": {
     "eyebrow": "Paano ito gumagana",

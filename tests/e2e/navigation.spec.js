@@ -12,17 +12,17 @@ async function openNav(page) {
 
 test('main navigation reaches every page', async ({ page }) => {
   await page.goto('./');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your home away from home starts here');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('A Home Away from Home:');
 
   for (const [name, path, heading] of [
     ['How it works', /\/how-it-works$/, 'How Au Pair Central works'],
     ['About', /\/about$/, 'A home away from home, done right'],
     ['FAQ', /\/faq$/, 'Frequently asked questions'],
     ['Contact', /\/contact$/, "We'd love to hear from you"],
-    ['Log in', /\/login$/, 'Welcome back'],
-    ['Join free', /\/register$/, 'Create your free account'],
+    ['Login', /\/login$/, 'Sign in'],
+    ['Register', /\/register$/, 'Sign up'],
   ]) {
-    await (await openNav(page)).getByRole('link', { name, exact: true }).click();
+    await (await openNav(page)).getByRole('link', { name: new RegExp(`^${name}$`, 'i') }).click();
     await expect(page).toHaveURL(path);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading);
   }
@@ -34,25 +34,32 @@ test('main navigation reaches every page', async ({ page }) => {
 test('the active page is marked in the navigation', async ({ page }) => {
   await page.goto('./faq');
   const nav = await openNav(page);
-  await expect(nav.getByRole('link', { name: 'FAQ', exact: true })).toHaveAttribute('aria-current', 'page');
+  await expect(nav.getByRole('link', { name: /^faq$/i })).toHaveAttribute('aria-current', 'page');
 });
 
-test('navbar is transparent over the hero and solid after scrolling', async ({ page }) => {
-  await page.goto('./');
-  const header = page.getByRole('banner');
-  const background = () => header.evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(await background()).toBe('rgba(0, 0, 0, 0)');
-  await page.mouse.wheel(0, 800);
-  await expect.poll(background).not.toBe('rgba(0, 0, 0, 0)');
+test('desktop navbar fits in both languages at its narrowest and widest', async ({ browser, isMobile }) => {
+  test.skip(isMobile, 'Desktop navbar only');
+  for (const lang of ['en', 'fil']) {
+    for (const width of [1200, 1440]) {
+      const context = await browser.newContext({ viewport: { width, height: 700 } });
+      await context.addInitScript((l) => localStorage.setItem('apc-language', l), lang);
+      const page = await context.newPage();
+      await page.goto('./');
+      await page.evaluate(() => document.fonts.ready);
+      const overflows = await page.locator('header nav').evaluate((nav) => nav.scrollWidth > nav.clientWidth);
+      expect(overflows, `${lang} at ${width}px`).toBe(false);
+      await context.close();
+    }
+  }
 });
 
 test('hero buttons pre-select the matching role', async ({ page }) => {
   await page.goto('./');
-  await page.getByRole('link', { name: "We're a host family" }).first().click();
+  await page.getByRole('link', { name: 'Find Au Pair' }).first().click();
   await expect(page.getByText('Signing up as:')).toContainText('Host family');
 
   await page.goto('./');
-  await page.getByRole('link', { name: "I'm an au pair" }).first().click();
+  await page.getByRole('link', { name: 'Find Host' }).first().click();
   await expect(page.getByText('Signing up as:')).toContainText('Au pair');
 });
 
@@ -73,7 +80,7 @@ test('mobile menu closes with Escape and after choosing a link', async ({ page, 
   await expect(page.getByRole('dialog')).toBeHidden();
 
   await page.getByRole('button', { name: 'Open menu' }).click();
-  await page.getByRole('dialog').getByRole('link', { name: 'About' }).click();
+  await page.getByRole('dialog').getByRole('link', { name: /^about$/i }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(page).toHaveURL(/\/about$/);
 });

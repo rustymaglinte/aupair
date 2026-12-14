@@ -2,12 +2,13 @@
   "brand": "Au Pair Central",
   "nav": {
     "label": "Pangunahin",
+    "home": "Tahanan",
     "howItWorks": "Paano ito gumagana",
     "about": "Tungkol sa amin",
     "faq": "FAQ",
     "contact": "Makipag-ugnayan",
-    "login": "Mag-log in",
-    "join": "Sumali nang libre",
+    "login": "Mag-login",
+    "register": "Magparehistro",
     "openMenu": "Buksan ang menu",
     "closeMenu": "Isara ang menu"
   },
@@ -17,13 +18,12 @@
     "fil": "Filipino"
   },
   "footer": {
-    "social": "Sundan kami:",
-    "tagline": "Tahanan, malayo sa tahanan, para sa mga Pilipinong au pair at sa mga pamilyang tumatanggap sa kanila.",
+    "social": "Sundan kami sa social media:",
+    "tagline": "Tuklasin ang mundo, maging bahagi ng isang pamilya.",
+    "usefulLinks": "Mga link",
     "explore": "Tuklasin",
-    "getStarted": "Magsimula",
     "contact": "Makipag-ugnayan",
     "location": "Maynila, Pilipinas",
-    "rights": "Nakalaan ang lahat ng karapatan.",
     "disclaimer": "Hindi kaanib ng CFO, DFA, o DMW ang Au Pair Central. Laging kumpirmahin ang mga kinakailangan sa mga opisyal na pinagmulan."
   },
   "status": {
@@ -42,10 +42,9 @@
   "comingSoon": "Malapit na",
   "sample": "Halimbawa",
   "cta": {
-    "aupair": "Au pair ako",
-    "family": "Host family kami",
-    "joinFree": "Sumali nang libre",
-    "learnMore": "Alamin pa"
+    "findAuPair": "Maghanap ng Au Pair",
+    "findHost": "Maghanap ng Host",
+    "register": "Gusto kong Magparehistro"
   },
   "notFound": {
     "title": "Hindi nahanap ang pahina",

@@ -13,8 +13,8 @@ test('how it works: au pair tab by default, families tab via ?for=family', async
 test('about page shows mission, vision and values', async ({ page }) => {
   await page.goto('./about');
   await expect(page).toHaveTitle('About us · Au Pair Central');
-  await expect(page.getByRole('heading', { name: 'Our mission' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Our vision' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Our Mission' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Our Vision' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Honest information' })).toBeVisible();
 });
 

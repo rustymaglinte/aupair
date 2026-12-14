@@ -1,0 +1,22 @@
+@layer components {
+    .mission {
+        display: grid;
+        gap: var(--space-8) var(--space-12);
+        padding-block: var(--space-20);
+
+        @media (width >= 640px) {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    .title {
+        margin-bottom: var(--space-3);
+        font-size: var(--text-3xl);
+    }
+
+    .text {
+        margin: 0;
+        line-height: var(--leading-relaxed);
+        color: var(--color-text-muted);
+    }
+}

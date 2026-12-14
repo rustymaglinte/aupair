@@ -1,25 +1,18 @@
 @layer components {
+    /* The original navbar: translucent near-black, always. */
     .navbar {
         position: fixed;
         inset: 0 0 auto;
         z-index: var(--z-nav);
         color: var(--color-text-inverse);
-        transition:
-            background-color var(--duration-base) var(--ease-out),
-            box-shadow var(--duration-base) var(--ease-out);
+        background: var(--color-nav-bg);
+        backdrop-filter: blur(6px);
     }
 
-    .transparent {
-        background: transparent;
-    }
-
-    .solid {
-        background: color-mix(in srgb, var(--ink-900) 94%, transparent);
-        box-shadow: 0 4px 20px color-mix(in srgb, var(--ink-900) 25%, transparent);
-        backdrop-filter: blur(8px);
-    }
-
+    /* Wider than page content (like the original navbar) so all links fit. */
     .inner {
+        width: min(100% - 2 * var(--gutter), 1440px);
+        margin-inline: auto;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -28,91 +21,67 @@
     }
 
     .brand {
-        color: inherit;
+        font-family: var(--font-display);
+        font-style: italic;
+        font-size: clamp(1.4rem, 1.1rem + 1vw, 2rem);
+        color: var(--color-text-inverse);
         text-decoration: none;
+        white-space: nowrap;
     }
 
     .desktopNav {
         display: none;
 
-        @media (width >= 1024px) {
+        @media (width >= 1200px) {
             display: flex;
-            flex: 1;
             align-items: center;
-            justify-content: space-between;
-            gap: var(--space-6);
+            gap: var(--space-5);
+        }
+
+        @media (width >= 1400px) {
+            gap: var(--space-8);
         }
     }
 
+    /* Compact between 1200 and 1400px so longer Filipino labels still fit. */
     .links {
         display: flex;
-        gap: var(--space-6);
-        margin-inline: auto;
+        gap: 0.875rem;
+        font-size: var(--text-sm);
+
+        @media (width >= 1400px) {
+            gap: var(--space-6);
+            font-size: var(--text-base);
+        }
     }
 
     .link {
-        position: relative;
-        padding-block: var(--space-2);
-        font-weight: var(--weight-bold);
-        color: var(--gray-300);
-        text-decoration: none;
-
-        &::after {
-            position: absolute;
-            inset: auto 0 0;
-            height: 2px;
-            content: '';
-            background: var(--orange-400);
-            border-radius: var(--radius-full);
-            transform: scaleX(0);
-            transition: transform var(--duration-base) var(--ease-out);
-        }
-
-        &:hover {
-            color: var(--color-text-inverse);
-        }
-
-        &:hover::after,
-        &.active::after {
-            transform: scaleX(1);
-        }
-
-        &.active {
-            color: var(--color-text-inverse);
-        }
-    }
-
-    .actions {
-        display: flex;
-        align-items: center;
-        gap: var(--space-4);
-    }
-
-    .login {
-        font-weight: var(--weight-bold);
+        text-transform: uppercase;
         color: var(--color-text-inverse);
         text-decoration: none;
+        white-space: nowrap;
 
-        &:hover {
-            text-decoration: underline;
+        &:hover,
+        &.active {
+            color: var(--color-nav-link-active);
         }
     }
 
     .toggle {
         display: grid;
         place-items: center;
-        padding: var(--space-2);
+        padding: var(--space-1) var(--space-3);
         color: var(--color-text-inverse);
         background: transparent;
-        border: 1px solid color-mix(in srgb, var(--gray-0) 45%, transparent);
+        border: 1px solid color-mix(in srgb, var(--gray-0) 50%, transparent);
         border-radius: var(--radius-md);
 
-        @media (width >= 1024px) {
+        @media (width >= 1200px) {
             display: none;
         }
     }
 
-    /* ---- Mobile menu panel ------------------------------------------ */
+    /* ---- Mobile menu panel (the original white offcanvas) ------------ */
     .overlay {
         position: fixed;
         inset: 0;
@@ -127,7 +96,7 @@
         z-index: var(--z-overlay);
         display: flex;
         flex-direction: column;
-        width: min(400px, 88vw);
+        width: min(400px, 85vw);
         padding: var(--space-4) var(--space-6);
         overflow-y: auto;
         color: var(--color-text);
@@ -144,7 +113,10 @@
     }
 
     .panelTitle {
-        color: var(--ink-800);
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: var(--text-xl);
+        font-weight: var(--weight-regular);
     }
 
     .close {
@@ -154,32 +126,20 @@
         color: var(--color-text-muted);
         background: none;
         border: 0;
-        border-radius: var(--radius-md);
     }
 
     .panelLinks {
         .link {
             display: block;
-            padding: var(--space-4) 0;
-            font-size: var(--text-lg);
+            padding: var(--space-3) 0;
             color: var(--color-text);
             border-bottom: 1px solid var(--color-border);
 
-            &::after {
-                display: none;
-            }
-
+            &:hover,
             &.active {
-                color: var(--color-link);
+                color: var(--color-text-subtle);
             }
         }
-    }
-
-    .panelActions {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-3);
-        margin-top: var(--space-6);
     }
 
     .panelLanguage {

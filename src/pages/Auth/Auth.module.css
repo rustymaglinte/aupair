@@ -4,17 +4,20 @@
         place-items: center;
         min-height: 100vh;
         padding: calc(var(--nav-height) + var(--space-8)) var(--gutter) var(--space-16);
-        background:
-            radial-gradient(circle at 90% 0%, color-mix(in srgb, var(--orange-300) 25%, transparent), transparent 35%),
-            var(--color-bg-subtle);
+        background: var(--color-bg-subtle);
     }
 
     .card {
         width: min(100%, 32rem);
     }
 
-    .mark {
-        margin: 0 auto var(--space-4);
+    .wordmark {
+        margin-bottom: var(--space-3);
+        font-family: var(--font-display);
+        font-size: var(--text-xl);
+        font-style: italic;
+        text-align: center;
+        color: var(--color-text-muted);
     }
 
     .heading {

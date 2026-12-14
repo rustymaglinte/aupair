@@ -12,11 +12,11 @@ test('language switch translates the page and survives a reload', async ({ page,
   await expect(page.locator('html')).toHaveAttribute('lang', 'fil');
   if (isMobile) await page.keyboard.press('Escape');
 
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dito nagsisimula ang iyong tahanan, malayo sa tahanan');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tahanan, Malayo sa Tahanan:');
 
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'fil');
   await openMenu();
   const nav = isMobile ? page.getByRole('dialog') : page.getByRole('banner');
-  await expect(nav.getByRole('link', { name: 'Tungkol sa amin', exact: true })).toBeVisible();
+  await expect(nav.getByRole('link', { name: /^tungkol sa amin$/i })).toBeVisible();
 });

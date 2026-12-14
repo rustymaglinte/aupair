@@ -6,6 +6,7 @@ import PageHeader from '../../components/PageHeader';
 import Section from '../../components/Section';
 import Reveal from '../../components/Reveal';
 import CtaBand from '../../components/CtaBand';
+import MissionVision from '../../components/MissionVision';
 import styles from './About.module.css';
 
 const VALUE_ICONS = [faShieldHeart, faScaleBalanced, faPeopleRoof, faMagnifyingGlassChart];
@@ -19,14 +20,7 @@ const About = () => {
     <>
       <PageHeader eyebrow={t('eyebrow')} title={t('heading')} intro={t('intro')} />
 
-      <div className={`container ${styles.missionVision}`}>
-        {['mission', 'vision'].map((key, i) => (
-          <Reveal key={key} delay={i * 80} className={styles.statement}>
-            <h2 className={styles.statementTitle}>{t(`${key}.title`)}</h2>
-            <p className={styles.statementText}>{t(`${key}.text`)}</p>
-          </Reveal>
-        ))}
-      </div>
+      <MissionVision />
 
       <Section tone="subtle" eyebrow={t('values.eyebrow')} title={t('values.title')}>
         <ul className={styles.values}>

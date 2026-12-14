@@ -1,92 +1,83 @@
 @layer components {
+    /* The original hero: full screen, centered, photo under a dark overlay. */
     .hero {
         position: relative;
-        padding-block: calc(var(--nav-height) + var(--space-12)) var(--space-24);
-        overflow: hidden;
-        color: var(--color-text-inverse);
-        background:
-            radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--orange-400) 38%, transparent), transparent 34%),
-            radial-gradient(circle at 10% 90%, color-mix(in srgb, var(--cyan-500) 35%, transparent), transparent 40%),
-            linear-gradient(160deg, var(--ink-800), var(--ink-900) 70%);
-
-        @media (width >= 960px) {
-            padding-block: calc(var(--nav-height) + var(--space-16)) var(--space-24);
-        }
-    }
-
-    .inner {
         display: grid;
-        gap: var(--space-12);
-        align-items: center;
-
-        @media (width >= 960px) {
-            grid-template-columns: 1.1fr 0.9fr;
-            gap: var(--space-16);
-        }
+        place-items: center;
+        min-height: 100vh;
+        min-height: 100svh;
+        padding-block: calc(var(--nav-height) + var(--space-10)) var(--space-12);
+        color: var(--color-text-inverse);
+        text-align: center;
     }
 
-    .eyebrow {
-        display: inline-flex;
+    .content {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
         align-items: center;
-        gap: var(--space-2);
-        padding: var(--space-1) var(--space-3);
-        margin-bottom: var(--space-6);
-        font-size: var(--text-sm);
-        font-weight: var(--weight-bold);
-        color: var(--orange-300);
-        background: color-mix(in srgb, var(--gray-0) 8%, transparent);
-        border: 1px solid color-mix(in srgb, var(--orange-300) 35%, transparent);
-        border-radius: var(--radius-full);
-    }
-
-    .eyebrowDot {
-        width: 0.5rem;
-        height: 0.5rem;
-        background: var(--orange-400);
-        border-radius: 50%;
-        box-shadow: 0 0 0 4px color-mix(in srgb, var(--orange-400) 25%, transparent);
     }
 
     .title {
-        max-width: 16ch;
-        margin-bottom: var(--space-6);
+        margin-bottom: var(--space-3);
         font-size: var(--text-5xl);
-        line-height: 1.08;
-        letter-spacing: -0.02em;
+        letter-spacing: -0.01em;
         text-wrap: balance;
     }
 
-    .lead {
-        max-width: 38rem;
-        margin-bottom: var(--space-8);
-        font-size: var(--text-lg);
-        line-height: var(--leading-relaxed);
-        color: var(--gray-300);
+    .subtitle {
+        margin-bottom: var(--space-10);
+        font-size: var(--text-2xl);
+        color: var(--color-text-inverse-muted);
+        text-wrap: balance;
+
+        @media (width >= 640px) {
+            margin-bottom: var(--space-16);
+        }
     }
 
-    .actions {
+    .paths {
         display: flex;
-        flex-wrap: wrap;
-        gap: var(--space-3);
-        margin-bottom: var(--space-8);
+        flex-direction: column;
+        gap: var(--space-4);
+        width: min(100%, 16rem);
+        margin-bottom: var(--space-6);
 
-        > * {
-            flex: 1 1 14rem;
+        @media (width >= 640px) {
+            flex-direction: row;
+            justify-content: center;
+            gap: clamp(var(--space-8), 12vw, 10rem);
+            width: auto;
+            margin-bottom: var(--space-12);
+        }
+    }
 
-            @media (width >= 640px) {
-                flex: 0 0 auto;
-            }
+    .pathButton {
+        min-width: 11rem;
+        font-weight: var(--weight-regular);
+    }
+
+    .register {
+        width: min(100%, 16rem);
+        margin-bottom: var(--space-12);
+
+        @media (width >= 640px) {
+            width: 20rem;
+            min-height: 4rem;
+            font-size: var(--text-xl);
         }
     }
 
     .trust {
         display: flex;
         flex-wrap: wrap;
+        justify-content: center;
         gap: var(--space-2) var(--space-6);
         padding: 0;
         margin: 0;
         font-size: var(--text-sm);
-        color: var(--gray-300);
+        color: var(--color-text-inverse-muted);
         list-style: none;
 
         li {
@@ -97,185 +88,6 @@
     }
 
     .trustIcon {
-        color: var(--orange-400);
-    }
-
-    /* ---- Product preview -------------------------------------------- */
-    .preview {
-        display: grid;
-        gap: var(--space-4);
-        justify-self: center;
-        width: min(100%, 26rem);
-        color: var(--color-text);
-
-        @media (width >= 960px) {
-            position: relative;
-            display: block;
-            height: 34rem;
-        }
-    }
-
-    .card {
-        padding: var(--space-5);
-        background: var(--color-surface);
-        border-radius: var(--radius-xl);
-        box-shadow: 0 24px 48px color-mix(in srgb, var(--ink-900) 45%, transparent);
-
-        @media (width >= 960px) {
-            position: absolute;
-            animation: float 7s var(--ease-in-out) infinite;
-        }
-    }
-
-    .profileCard {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: var(--space-3);
-
-        @media (width >= 960px) {
-            top: 0;
-            left: 0;
-            width: 19rem;
-            rotate: -3deg;
-        }
-    }
-
-    .journeyCard {
-        @media (width >= 960px) {
-            top: 10rem;
-            right: -1rem;
-            z-index: 1;
-            width: 18rem;
-            rotate: 2deg;
-            animation-delay: -2.5s;
-        }
-    }
-
-    .messageCard {
-        background: var(--orange-50);
-
-        @media (width >= 960px) {
-            bottom: 0;
-            left: 1.5rem;
-            width: 17rem;
-            rotate: -1deg;
-            animation-delay: -5s;
-        }
-    }
-
-    .profileHead {
-        display: flex;
-        align-items: center;
-        gap: var(--space-3);
-    }
-
-    .cardTitle {
-        margin: 0;
-        font-weight: var(--weight-bold);
-    }
-
-    .cardMeta {
-        margin: 0;
-        font-size: var(--text-sm);
-        color: var(--color-text-muted);
-    }
-
-    .tags {
-        display: flex;
-        flex-wrap: wrap;
-        gap: var(--space-1);
-    }
-
-    .tag {
-        padding: 0.125rem var(--space-2);
-        font-size: var(--text-xs);
-        background: var(--color-bg-muted);
-        border-radius: var(--radius-full);
-    }
-
-    .journeyHead {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: var(--space-2);
-    }
-
-    .progress {
-        height: 0.5rem;
-        margin-block: var(--space-3);
-        overflow: hidden;
-        background: var(--gray-100);
-        border-radius: var(--radius-full);
-
-        span {
-            display: block;
-            height: 100%;
-            background: linear-gradient(90deg, var(--cyan-500), var(--orange-500));
-            border-radius: inherit;
-        }
-    }
-
-    .journeySteps {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-2);
-        padding: 0;
-        margin: 0;
-        font-size: var(--text-sm);
-        list-style: none;
-
-        li {
-            display: flex;
-            align-items: center;
-            gap: var(--space-2);
-            color: var(--color-text-muted);
-        }
-
-        .done {
-            color: var(--color-text);
-        }
-    }
-
-    .stepDot {
-        display: grid;
-        flex-shrink: 0;
-        place-items: center;
-        width: 1.25rem;
-        height: 1.25rem;
-        font-size: 0.65rem;
-        color: var(--color-text-inverse);
-        border: 2px solid var(--gray-300);
-        border-radius: 50%;
-
-        .done & {
-            background: var(--color-success);
-            border-color: var(--color-success);
-        }
-    }
-
-    .message {
-        margin: var(--space-1) 0 0;
-        font-weight: var(--weight-bold);
-        line-height: var(--leading-normal);
-    }
-
-    .wave {
-        position: absolute;
-        inset: auto 0 -1px;
-        width: 100%;
-        height: clamp(3rem, 7vw, 6rem);
-    }
-
-    .waveBack {
-        fill: color-mix(in srgb, var(--gray-50) 14%, transparent);
-    }
-
-    .waveFront {
-        fill: var(--color-bg-subtle);
-    }
-
-    @keyframes float {
-        50% { translate: 0 -10px; }
+        color: var(--color-primary);
     }
 }

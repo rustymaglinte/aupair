@@ -3,33 +3,13 @@
     "description": "Au Pair Central connects Filipino au pairs with host families abroad, and guides you through every step from the first video call to departure."
   },
   "hero": {
-    "eyebrow": "Made for Filipino au pairs",
-    "title": "Your home away from home starts here",
-    "lead": "Au Pair Central connects Filipino au pairs with caring host families abroad, and guides you through every step, from your first video call to your CFO seminar.",
+    "title": "A Home Away from Home:",
+    "subtitle": "Connecting Au Pairs and Host Families",
     "trust": [
-      "Free for au pairs",
+      "Made for Filipino au pairs",
       "Follows official CFO and embassy steps",
       "In English and Filipino"
-    ],
-    "preview": {
-      "profileName": "Maria, 24",
-      "profileMeta": "Iloilo · Hiligaynon, Tagalog, English",
-      "profileTags": [
-        "Childcare",
-        "Cooking",
-        "Swimming"
-      ],
-      "videoIntro": "Video intro",
-      "journeyTitle": "Your journey",
-      "journeyProgress": "5 of 8 steps",
-      "journeySteps": [
-        "Contract certified by the embassy",
-        "Visa approved",
-        "CFO seminar"
-      ],
-      "messageFrom": "The Jensen family · Oslo",
-      "message": "Hi Maria! We'd love to have a video call this weekend."
-    }
+    ]
   },
   "how": {
     "eyebrow": "How it works",

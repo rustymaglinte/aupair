@@ -42,7 +42,7 @@ describe('Register', () => {
   it('validates details, clears an error while typing, then shows the notice', async () => {
     const user = userEvent.setup();
     renderAt('/register?role=aupair');
-    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    await user.click(screen.getByRole('button', { name: 'Sign up' }));
 
     const firstName = screen.getByLabelText('First name');
     expect(firstName).toBeInvalid();
@@ -54,7 +54,7 @@ describe('Register', () => {
     await user.type(screen.getByLabelText('Email'), 'maria@example.com');
     await user.type(screen.getByLabelText('Password'), 'kalamansi8');
     await user.type(screen.getByLabelText('Confirm password'), 'kalamansi8');
-    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    await user.click(screen.getByRole('button', { name: 'Sign up' }));
 
     expect(screen.getByRole('status')).toHaveTextContent(/aren't available yet/);
   });
