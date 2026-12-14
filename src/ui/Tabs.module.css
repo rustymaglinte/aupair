@@ -1,0 +1,40 @@
+@layer components {
+    .root {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-6);
+    }
+
+    .list {
+        display: inline-flex;
+        align-self: flex-start;
+        gap: var(--space-1);
+        padding: var(--space-1);
+        background: var(--color-bg-muted);
+        border-radius: var(--radius-full);
+    }
+
+    .trigger {
+        padding: var(--space-2) var(--space-5);
+        font-weight: var(--weight-bold);
+        color: var(--color-text-muted);
+        background: transparent;
+        border: 0;
+        border-radius: var(--radius-full);
+        transition: background-color var(--duration-fast), color var(--duration-fast);
+
+        &:hover {
+            color: var(--color-text);
+        }
+
+        &[data-state='active'] {
+            color: var(--color-on-primary);
+            background: var(--color-primary);
+            box-shadow: var(--shadow-sm);
+        }
+    }
+
+    .panel:focus-visible {
+        border-radius: var(--radius-md);
+    }
+}

@@ -1,0 +1,91 @@
+@layer components {
+    .viewport {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        z-index: var(--z-toast);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3);
+        width: min(100%, 24rem);
+        padding: var(--gutter);
+        margin: 0;
+        list-style: none;
+        outline: none;
+    }
+
+    .toast {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--space-3);
+        padding: var(--space-4);
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-inline-start: 4px solid var(--toast-accent);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-lg);
+
+        &[data-state='open'] {
+            animation: toast-in var(--duration-slow) var(--ease-out);
+        }
+
+        &[data-state='closed'] {
+            animation: toast-out var(--duration-base) var(--ease-in-out);
+        }
+
+        &[data-swipe='move'] {
+            transform: translateX(var(--radix-toast-swipe-move-x));
+        }
+
+        &[data-swipe='end'] {
+            animation: toast-out var(--duration-base) var(--ease-in-out);
+        }
+    }
+
+    .info { --toast-accent: var(--color-primary); }
+    .success { --toast-accent: var(--color-success); }
+    .warning { --toast-accent: var(--color-warning); }
+    .danger { --toast-accent: var(--color-danger); }
+
+    .text {
+        flex: 1;
+    }
+
+    .title {
+        font-weight: var(--weight-bold);
+    }
+
+    .description {
+        margin-top: var(--space-1);
+        font-size: var(--text-sm);
+        color: var(--color-text-muted);
+    }
+
+    .close {
+        display: grid;
+        place-items: center;
+        padding: var(--space-1);
+        color: var(--color-text-subtle);
+        background: none;
+        border: 0;
+        border-radius: var(--radius-sm);
+
+        &:hover {
+            color: var(--color-text);
+        }
+    }
+
+    @keyframes toast-in {
+        from {
+            opacity: 0;
+            transform: translateY(0.75rem);
+        }
+    }
+
+    @keyframes toast-out {
+        to {
+            opacity: 0;
+            transform: translateX(100%);
+        }
+    }
+}

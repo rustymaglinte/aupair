@@ -1,0 +1,68 @@
+@layer components {
+    .root {
+        border-top: 1px solid var(--color-border);
+    }
+
+    .item {
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    .header {
+        margin: 0;
+        font-size: var(--text-lg);
+    }
+
+    .trigger {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-4);
+        width: 100%;
+        padding: var(--space-4) 0;
+        font-weight: var(--weight-bold);
+        text-align: start;
+        background: none;
+        border: 0;
+
+        &:hover {
+            color: var(--color-primary);
+        }
+    }
+
+    .chevron {
+        flex-shrink: 0;
+        transition: transform var(--duration-base) var(--ease-out);
+
+        [data-state='open'] > & {
+            transform: rotate(180deg);
+        }
+    }
+
+    .content {
+        overflow: hidden;
+        color: var(--color-text-muted);
+
+        &[data-state='open'] {
+            animation: slide-down var(--duration-base) var(--ease-out);
+        }
+
+        &[data-state='closed'] {
+            animation: slide-up var(--duration-base) var(--ease-out);
+        }
+    }
+
+    .contentInner {
+        padding-bottom: var(--space-4);
+    }
+
+    /* Radix exposes the content height so the panel can animate open/closed. */
+    @keyframes slide-down {
+        from { height: 0; }
+        to { height: var(--radix-accordion-content-height); }
+    }
+
+    @keyframes slide-up {
+        from { height: var(--radix-accordion-content-height); }
+        to { height: 0; }
+    }
+}
