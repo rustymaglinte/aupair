@@ -20,6 +20,9 @@ import Shortlist from './pages/Shortlist/Shortlist';
 import Stories from './pages/Stories/Stories';
 import StoryDetail from './pages/Stories/StoryDetail';
 import ShortlistProvider from './features/shortlist/ShortlistProvider';
+import SessionProvider from './features/session/SessionProvider';
+import RequireAuth from './features/session/RequireAuth';
+import ProfileBuilder from './pages/ProfileBuilder/ProfileBuilder';
 import Login from './pages/Auth/Login';
 import Register from './pages/Auth/Register';
 import NotFound from './components/NotFound';
@@ -31,6 +34,7 @@ const App = () => {
   const { t } = useTranslation();
   return (
     <ToastProvider closeLabel={t('dismiss')}>
+      <SessionProvider>
       <ShortlistProvider>
         {/* BASE_URL comes from `base` in vite.config.js, so route paths stay relative. */}
         <BrowserRouter basename={import.meta.env.BASE_URL}>
@@ -52,6 +56,7 @@ const App = () => {
               <Route path="shortlist" element={<Shortlist />} />
               <Route path="stories" element={<Stories />} />
               <Route path="stories/:id" element={<StoryDetail />} />
+            <Route path="profile/edit" element={<RequireAuth><ProfileBuilder /></RequireAuth>} />
               <Route path="login" element={<Login />} />
               <Route path="register" element={<Register />} />
               {StyleGuide && (
@@ -62,6 +67,7 @@ const App = () => {
           </Routes>
         </BrowserRouter>
       </ShortlistProvider>
+      </SessionProvider>
     </ToastProvider>
   );
 }

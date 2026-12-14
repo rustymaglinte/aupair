@@ -19,7 +19,13 @@
     "register": "Register",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
-    "shortlist": "Shortlist"
+    "shortlist": "Shortlist",
+    "account": "Account",
+    "dashboard": "Dashboard",
+    "myProfile": "My profile",
+    "messages": "Messages",
+    "signOut": "Sign out",
+    "accountMenu": "Account menu for {{name}}"
   },
   "language": {
     "label": "Language",

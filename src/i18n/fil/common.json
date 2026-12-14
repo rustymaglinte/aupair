@@ -19,7 +19,13 @@
     "register": "Magparehistro",
     "openMenu": "Buksan ang menu",
     "closeMenu": "Isara ang menu",
-    "shortlist": "Shortlist"
+    "shortlist": "Shortlist",
+    "account": "Account",
+    "dashboard": "Dashboard",
+    "myProfile": "Aking profile",
+    "messages": "Mga mensahe",
+    "signOut": "Mag-sign out",
+    "accountMenu": "Menu ng account para kay {{name}}"
   },
   "language": {
     "label": "Wika",

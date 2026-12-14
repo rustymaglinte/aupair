@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPersonWalkingLuggage, faHouseChimneyUser } from '@fortawesome/free-solid-svg-icons';
 import { Button, Field, Input } from '../../ui';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { MIN_PASSWORD_LENGTH, ROLES, validateRegister, validateRole } from '../../utils/validation';
+import { safeNext, useSession } from '../../features/session/sessionContext';
 import AuthLayout from './AuthLayout';
 import styles from './Auth.module.css';
 
@@ -16,8 +17,13 @@ const Register = () => {
   const { t } = useTranslation('auth');
   usePageMeta(t('register.title'), t('register.metaDescription'));
 
-  // ?role=aupair or ?role=family (from the landing page buttons) skips the role step.
+  const { user, signUp } = useSession();
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
+  // ?role=aupair or ?role=family skips the role step.
   const [params] = useSearchParams();
+  // New accounts go to the profile builder unless they were on their way somewhere.
+  const next = safeNext(params.get('next'), '/profile/edit?welcome=1');
   const urlRole = ROLES.includes(params.get('role')) ? params.get('role') : '';
 
   const [step, setStep] = useState(urlRole ? 2 : 1);
@@ -25,7 +31,6 @@ const Register = () => {
     role: urlRole, firstName: '', lastName: '', email: '', password: '', confirmPassword: '',
   });
   const [errors, setErrors] = useState({});
-  const [submitted, setSubmitted] = useState(false);
   const stepRef = useRef(null);
 
   // Moving between steps replaces the form, so put focus on the step label
@@ -40,7 +45,6 @@ const Register = () => {
     const { name, value } = e.target;
     setValues((v) => ({ ...v, [name]: value }));
     setErrors((errs) => ({ ...errs, [name]: undefined }));
-    setSubmitted(false);
   };
 
   const handleContinue = (e) => {
@@ -50,13 +54,23 @@ const Register = () => {
     else goTo(2);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const found = validateRegister(values);
     setErrors(found);
-    // TODO: call the sign-up API here once a backend exists.
-    setSubmitted(Object.keys(found).length === 0);
+    if (Object.keys(found).length) return;
+    setBusy(true);
+    try {
+      await signUp(values);
+      navigate(next, { replace: true });
+    } catch (err) {
+      setBusy(false);
+      if (err?.status === 409) setErrors({ email: 'errors.emailTaken' });
+      else throw err;
+    }
   };
+
+  if (user && !busy) return <Navigate to={safeNext(params.get('next'))} replace />;
 
   const errorText = (key) => (errors[key] ? t(errors[key]) : undefined);
 
@@ -95,7 +109,11 @@ const Register = () => {
         </form>
       ) : (
         <>
-          {submitted && <div role="status" className={styles.notice}>{t('notAvailable')}</div>}
+          {errors.email === 'errors.emailTaken' && (
+            <p className={styles.notice}>
+              <Link to="/login">{t('signInInstead')}</Link>
+            </p>
+          )}
           <form noValidate onSubmit={handleSubmit} className={styles.form}>
             <div className={styles.summary}>
               <p>{t('register.signingUpAs')} <strong>{t(`roleNames.${values.role}`)}</strong></p>
@@ -122,11 +140,12 @@ const Register = () => {
             <Field label={t('register.confirmPassword')} error={errorText('confirmPassword')}>
               <Input type="password" name="confirmPassword" autoComplete="new-password" value={values.confirmPassword} onChange={handleChange} />
             </Field>
-            <Button type="submit" size="lg" fullWidth>{t('register.submit')}</Button>
+            <Button type="submit" size="lg" fullWidth loading={busy}>{t('register.submit')}</Button>
           </form>
         </>
       )}
 
+      <p className={styles.demoNote}>{t('demoNote')}</p>
       <p className={styles.switch}>
         {t('register.haveAccount')} <Link to="/login">{t('register.login')}</Link>
       </p>

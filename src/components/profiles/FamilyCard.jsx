@@ -9,7 +9,7 @@ import OfferBadge from './OfferBadge';
 import { useChildrenAges } from './profileUtils';
 import styles from './Profiles.module.css';
 
-const FamilyCard = ({ family, country, layout = 'grid' }) => {
+const FamilyCard = ({ family, country, layout = 'grid', preview = false }) => {
   const { t, i18n } = useTranslation(['browse', 'profile']);
   // Remember the list (with its filters) so the profile's Back link returns to it.
   const location = useLocation();
@@ -25,24 +25,24 @@ const FamilyCard = ({ family, country, layout = 'grid' }) => {
         <Avatar name={family.name.replace(/^The /, '')} size="lg" />
         <div className={styles.cardTitle}>
           <h2 className={styles.name}>
-            <Link to={`/families/${family.id}`} className={styles.nameLink} state={from}>{family.name}</Link>
+            {preview ? family.name : <Link to={`/families/${family.id}`} className={styles.nameLink} state={from}>{family.name}</Link>}
           </h2>
           <p className={styles.meta}>
             <FontAwesomeIcon icon={faLocationDot} aria-hidden="true" />{family.city}, {countryName}
           </p>
         </div>
-        <SaveButton type="families" id={family.id} name={family.name} />
+        {!preview && <SaveButton type="families" id={family.id} name={family.name} />}
       </div>
 
       <ul className={styles.facts}>
         <li><FontAwesomeIcon icon={faChildren} aria-hidden="true" />{t('card.children', { ages: childrenAges(family.childrenAges) })}</li>
         <li>
           <FontAwesomeIcon icon={faCoins} aria-hidden="true" />
-          {formatMoney(amount, currency, lang)}{t(period === 'week' ? 'card.perWeek' : 'card.perMonth')}
+          {amount == null || !currency ? '—' : <>{formatMoney(amount, currency, lang)}{t(period === 'week' ? 'card.perWeek' : 'card.perMonth')}</>}
           <span className={styles.sep} aria-hidden="true">·</span>
-          <FontAwesomeIcon icon={faClock} aria-hidden="true" />{t('card.hours', { hours: family.hoursPerWeek })}
+          <FontAwesomeIcon icon={faClock} aria-hidden="true" />{family.hoursPerWeek ? t('card.hours', { hours: family.hoursPerWeek }) : '—'}
         </li>
-        <li><FontAwesomeIcon icon={faCalendarDays} aria-hidden="true" />{t('card.startFrom', { date: formatMonth(family.startDate, lang) })}</li>
+        <li><FontAwesomeIcon icon={faCalendarDays} aria-hidden="true" />{family.startDate ? t('card.startFrom', { date: formatMonth(family.startDate, lang) }) : '—'}</li>
       </ul>
 
       <p className={styles.bio} lang={family.bioLang}>{family.bio}</p>
@@ -52,7 +52,7 @@ const FamilyCard = ({ family, country, layout = 'grid' }) => {
           <OfferBadge family={family} country={country} />
           {family.isSample !== false && <Badge>{t('profile:sample')}</Badge>}
         </div>
-        <Link to={`/families/${family.id}`} className={styles.viewLink} state={from} aria-hidden="true" tabIndex={-1}>{t('card.view')}</Link>
+        {!preview && <Link to={`/families/${family.id}`} className={styles.viewLink} state={from} aria-hidden="true" tabIndex={-1}>{t('card.view')}</Link>}
       </div>
     </Card>
   );

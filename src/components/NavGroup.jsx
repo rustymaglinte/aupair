@@ -8,13 +8,13 @@ import styles from './Navigation.module.css';
  * a button with aria-expanded, not an ARIA menu). Closes on Escape, on a click
  * outside, and after choosing a link.
  */
-const NavGroup = ({ label, items }) => {
+const NavGroup = ({ label, items, buttonLabel, className }) => {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
   const buttonRef = useRef(null);
   const listId = useId();
   const { pathname } = useLocation();
-  const active = items.some(({ to }) => pathname === to || pathname.startsWith(`${to}/`));
+  const active = items.some(({ to }) => to && (pathname === to || pathname.startsWith(`${to}/`)));
 
   useEffect(() => {
     if (!open) return undefined;
@@ -34,13 +34,14 @@ const NavGroup = ({ label, items }) => {
   }, [open]);
 
   return (
-    <div ref={rootRef} className={styles.group}>
+    <div ref={rootRef} className={cx(styles.group, className)}>
       <button
         ref={buttonRef}
         type="button"
         className={cx(styles.link, styles.groupButton, active && styles.active)}
         aria-expanded={open}
         aria-controls={listId}
+        aria-label={buttonLabel}
         onClick={() => setOpen((o) => !o)}
       >
         {label}
@@ -49,11 +50,17 @@ const NavGroup = ({ label, items }) => {
         </svg>
       </button>
       <ul id={listId} role="list" className={styles.dropdown} hidden={!open}>
-        {items.map(({ to, label: itemLabel }) => (
-          <li key={to}>
-            <NavLink to={to} className={({ isActive }) => cx(styles.dropdownLink, isActive && styles.dropdownActive)} onClick={() => setOpen(false)}>
-              {itemLabel}
-            </NavLink>
+        {items.map(({ to, label: itemLabel, onSelect }) => (
+          <li key={to ?? itemLabel}>
+            {to ? (
+              <NavLink to={to} className={({ isActive }) => cx(styles.dropdownLink, isActive && styles.dropdownActive)} onClick={() => setOpen(false)}>
+                {itemLabel}
+              </NavLink>
+            ) : (
+              <button type="button" className={cx(styles.dropdownLink, styles.dropdownButton)} onClick={() => { setOpen(false); onSelect(); }}>
+                {itemLabel}
+              </button>
+            )}
           </li>
         ))}
       </ul>

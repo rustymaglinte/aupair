@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink } from 'react-router';
+import { Link, NavLink, useNavigate } from 'react-router';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useTranslation } from 'react-i18next';
 import { cx } from '../ui/cx';
 import LanguageSwitch from './LanguageSwitch';
 import NavGroup from './NavGroup';
 import ShortlistLink from './ShortlistLink';
+import { Avatar } from '../ui';
+import { useSession } from '../features/session/sessionContext';
 import styles from './Navigation.module.css';
 
 // Items with `children` render as a dropdown on desktop and a labelled group in the mobile menu.
@@ -31,8 +33,17 @@ const NAV_ITEMS = [
   { to: '/about', labelKey: 'nav.about' },
   { to: '/faq', labelKey: 'nav.faq' },
   { to: '/contact', labelKey: 'nav.contact' },
+];
+
+const SIGNED_OUT_ITEMS = [
   { to: '/login', labelKey: 'nav.login' },
   { to: '/register', labelKey: 'nav.register' },
+];
+
+const ACCOUNT_ITEMS = [
+  { to: '/dashboard', labelKey: 'nav.dashboard' },
+  { to: '/profile/edit', labelKey: 'nav.myProfile' },
+  { to: '/messages', labelKey: 'nav.messages' },
 ];
 
 // Must match the desktop breakpoint in Navigation.module.css.
@@ -42,9 +53,41 @@ const linkClass = ({ isActive }) => cx(styles.link, isActive && styles.active);
 
 const NavLinks = ({ className, onNavigate, mobile = false }) => {
   const { t } = useTranslation();
+  const { user, signOut } = useSession();
+  const navigate = useNavigate();
+  const handleSignOut = async () => {
+    onNavigate?.();
+    await signOut();
+    navigate('/');
+  };
+
+  const accountItems = ACCOUNT_ITEMS.map((item) => ({ to: item.to, label: t(item.labelKey) }));
+  const accountEntry = user && (
+    mobile ? (
+      <li key="account">
+        <span className={styles.groupLabel}>{t('nav.account')}</span>
+        <ul role="list" className={styles.subLinks}>
+          {accountItems.map((item) => (
+            <li key={item.to}><NavLink to={item.to} className={linkClass} onClick={onNavigate}>{item.label}</NavLink></li>
+          ))}
+          <li><button type="button" className={cx(styles.link, styles.panelButton)} onClick={handleSignOut}>{t('nav.signOut')}</button></li>
+        </ul>
+      </li>
+    ) : (
+      <li key="account">
+        <NavGroup
+          className={styles.accountGroup}
+          buttonLabel={t('nav.accountMenu', { name: user.firstName })}
+          label={<><Avatar name={`${user.firstName} ${user.lastName}`} size="sm" /> {user.firstName}</>}
+          items={[...accountItems, { label: t('nav.signOut'), onSelect: handleSignOut }]}
+        />
+      </li>
+    )
+  );
+
   return (
     <ul role="list" className={className}>
-      {NAV_ITEMS.map(({ to, labelKey, end, children }) => {
+      {[...NAV_ITEMS, ...(user ? [] : SIGNED_OUT_ITEMS)].map(({ to, labelKey, end, children }) => {
         if (children) {
           const items = children.map((child) => ({ to: child.to, label: t(child.labelKey) }));
           return (
@@ -72,6 +115,7 @@ const NavLinks = ({ className, onNavigate, mobile = false }) => {
           </li>
         );
       })}
+      {accountEntry}
     </ul>
   );
 };

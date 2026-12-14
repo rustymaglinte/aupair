@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Button, Field, Input } from '../../ui';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { validateLogin } from '../../utils/validation';
+import { safeNext, useSession } from '../../features/session/sessionContext';
 import AuthLayout from './AuthLayout';
 import styles from './Auth.module.css';
 
@@ -11,30 +12,44 @@ const Login = () => {
   const { t } = useTranslation('auth');
   usePageMeta(t('login.title'), t('login.metaDescription'));
 
+  const { user, signIn } = useSession();
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const next = safeNext(params.get('next'));
   const [values, setValues] = useState({ email: '', password: '' });
   const [errors, setErrors] = useState({});
-  const [submitted, setSubmitted] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setValues((v) => ({ ...v, [name]: value }));
     setErrors((errs) => ({ ...errs, [name]: undefined }));
-    setSubmitted(false);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const found = validateLogin(values);
     setErrors(found);
-    // TODO: call the auth API here once a backend exists.
-    setSubmitted(Object.keys(found).length === 0);
+    if (Object.keys(found).length) return;
+    setBusy(true);
+    try {
+      await signIn(values);
+      navigate(next, { replace: true });
+    } catch (err) {
+      setBusy(false);
+      if (err?.status === 401) setErrors({ email: 'errors.noAccount' });
+      else throw err;
+    }
   };
+
+  // Already signed in: go straight on.
+  if (user && !busy) return <Navigate to={next} replace />;
 
   const errorText = (key) => (errors[key] ? t(errors[key]) : undefined);
 
   return (
     <AuthLayout heading={t('login.heading')} intro={t('login.intro')}>
-      {submitted && <div role="status" className={styles.notice}>{t('notAvailable')}</div>}
+      <p className={styles.demoNote}>{t('demoNote')}</p>
       <form noValidate onSubmit={handleSubmit} className={styles.form}>
         <Field label={t('login.email')} error={errorText('email')}>
           <Input type="email" name="email" autoComplete="email" value={values.email} onChange={handleChange} />
@@ -42,10 +57,10 @@ const Login = () => {
         <Field label={t('login.password')} error={errorText('password')}>
           <Input type="password" name="password" autoComplete="current-password" value={values.password} onChange={handleChange} />
         </Field>
-        <Button type="submit" size="lg" fullWidth>{t('login.submit')}</Button>
+        <Button type="submit" size="lg" fullWidth loading={busy}>{t('login.submit')}</Button>
       </form>
       <p className={styles.switch}>
-        {t('login.noAccount')} <Link to="/register">{t('login.register')}</Link>
+        {t('login.noAccount')} <Link to={params.get('next') ? `/register?next=${encodeURIComponent(next)}` : '/register'}>{t('login.register')}</Link>
       </p>
     </AuthLayout>
   );

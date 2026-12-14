@@ -8,7 +8,7 @@ import SaveButton from './SaveButton';
 import { auPairName } from './profileUtils';
 import styles from './Profiles.module.css';
 
-const AuPairCard = ({ profile, layout = 'grid' }) => {
+const AuPairCard = ({ profile, layout = 'grid', preview = false }) => {
   const { t, i18n } = useTranslation(['browse', 'profile']);
   // Remember the list (with its filters) so the profile's Back link returns to it.
   const location = useLocation();
@@ -22,20 +22,22 @@ const AuPairCard = ({ profile, layout = 'grid' }) => {
         <Avatar name={`${profile.firstName} ${profile.lastInitial}`} size="lg" />
         <div className={styles.cardTitle}>
           <h2 className={styles.name}>
-            <Link to={`/au-pairs/${profile.id}`} className={styles.nameLink} state={from}>{name}, {profile.age}</Link>
+            {preview
+              ? <>{name}{profile.age ? `, ${profile.age}` : ''}</>
+              : <Link to={`/au-pairs/${profile.id}`} className={styles.nameLink} state={from}>{name}, {profile.age}</Link>}
           </h2>
           <p className={styles.meta}>
             <FontAwesomeIcon icon={faLocationDot} aria-hidden="true" />
-            {t('card.from', { place: `${profile.province}, ${t(`profile:regions.${profile.region}`)}` })}
+            {t('card.from', { place: [profile.province, profile.region && t(`profile:regions.${profile.region}`)].filter(Boolean).join(', ') || '—' })}
           </p>
         </div>
-        <SaveButton type="aupairs" id={profile.id} name={name} />
+        {!preview && <SaveButton type="aupairs" id={profile.id} name={name} />}
       </div>
 
       <ul className={styles.facts}>
         <li><FontAwesomeIcon icon={faLanguage} aria-hidden="true" />{profile.languages.map((l) => t(`profile:languages.${l}`)).join(', ')}</li>
-        <li><FontAwesomeIcon icon={faChildReaching} aria-hidden="true" />{t('card.years', { count: profile.experienceYears })}</li>
-        <li><FontAwesomeIcon icon={faCalendarDays} aria-hidden="true" />{t('card.availableFrom', { date: formatMonth(profile.availableFrom, lang) })}</li>
+        <li><FontAwesomeIcon icon={faChildReaching} aria-hidden="true" />{profile.experienceYears == null ? '—' : t('card.years', { count: profile.experienceYears })}</li>
+        <li><FontAwesomeIcon icon={faCalendarDays} aria-hidden="true" />{profile.availableFrom ? t('card.availableFrom', { date: formatMonth(profile.availableFrom, lang) }) : '—'}</li>
       </ul>
 
       <p className={styles.bio} lang={profile.bioLang}>{profile.bio}</p>
@@ -47,7 +49,7 @@ const AuPairCard = ({ profile, layout = 'grid' }) => {
 
       <div className={styles.cardFoot}>
         {profile.isSample !== false && <Badge>{t('profile:sample')}</Badge>}
-        <Link to={`/au-pairs/${profile.id}`} className={styles.viewLink} state={from} aria-hidden="true" tabIndex={-1}>{t('card.view')}</Link>
+        {!preview && <Link to={`/au-pairs/${profile.id}`} className={styles.viewLink} state={from} aria-hidden="true" tabIndex={-1}>{t('card.view')}</Link>}
       </div>
     </Card>
   );
