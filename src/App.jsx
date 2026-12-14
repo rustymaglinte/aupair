@@ -1,34 +1,35 @@
-import { lazy, Suspense } from 'react';
+import { lazy } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { ToastProvider } from './ui/Toast';
 import Layout from './components/Layout';
 import Home from './pages/Home/Home';
-import HowItWorks from './pages/HowItWorks/HowItWorks';
-import About from './pages/About/About';
-import Faq from './pages/Faq/Faq';
-import Contact from './pages/Contact/Contact';
-import Countries from './pages/Countries/Countries';
-import CountryDetail from './pages/Countries/CountryDetail';
-import Safety from './pages/Safety/Safety';
-import Journey from './pages/Journey/Journey';
-import AuPairs from './pages/Browse/AuPairs';
-import AuPairProfile from './pages/Browse/AuPairProfile';
-import Families from './pages/Browse/Families';
-import FamilyProfile from './pages/Browse/FamilyProfile';
-import Shortlist from './pages/Shortlist/Shortlist';
-import Stories from './pages/Stories/Stories';
-import StoryDetail from './pages/Stories/StoryDetail';
+const HowItWorks = lazy(() => import('./pages/HowItWorks/HowItWorks'));
+const About = lazy(() => import('./pages/About/About'));
+const Faq = lazy(() => import('./pages/Faq/Faq'));
+const Contact = lazy(() => import('./pages/Contact/Contact'));
+const Countries = lazy(() => import('./pages/Countries/Countries'));
+const CountryDetail = lazy(() => import('./pages/Countries/CountryDetail'));
+const Safety = lazy(() => import('./pages/Safety/Safety'));
+const Journey = lazy(() => import('./pages/Journey/Journey'));
+const AuPairs = lazy(() => import('./pages/Browse/AuPairs'));
+const AuPairProfile = lazy(() => import('./pages/Browse/AuPairProfile'));
+const Families = lazy(() => import('./pages/Browse/Families'));
+const FamilyProfile = lazy(() => import('./pages/Browse/FamilyProfile'));
+const Shortlist = lazy(() => import('./pages/Shortlist/Shortlist'));
+const Stories = lazy(() => import('./pages/Stories/Stories'));
+const StoryDetail = lazy(() => import('./pages/Stories/StoryDetail'));
 import ShortlistProvider from './features/shortlist/ShortlistProvider';
 import SessionProvider from './features/session/SessionProvider';
 import RequireAuth from './features/session/RequireAuth';
-import ProfileBuilder from './pages/ProfileBuilder/ProfileBuilder';
-import Dashboard from './pages/Dashboard/Dashboard';
-import Messages from './pages/Messages/Messages';
-import Login from './pages/Auth/Login';
-import Register from './pages/Auth/Register';
+const ProfileBuilder = lazy(() => import('./pages/ProfileBuilder/ProfileBuilder'));
+const Dashboard = lazy(() => import('./pages/Dashboard/Dashboard'));
+const Messages = lazy(() => import('./pages/Messages/Messages'));
+const Login = lazy(() => import('./pages/Auth/Login'));
+const Register = lazy(() => import('./pages/Auth/Register'));
 import NotFound from './components/NotFound';
 
+// Pages load on first visit (code splitting); Home and NotFound stay in the main bundle.
 // Development-only page; the `import.meta.env.DEV` check removes it from production builds.
 const StyleGuide = import.meta.env.DEV ? lazy(() => import('./pages/StyleGuide/StyleGuide')) : null;
 
@@ -65,7 +66,7 @@ const App = () => {
               <Route path="login" element={<Login />} />
               <Route path="register" element={<Register />} />
               {StyleGuide && (
-                <Route path="styleguide" element={<Suspense fallback={null}><StyleGuide /></Suspense>} />
+                <Route path="styleguide" element={<StyleGuide />} />
               )}
               <Route path="*" element={<NotFound />} />
             </Route>

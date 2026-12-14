@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
-import { getStories } from '../../api/profiles';
+import { getStories } from '../../api/stories';
 import { getCountries } from '../../api/countries';
 import { useApi } from '../../hooks/useApi';
 import { usePageMeta } from '../../hooks/usePageMeta';

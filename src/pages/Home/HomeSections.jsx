@@ -7,7 +7,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { Button, Card, Skeleton } from '../../ui';
 import { getCountries } from '../../api/countries';
-import { getStories } from '../../api/profiles';
+import { getStories } from '../../api/stories';
 import StoryCard from '../Stories/StoryCard';
 import { useApi } from '../../hooks/useApi';
 import Section from '../../components/Section';

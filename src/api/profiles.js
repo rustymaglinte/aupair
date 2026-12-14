@@ -1,6 +1,5 @@
 import { auPairs } from '../data/auPairs';
 import { families } from '../data/families';
-import { stories } from '../data/stories';
 import { exchangeRates } from '../data/exchangeRates';
 import { searchAuPairs, searchFamilies, suggestAuPairs, suggestFamilies } from '../features/browse/browse';
 import { mockRequest } from './client';
@@ -26,11 +25,10 @@ export const getProfilesByIds = ({ aupairs = [], families: familyIds = [] }, { s
     families: familyIds.map((id) => families.find((f) => f.id === id)).filter(Boolean),
   }), { signal });
 
-export const getStories = ({ country } = {}, { signal } = {}) =>
-  mockRequest(() => stories.filter((s) => !country || s.country === country), { signal });
-export const getStory = (id, { signal } = {}) => mockRequest(() => stories.find((s) => s.id === id), { signal });
-
 /** Suggestions for the member's own profile (sample profiles only, never themselves). */
 export const getSuggestions = (profile, { signal } = {}) => mockRequest(() => (
   profile?.role === 'family' ? suggestAuPairs(auPairs, profile) : suggestFamilies(families, profile)
 ), { signal });
+
+// Stories live in ./stories.js; re-exported so existing imports keep working.
+export { getStories, getStory } from './stories';

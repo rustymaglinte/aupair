@@ -73,5 +73,6 @@
     "heading": "Something went wrong",
     "text": "This page couldn't be shown. Try reloading, or go back to the home page.",
     "reload": "Reload the page"
-  }
+  },
+  "loading": "Loading…"
 }
