@@ -16,6 +16,12 @@
         transform: none;
     }
 
+    /* At least a screen tall, so the footer stays below the fold while a page's code or data
+       loads instead of appearing and then jumping down (layout shift). */
+    .main {
+        min-height: 100vh;
+    }
+
     /* Focus moves here on page changes and from the skip link; it isn't an interactive control. */
     .main:focus {
         outline: none;
