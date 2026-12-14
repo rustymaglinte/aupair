@@ -18,8 +18,9 @@ Goal: turn the landing page into a polished, interactive, **Filipino-first** au 
 |---|---|
 | 0 — Foundation | Done (branch `phase-0-foundation`) |
 | 1 — Landing redesign | Done (branch `phase-1-landing`) |
-| 2 — Filipino-first guides | Next |
-| 3–5 | Not started |
+| 2 — Filipino-first guides | Done (branch `phase-2-guides`) |
+| 3 — Browse, profiles and stories | Next |
+| 4–5 | Not started |
 
 ## Site map (target)
 
@@ -84,7 +85,7 @@ Needed from owner: logo (or a temporary text logo), photos with usage rights. Un
 **Result:** Lighthouse mobile, every page: performance 95–100, accessibility 100, best practices 100, SEO 100. Translation coverage is enforced by `npm test`.
 Carried to Phase 5: preload the header photo (pages with the photo header reach LCP at ~2.6 s vs 1.4 s), self-host fonts, code-split routes (JS is 469 KB, 152 KB gzipped). Per-page social previews aren't possible without server rendering; crawlers see the static tags in `index.html`.
 
-## Phase 2 — Filipino-first guides (L)
+## Phase 2 — Filipino-first guides (L) — ✅ done
 
 ### 2a. Country explorer
 Fields: `slug`, `name`, `flag`, `statusForFilipinos` (`open` | `restricted` | `suspended` | `not_available`), `statusNote`, `pocketMoney` {amount, currency, period}, `ageRange`, `maxHoursPerWeek`, `contractDuration`, `requirements[]`, `embassy` {name, url, contact}, `sources[]` {label, url}, `lastVerified`, `needsVerification`.
@@ -103,6 +104,8 @@ Red-flag cards (fees, generic "Dear Au Pair" emails, unrealistic pay, fake refer
 `checkOffer(countrySlug, pocketMoney, hours)` → `ok` | `below_minimum` | `over_hours`, unit-tested, reused in Phases 3 and 4.
 
 Needed from owner: verification of every country fact (a checklist will be generated from the data); native-speaker review of Filipino text.
+
+**Result:** 14 countries researched from official sources (8 open, 4 suspended by Philippine embassies, 2 not available), all marked unverified with sources (checklist in `docs/VERIFY.md`). Journey tracker with 8 steps / 27 tasks based on the CFO Citizen's Charter (in-person CFO seminar since Dec 2024). Scam checker with 6 questions and official help contacts. Guides grouped under a navbar dropdown so the Filipino navbar still fits. Lighthouse mobile: performance 95–100, accessibility 100. The optional Europe map was not built.
 
 **Done when:** every country shows source and verification date, journey progress survives reload, the offer checker and fair-offer check are tested.
 

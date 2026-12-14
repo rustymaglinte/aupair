@@ -71,12 +71,14 @@ src/
   ui/              design-system components (Button, Card, Field, Modal, Tabs, …)
   components/      shared site pieces: Navigation, Footer, Logo, Section, PageHeader,
                    Reveal, StepsTabs, FaqList, CountryCard, CtaBand, NotFound
-  pages/           Home, HowItWorks, About, Faq, Contact, Auth (Login, Register), StyleGuide
+  pages/           Home, HowItWorks, About, Faq, Contact, Auth (Login, Register),
+                   Countries (list, guide, offer checker), Journey, Safety, StyleGuide
+  features/        offer-check (fair-offer rules), safety (scam checker logic)
   i18n/            setup + en/ and fil/ strings
-  api/             fake async API (mockRequest, countries)
-  hooks/           useApi, useInView, usePageMeta
-  data/            sample data and its conventions
-  utils/           form validation
+  api/             fake async API (mockRequest, countries, exchangeRates)
+  hooks/           useApi, useInView, usePageMeta, useStoredState
+  data/            countries, journey steps, help contacts, exchange rates
+  utils/           form validation, currency and date formatting
   config.js        site-wide settings
 public/            favicon, touch icon, social preview image
 tests/

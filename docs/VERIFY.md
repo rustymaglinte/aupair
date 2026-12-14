@@ -1,32 +1,62 @@
 # Pre-launch verification checklist
 
-Everything below appears on the site but has **not** been confirmed against official sources or by the owner. The research came from news reports, embassy pages and search summaries in December 2026. Rules for Filipino au pairs change often, so check each item before the site goes live, and again periodically.
+Everything below appears on the site but has **not** been confirmed by the owner. The research was done on 14 December 2026, mostly from official immigration pages, Philippine embassy guidance (often only via search extracts, because `*.dfa.gov.ph` sites block automated access) and news reports. Rules for Filipino au pairs change often, so check each item before launch and again periodically.
 
-When a country fact is confirmed, set `lastVerified` to the date and `needsVerification` to `false` in [`src/data/countries.js`](../src/data/countries.js). The site then shows "Verified <date>" instead of "Not yet verified".
+When a country is confirmed, set `lastVerified` to the date and `needsVerification` to `false` in [`src/data/countries.js`](../src/data/countries.js). The site then shows "Checked against official sources on <date>" instead of "Not yet verified".
 
-## 1. Country status (`src/data/countries.js`)
+## 1. Country status and rules (`src/data/countries.js`)
 
-| Country | Shown as | Claim on the site | Source to check |
-|---|---|---|---|
-| Norway | Open | The Philippine Embassy in Oslo publishes au pair guidelines and contract requirements. | [Embassy in Oslo: au pair guidelines](https://oslope.dfa.gov.ph/au-pair-guidelines/) |
-| Belgium | Open | Contracts must be attested by the Philippine Embassy in Brussels before departure. | [Embassy in Brussels: guidelines](https://brusselspe.dfa.gov.ph/sample-sites/guidelines-for-filipino-au-pairs) |
-| Germany | Restricted | Reports say approvals have been limited since 2024. **Sources conflict; one report could not be confirmed.** | [auost.de article](https://www.auost.de/en/magazine/philippine-embassy-halts-au-pair-contract-approvals); Philippine Embassy in Berlin |
-| France | Restricted | Reports say approvals have been limited since 2016. | [auost.de article](https://www.auost.de/en/magazine/philippine-embassy-halts-au-pair-contract-approvals); Philippine Embassy in Paris |
-| Netherlands | Suspended | The Embassy in The Hague stopped approving new contracts from 1 July 2026. **Check whether this is still in effect.** | [NL Times](https://nltimes.nl/2026/05/29/philippine-embassy-halts-au-pair-contracts-netherlands-reported-abuses), [IAPA](https://iapa.org/2026/06/01/philippines-suspends-au-pair-approvals-for-the-netherlands/); Philippine Embassy in The Hague |
-| United Kingdom | No au pair visa | The UK has no au pair visa for Filipino citizens. | [DFA warning](https://dfa.gov.ph/dfa-news/news-from-our-foreign-service-postsupdate/17739-ph-embassy-warns-applicants-beware-of-u-k-jobs-offered-online); UK government visa pages |
+Read directly = the official page was opened and read. Extract = only seen through search-result extracts (the page blocked automated access).
 
-## 2. Facts in page text (`src/i18n/*/faq.json`, `home.json`, `howItWorks.json`)
+| Country | Status | Key figures shown | How sure | Check with |
+|---|---|---|---|---|
+| Austria | Open | €551.10/month (wage, 15×/yr), 18–27, 16.5 h/week, 12 months | Read directly (USP, Sozialministerium) | Embassy in Vienna: confirm it authenticates au pair contracts (no au pair page found) |
+| Belgium | Open | €450 (Flanders/Brussels), €750 (Wallonia), 18–25 (Wallonia 18–30), 20 h/week, 4 h/day | Read directly (federal, Flanders, Wallonia) | Flanders' announced rise to €1,000 (not yet in force); Brussels-region figure; Embassy in Brussels page (extract) |
+| Denmark | Open | DKK 5,250/month (2026), 18–29, 30 h/week, 24 months | Extract, cross-checked with IAPA | **Rate changes 1 January 2027**; Embassy in Copenhagen page (extract) |
+| Finland | Open | €340/month, 17–30, 25 h/week, 12 months | Extract only | Migri page; which embassy (Helsinki or Stockholm) acknowledges contracts |
+| France | **Suspended** | €320/month, 18–30, 25 h/week, 3–24 months | French rules read directly; suspension from a 2019 FOI reply (extract) and news | Embassy in Paris: is the suspension still in force? |
+| Germany | **Suspended** | €280/month, 18–26, 30 h/week, 6–12 months | Suspension notice read directly on philippine-embassy.de | Whether authentication has resumed |
+| Iceland | Open | ISK 15,000/**week**, 18–25, 30 h/week, 12 months | Extract only | island.is; that the Embassy in Oslo still authenticates Iceland contracts now Norway's scheme has closed |
+| Luxembourg | Open | €554.27/month (1/5 of minimum wage, June 2026), 18–30, 25 h/week | Rules read directly; amount from a non-official site | **Likely rises 1 January 2027** with the minimum wage |
+| Netherlands | **Suspended** | No minimum (only a maximum), 18–25, 30 h/week | Dutch rules read directly; suspension from news only | Embassy in The Hague: is the 1 July 2026 suspension still in force? |
+| Norway | **Not available** | none (scheme closed) | Read directly (UDI) | — |
+| Sweden | Open | SEK 5,920/month (10% of 2026 price base amount), 18–30, 25 h/week, 12 months | Read directly (Migrationsverket, SCB) | **Rises to about SEK 5,960 on 1 January 2027**; Embassy in Stockholm page (extract) |
+| Switzerland | **Suspended** | CHF 700/month (Basel-Stadt only; set per canton), 18–25 | Swiss rules partly read; suspension advisory known by title (extract) | Embassy in Bern: is the 2017 suspension still in force? |
+| United Kingdom | **Not available** | none | Read directly (gov.uk) | — |
+| United States | Open | $195.75/week federal minimum (derived from minimum wage), 18–26, 45 h/week | Federal regulation read (Cornell mirror); stipend figure from a 2019 State Department brief | State Department au pair page (blocked); CFO steps for US J-1 au pairs |
 
-- [ ] Au pairs going to Europe must register with the **CFO** and attend the **Country Familiarization Seminar** before departure. [CFO page](https://cfo.gov.ph/COUNTRY-FAMILIARIZATION-SEMINAR-CFS-FOR-AU-PAIR-PROGRAM-PARTICIPANTS-BOUND-FOR-EUROPE)
-- [ ] Documents to bring to the seminar: passport, visa, authenticated contract, proof of health insurance covering the whole stay. (Same CFO page; the full list may be longer.)
-- [ ] The contract must be **authenticated by the Philippine embassy or consulate** in the destination country.
-- [ ] "Most European programs accept au pairs aged about **18 to 30** without children of their own." (General statement; ages differ by country.)
-- [ ] Each country sets a **legal minimum pocket money** and **limits working hours**.
+Also check every embassy URL in the data loads (most `*.dfa.gov.ph` links could not be opened during research).
+
+## 2. Journey tracker (`src/i18n/*/journey.json`, `src/data/journey.js`)
+
+Sources: CFO Citizen's Charter 6th ed. (27 Feb 2026), the CFO au pair seminar page, the Brussels/Oslo/Copenhagen embassy guidelines (via Wayback snapshots), and the 2012 DFA guidelines.
+
+- [ ] Registration and the Country Familiarization Seminar are **in person** since 3 Dec 2024, at CFO offices in Manila, Baguio, Cebu, Davao and Cagayan de Oro, booked online.
+- [ ] Documents: printed barcoded appointment, passport, au pair visa, authenticated contract, health/travel insurance for the whole stay, seven cultural activities planned with the host family, one valid ID, ₱30 documentary stamp tax.
+- [ ] Au pairs receive a "CFO digital certificate" after an online feedback form. Older embassy pages still mention a CFS sticker; confirm which immigration officers expect.
+- [ ] The host family pays the visa, CFO seminar fee and airfare (Brussels and Oslo guidance).
+- [ ] The contract must include host-family-paid repatriation for death, illness or injury (2012 guidelines).
+- [ ] Travel tax and terminal fee exemption: the site tells au pairs to *ask the CFO*, because it's unconfirmed whether the digital certificate still gives it.
+- [ ] US J-1 au pairs register with the CFO online (OF-CORS), not in person; the tracker is written for Europe.
+
+## 3. Help contacts (`src/data/helpContacts.js`)
+
+- [ ] CFO: (02) 8552-4700, info@cfo.gov.ph
+- [ ] 1343 Actionline: 1343 / (02) 1343 / +63 2 1343 (site blocked automated access; number from search extracts and news)
+- [ ] DMW hotline: 1348 (consistent across sources; DMW's site couldn't be read). No email is shown because none could be confirmed.
+
+## 4. Exchange rates (`src/data/exchangeRates.js`)
+
+- [ ] BSP Reference Exchange Rate Bulletin, 14 Dec 2026. ISK is derived from the ECB rate. Rates are shown as approximate with their date; update them occasionally.
+
+## 5. Other facts in page text (`src/i18n/*/faq.json`, `home.json`, `howItWorks.json`, `safety.json`)
+
+- [ ] "Most European programs accept au pairs aged about **18 to 30** without children of their own." (General statement; ages differ by country, see section 1.)
 - [ ] Never travel on a **tourist visa** to work as an au pair.
-- [ ] The **DMW** (Department of Migrant Workers) is the right office for reporting suspicious offers. [dmw.gov.ph](https://dmw.gov.ph/)
-- [ ] The FAQ answer about countries repeats the Netherlands and UK claims above; keep it in sync.
+- [ ] The **DMW** is the right office for reporting illegal recruitment; au pairs are **not OFWs** (CFO and DFA handle them).
+- [ ] The FAQ answer about countries mentions the Netherlands and UK; keep it in sync with section 1.
 
-## 3. Business claims (owner decisions)
+## 6. Business claims (owner decisions)
 
 - [ ] **"Free"**: the FAQ says the site is free for au pairs, and the closing band says "Create your free profile". Confirm this is the pricing model.
 - [ ] **"Based in Manila"**: About page and footer.
@@ -34,11 +64,11 @@ When a country fact is confirmed, set `lastVerified` to the date and `needsVerif
 - [ ] **Social media links**: none are shown until URLs are added in [`src/components/Footer.jsx`](../src/components/Footer.jsx).
 - [ ] **Disclaimer** in the footer: "not affiliated with the CFO, DFA or DMW". Keep, or replace with legal wording.
 
-## 4. Sample content to replace
+## 7. Sample content to replace
 
 - [ ] The three **stories** on the landing page are fictional and labelled "Sample". Replace them with real, consented stories.
 - [ ] The **hero photo** (`src/images/home.webp`) is the site's original image. Confirm you have the rights to use it.
 
-## 5. Translations
+## 8. Translations
 
-- [ ] Native-speaker review of every file in [`src/i18n/fil/`](../src/i18n/fil/). `npm test` already checks that every English string has a Filipino counterpart with the same placeholders; it cannot check that the wording is natural.
+- [ ] Native-speaker review of every file in [`src/i18n/fil/`](../src/i18n/fil/) and the Filipino text in `src/data/countries.js` and `src/data/helpContacts.js`. `npm test` checks every English string has a Filipino counterpart with the same placeholders; it cannot check that the wording is natural.
