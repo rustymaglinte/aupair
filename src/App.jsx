@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { ToastProvider } from './ui/Toast';
 import Layout from './components/Layout';
 import Home from './pages/Home/Home';
@@ -15,8 +16,9 @@ import NotFound from './components/NotFound';
 const StyleGuide = import.meta.env.DEV ? lazy(() => import('./pages/StyleGuide/StyleGuide')) : null;
 
 const App = () => {
+  const { t } = useTranslation();
   return (
-    <ToastProvider>
+    <ToastProvider closeLabel={t('dismiss')}>
       {/* BASE_URL comes from `base` in vite.config.js, so route paths stay relative. */}
       <BrowserRouter basename={import.meta.env.BASE_URL}>
         <Routes>
