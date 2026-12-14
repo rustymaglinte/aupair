@@ -13,7 +13,7 @@ const Faq = () => {
     <>
       <PageHeader eyebrow={t('page.eyebrow')} title={t('page.heading')} intro={t('page.intro')} />
       <div className={`container-narrow ${styles.faq}`}>
-        <FaqList />
+        <FaqList headingLevel={2} />
         <p className={styles.contact}>
           {t('page.contact')} <Link to="/contact">{t('page.contactLink')}</Link>
         </p>

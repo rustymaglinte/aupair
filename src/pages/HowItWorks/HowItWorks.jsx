@@ -38,7 +38,9 @@ const HowItWorks = () => {
   return (
     <>
       <PageHeader eyebrow={t('page.eyebrow')} title={t('page.heading')} intro={t('page.intro')} />
-      <section className={`container ${styles.steps}`} aria-label={t('page.heading')}>
+      <section className={`container ${styles.steps}`} aria-labelledby="steps-heading">
+        {/* Keeps headings in order (h1 → h2 → h3) for screen-reader navigation. */}
+        <h2 id="steps-heading" className="visually-hidden">{t('page.stepsHeading')}</h2>
         <StepsTabs defaultAudience={audience} />
       </section>
       <div className={`container ${styles.checklists}`}>
