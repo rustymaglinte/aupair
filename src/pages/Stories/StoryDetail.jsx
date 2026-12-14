@@ -26,7 +26,7 @@ const StoryDetail = () => {
 
   return (
     <>
-      <PageHeader eyebrow={t('stories.eyebrow')} title={story ? <span lang={story.lang}>{story.title}</span> : ' '} />
+      <PageHeader eyebrow={t('stories.eyebrow')} title={story && <span lang={story.lang}>{story.title}</span>} />
       <div className={`container-narrow ${styles.detail}`}>
         <Link to="/stories" className={styles.back}>
           <FontAwesomeIcon icon={faArrowLeft} aria-hidden="true" /> {t('stories.back')}

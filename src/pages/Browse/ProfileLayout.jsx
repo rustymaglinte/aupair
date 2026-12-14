@@ -14,7 +14,7 @@ const ProfileLayout = ({ eyebrow, name, avatarName, subtitle, backTo, loading, a
   const back = typeof state?.from === 'string' && state.from.startsWith('/') ? state.from : backTo;
   return (
     <>
-      <PageHeader eyebrow={eyebrow} title={name || ' '} intro={subtitle} />
+      <PageHeader eyebrow={eyebrow} title={name} intro={subtitle} />
       <div className={`container ${styles.page}`}>
         <Link to={back} className={styles.back}>
           <FontAwesomeIcon icon={faArrowLeft} aria-hidden="true" /> {t('profile.back')}

@@ -44,7 +44,7 @@ const CountryDetail = () => {
 
   return (
     <>
-      <PageHeader eyebrow={t('detail.eyebrow')} title={name || ' '} />
+      <PageHeader eyebrow={t('detail.eyebrow')} title={name} />
 
       <div className={`container ${styles.page}`}>
         <Link to="/countries" className={styles.back}>
