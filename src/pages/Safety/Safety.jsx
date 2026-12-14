@@ -74,32 +74,35 @@ const HelpContacts = () => {
   if (helpContacts.length === 0) return <p className={styles.empty}>{t('help.emptyNote')}</p>;
 
   return (
-    <ul className={styles.contacts}>
-      {helpContacts.map((contact) => (
-        <li key={contact.id}>
-          <Card className={styles.contact}>
-            <h3 className={styles.contactName}>{text(contact.name)}</h3>
-            <p className={styles.contactPurpose}>{text(contact.purpose)}</p>
-            <ul className={styles.contactLinks}>
-              {contact.phone && (
-                <li><FontAwesomeIcon icon={faPhone} aria-hidden="true" /> <span className="visually-hidden">{t('help.phone')}: </span><a href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`}>{contact.phone}</a></li>
-              )}
-              {contact.email && (
-                <li><FontAwesomeIcon icon={faEnvelope} aria-hidden="true" /> <span className="visually-hidden">{t('help.email')}: </span><a href={`mailto:${contact.email}`}>{contact.email}</a></li>
-              )}
-              {contact.url && (
-                <li>
-                  <FontAwesomeIcon icon={faArrowUpRightFromSquare} aria-hidden="true" />{' '}
-                  <a href={contact.url} target="_blank" rel="noreferrer">
-                    {t('help.website')}<span className="visually-hidden">: {text(contact.name)} {t('common:verification.opensInNewTab')}</span>
-                  </a>
-                </li>
-              )}
-            </ul>
-          </Card>
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul className={styles.contacts}>
+        {helpContacts.map((contact) => (
+          <li key={contact.id}>
+            <Card className={styles.contact}>
+              <h3 className={styles.contactName}>{text(contact.name)}</h3>
+              <p className={styles.contactPurpose}>{text(contact.purpose)}</p>
+              <ul className={styles.contactLinks}>
+                {contact.phone && (
+                  <li><FontAwesomeIcon icon={faPhone} aria-hidden="true" /> <span className="visually-hidden">{t('help.phone')}: </span><a href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`}>{contact.phone}</a></li>
+                )}
+                {contact.email && (
+                  <li><FontAwesomeIcon icon={faEnvelope} aria-hidden="true" /> <span className="visually-hidden">{t('help.email')}: </span><a href={`mailto:${contact.email}`}>{contact.email}</a></li>
+                )}
+                {contact.url && (
+                  <li>
+                    <FontAwesomeIcon icon={faArrowUpRightFromSquare} aria-hidden="true" />{' '}
+                    <a href={contact.url} target="_blank" rel="noreferrer">
+                      {t('help.website')}<span className="visually-hidden">: {text(contact.name)} {t('common:verification.opensInNewTab')}</span>
+                    </a>
+                  </li>
+                )}
+              </ul>
+            </Card>
+          </li>
+        ))}
+      </ul>
+      <p className={styles.empty}>{t('help.verifyNote')}</p>
+    </>
   );
 };
 

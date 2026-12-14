@@ -9,7 +9,7 @@
     "items": [
       {
         "title": "Humihingi sila ng pera",
-        "text": "Hindi dapat humingi ng pera sa iyo ang isang host family, para man sa \"processing\", visa, deposito sa tiket, o anumang iba pa."
+        "text": "Hindi dapat humingi ng pera sa iyo ang isang host family. Ayon sa mga alituntunin ng Pilipinas, sagot din ng pamilya ang iyong visa, CFO seminar fee, at pamasahe."
       },
       {
         "title": "Masyadong maganda ang alok",
@@ -88,6 +88,7 @@
     "website": "Website",
     "phone": "Telepono",
     "email": "Email",
-    "emptyNote": "Lalabas dito ang mga opisyal na contact details kapag nakumpirma na ang mga ito."
+    "emptyNote": "Lalabas dito ang mga opisyal na contact details kapag nakumpirma na ang mga ito.",
+    "verifyNote": "Tiyakin ang mga numerong ito sa website ng bawat tanggapan bago tumawag."
   }
 }

@@ -9,7 +9,7 @@
     "items": [
       {
         "title": "They ask you for money",
-        "text": "A host family should never ask you to send money, whether for \"processing\", a visa, a ticket deposit or anything else."
+        "text": "A host family should never ask you to send money. Under Philippine guidelines, the family also pays your visa, CFO seminar fee and airfare."
       },
       {
         "title": "The offer looks too good",
@@ -88,6 +88,7 @@
     "website": "Website",
     "phone": "Phone",
     "email": "Email",
-    "emptyNote": "Official contact details will appear here once they have been confirmed."
+    "emptyNote": "Official contact details will appear here once they have been confirmed.",
+    "verifyNote": "Check these numbers on each office’s website before you call."
   }
 }
