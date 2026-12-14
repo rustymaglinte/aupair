@@ -7,8 +7,8 @@ import HowItWorks from './pages/HowItWorks/HowItWorks';
 import About from './pages/About/About';
 import Faq from './pages/Faq/Faq';
 import Contact from './pages/Contact/Contact';
-import Login from './components/Login';
-import Register from './components/Register';
+import Login from './pages/Auth/Login';
+import Register from './pages/Auth/Register';
 import NotFound from './components/NotFound';
 
 // Development-only page; the `import.meta.env.DEV` check removes it from production builds.

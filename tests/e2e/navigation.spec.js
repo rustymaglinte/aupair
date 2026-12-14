@@ -16,7 +16,7 @@ test('main navigation reaches every page', async ({ page }) => {
 
   await (await openNavIfCollapsed(page)).getByRole('link', { name: 'LOGIN', exact: true }).click();
   await expect(page).toHaveURL(/\/login$/);
-  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
 
   await (await openNavIfCollapsed(page)).getByRole('link', { name: 'REGISTER', exact: true }).click();
   await expect(page).toHaveURL(/\/register$/);
@@ -28,11 +28,11 @@ test('main navigation reaches every page', async ({ page }) => {
 test('hero buttons pre-select the matching role', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('link', { name: "We're a host family" }).first().click();
-  await expect(page.getByLabel('Host family')).toBeChecked();
+  await expect(page.getByText('Signing up as:')).toContainText('Host family');
 
   await page.goto('./');
   await page.getByRole('link', { name: "I'm an au pair" }).first().click();
-  await expect(page.getByLabel('Au pair')).toBeChecked();
+  await expect(page.getByText('Signing up as:')).toContainText('Au pair');
 });
 
 test('unknown URLs show the 404 page', async ({ page }) => {
