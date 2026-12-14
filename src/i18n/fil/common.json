@@ -62,5 +62,10 @@
     "home": "Bumalik sa home",
     "contact": "Makipag-ugnayan sa amin"
   },
-  "dismiss": "Isara"
+  "dismiss": "Isara",
+  "error": {
+    "heading": "May nangyaring mali",
+    "text": "Hindi maipakita ang pahinang ito. Subukang i-reload, o bumalik sa home page.",
+    "reload": "I-reload ang pahina"
+  }
 }

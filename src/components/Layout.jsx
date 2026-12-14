@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import Navigation from './Navigation';
 import Footer from './Footer';
+import ErrorBoundary from './ErrorBoundary';
 
 const Layout = () => {
   const { pathname } = useLocation();
@@ -15,7 +16,10 @@ const Layout = () => {
     <>
       <Navigation />
       <main>
-        <Outlet />
+        {/* One failing page shouldn't take down the whole site. */}
+        <ErrorBoundary resetKey={pathname}>
+          <Outlet />
+        </ErrorBoundary>
       </main>
       <Footer />
     </>
