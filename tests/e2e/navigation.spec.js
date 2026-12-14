@@ -14,7 +14,14 @@ async function openNav(page) {
 async function clickNavLink(page, name) {
   const nav = await openNav(page);
   const link = nav.getByRole('link', { name: new RegExp(`^${name}$`, 'i') });
-  if (!(await link.isVisible())) await nav.getByRole('button', { name: /^guides$/i }).click();
+  if (!(await link.isVisible())) {
+    // Desktop: the link sits in one of the dropdowns; open them until it shows.
+    for (const group of [/^find$/i, /^guides$/i]) {
+      await nav.getByRole('button', { name: group }).click();
+      if (await link.isVisible()) break;
+      await page.keyboard.press('Escape');
+    }
+  }
   await link.click();
 }
 
@@ -27,6 +34,9 @@ test('main navigation reaches every page', async ({ page }) => {
     ['Countries', /\/countries$/, 'Where can Filipino au pairs go?'],
     ['Journey tracker', /\/journey$/, 'Your journey, step by step'],
     ['Stay safe', /\/safety$/, 'Know the red flags'],
+    ['Au pairs', /\/au-pairs$/, 'Meet Filipino au pairs'],
+    ['Host families', /\/families$/, 'Meet host families'],
+    ['Stories', /\/stories$/, 'Families across the sea'],
     ['About', /\/about$/, 'A home away from home, done right'],
     ['FAQ', /\/faq$/, 'Frequently asked questions'],
     ['Contact', /\/contact$/, "We'd love to hear from you"],
@@ -76,14 +86,20 @@ test('desktop navbar fits in both languages at its narrowest and widest', async 
   }
 });
 
-test('hero buttons pre-select the matching role', async ({ page }) => {
+test('hero buttons lead to the matching profiles', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('link', { name: 'Find an Au Pair' }).first().click();
-  await expect(page.getByText('Signing up as:')).toContainText('Host family');
+  await expect(page).toHaveURL(/\/au-pairs$/);
 
   await page.goto('./');
   await page.getByRole('link', { name: 'Find a Host Family' }).first().click();
-  await expect(page.getByText('Signing up as:')).toContainText('Au pair');
+  await expect(page).toHaveURL(/\/families$/);
+});
+
+test('the shortlist heart shows how many profiles are saved', async ({ page }) => {
+  await page.goto('./families');
+  await page.getByRole('main').getByRole('button', { name: /^Save / }).first().click();
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Shortlist, 1 saved' }).first()).toBeVisible();
 });
 
 test('unknown URLs show the 404 page', async ({ page }) => {
@@ -109,7 +125,7 @@ test('mobile menu closes with Escape and after choosing a link', async ({ page, 
 });
 
 test('pages have no horizontal overflow', async ({ page }) => {
-  for (const path of ['./', './how-it-works', './countries', './countries/belgium', './journey', './safety', './about', './faq', './contact', './login', './register', './nope']) {
+  for (const path of ['./', './how-it-works', './countries', './countries/belgium', './journey', './safety', './au-pairs', './au-pairs/ap-001', './families', './families/fam-jensen', './shortlist', './stories', './stories/ana-denmark', './about', './faq', './contact', './login', './register', './nope']) {
     await page.goto(path);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     expect(overflow, `horizontal overflow on ${path}`).toBe(false);

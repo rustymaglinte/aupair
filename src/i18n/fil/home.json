@@ -77,23 +77,7 @@
     "title": "Mga pamilyang pinag-uugnay ng dagat",
     "intro": "Ang sinasabi ng mga au pair at host family tungkol sa karanasan.",
     "note": "Mga halimbawang kuwento ito para ipakita ang format. Papalitan ito ng mga totoong kuwento.",
-    "items": [
-      {
-        "quote": "Kinabahan ako na titira ako nang ganito kalayo sa bahay, pero mula sa unang araw, pinaramdam ng host family ko na parang ate nila ako. Nagvi-video call pa rin kami tuwing Linggo.",
-        "name": "Ana, 25",
-        "meta": "Mula Cebu, au pair sa Norway"
-      },
-      {
-        "quote": "Gusto namin ng taong tunay na magiging bahagi ng aming pamilya. Tinuruan ng aming au pair ang mga bata ng mga awiting Tagalog, at ngayon gusto na nilang bumisita sa Pilipinas.",
-        "name": "Pamilya Andersen",
-        "meta": "Host family sa Bergen"
-      },
-      {
-        "quote": "Payo ko: magtanong nang marami sa mga video call, basahing mabuti ang kontrata, at huwag kailanman magbayad kaninuman para makakuha ng placement.",
-        "name": "Joy, 23",
-        "meta": "Mula Davao, au pair sa Belgium"
-      }
-    ]
+    "more": "Magbasa pa ng mga kuwento"
   },
   "faq": {
     "eyebrow": "Mga tanong",

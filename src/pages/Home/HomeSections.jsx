@@ -3,10 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faRoute, faEarthEurope, faShieldHeart, faLanguage, faHandHoldingDollar,
-  faWandMagicSparkles, faPassport, faQuoteLeft, faArrowRight,
+  faWandMagicSparkles, faPassport, faArrowRight,
 } from '@fortawesome/free-solid-svg-icons';
-import { Avatar, Badge, Button, Card, Skeleton } from '../../ui';
+import { Button, Card, Skeleton } from '../../ui';
 import { getCountries } from '../../api/countries';
+import { getStories } from '../../api/profiles';
+import StoryCard from '../Stories/StoryCard';
 import { useApi } from '../../hooks/useApi';
 import Section from '../../components/Section';
 import Reveal from '../../components/Reveal';
@@ -132,29 +134,30 @@ export const SafetySection = () => {
 };
 
 export const StoriesSection = () => {
-  const { t } = useTranslation(['home', 'common']);
-  const stories = t('stories.items', { returnObjects: true });
+  const { t, i18n } = useTranslation('home');
+  const lang = i18n.resolvedLanguage;
+  const { data: stories } = useApi((signal) => getStories({}, { signal }), []);
+  const { data: countries } = useApi((signal) => getCountries({ signal }), []);
+  const nameOf = (slug) => {
+    const c = countries?.find((x) => x.slug === slug);
+    return c ? (c.name[lang] ?? c.name.en) : '';
+  };
+
   return (
     <Section tone="subtle" eyebrow={t('stories.eyebrow')} title={t('stories.title')} intro={t('stories.intro')}>
       <ul className={styles.stories}>
-        {stories.map((story, i) => (
-          <Reveal as="li" key={story.name} delay={i * 80} className={styles.storyItem}>
-            <Card as="figure" className={styles.story}>
-              <FontAwesomeIcon icon={faQuoteLeft} className={styles.quoteIcon} aria-hidden="true" />
-              <blockquote className={styles.quote}>{story.quote}</blockquote>
-              <figcaption className={styles.author}>
-                <Avatar name={story.name} />
-                <span className={styles.authorText}>
-                  <strong>{story.name}</strong>
-                  <span className={styles.authorMeta}>{story.meta}</span>
-                </span>
-                <Badge className={styles.sampleBadge}>{t('common:sample')}</Badge>
-              </figcaption>
-            </Card>
+        {(stories ?? []).slice(0, 3).map((story, i) => (
+          <Reveal as="li" key={story.id} delay={i * 80} className={styles.storyItem}>
+            <StoryCard story={story} countryName={nameOf(story.country)} headingLevel={3} />
           </Reveal>
         ))}
       </ul>
       <p className={styles.note}>{t('stories.note')}</p>
+      <div className={styles.more}>
+        <Button as={Link} to="/stories" variant="secondary">
+          {t('stories.more')} <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />
+        </Button>
+      </div>
     </Section>
   );
 };

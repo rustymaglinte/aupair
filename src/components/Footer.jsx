@@ -48,8 +48,9 @@ const Footer = () => {
           <ul role="list" className={styles.list}>
             <li><Link to="/register">{t('nav.register')}</Link></li>
             <li><Link to="/login">{t('nav.login')}</Link></li>
-            <li><Link to="/register?role=family">{t('cta.findAuPair')}</Link></li>
-            <li><Link to="/register?role=aupair">{t('cta.findHost')}</Link></li>
+            <li><Link to="/au-pairs">{t('cta.findAuPair')}</Link></li>
+            <li><Link to="/families">{t('cta.findHost')}</Link></li>
+            <li><Link to="/stories">{t('nav.stories')}</Link></li>
           </ul>
         </nav>
 

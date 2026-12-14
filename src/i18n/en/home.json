@@ -77,23 +77,7 @@
     "title": "Families across the sea",
     "intro": "What au pairs and host families say about the experience.",
     "note": "These are sample stories to show the format. Real stories will replace them.",
-    "items": [
-      {
-        "quote": "I was nervous about living so far from home, but my host family made me feel like a big sister from day one. We still video-call every Sunday.",
-        "name": "Ana, 25",
-        "meta": "From Cebu, au pair in Norway"
-      },
-      {
-        "quote": "We wanted someone who would truly become part of our family. Our au pair taught our kids Tagalog songs, and now they ask to visit the Philippines.",
-        "name": "The Andersen family",
-        "meta": "Host family in Bergen"
-      },
-      {
-        "quote": "My advice: ask lots of questions on your video calls, read your contract carefully, and never pay anyone to get a placement.",
-        "name": "Joy, 23",
-        "meta": "From Davao, au pair in Belgium"
-      }
-    ]
+    "more": "Read more stories"
   },
   "faq": {
     "eyebrow": "Questions",

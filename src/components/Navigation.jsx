@@ -5,11 +5,20 @@ import { useTranslation } from 'react-i18next';
 import { cx } from '../ui/cx';
 import LanguageSwitch from './LanguageSwitch';
 import NavGroup from './NavGroup';
+import ShortlistLink from './ShortlistLink';
 import styles from './Navigation.module.css';
 
 // Items with `children` render as a dropdown on desktop and a labelled group in the mobile menu.
 const NAV_ITEMS = [
   { to: '/', labelKey: 'nav.home', end: true },
+  {
+    labelKey: 'nav.find',
+    children: [
+      { to: '/au-pairs', labelKey: 'nav.aupairs' },
+      { to: '/families', labelKey: 'nav.families' },
+      { to: '/stories', labelKey: 'nav.stories' },
+    ],
+  },
   {
     labelKey: 'nav.guides',
     children: [
@@ -27,7 +36,7 @@ const NAV_ITEMS = [
 ];
 
 // Must match the desktop breakpoint in Navigation.module.css.
-const DESKTOP_QUERY = '(min-width: 1200px)';
+const DESKTOP_QUERY = '(min-width: 1280px)';
 
 const linkClass = ({ isActive }) => cx(styles.link, isActive && styles.active);
 
@@ -88,8 +97,11 @@ const Navigation = () => {
 
         <div className={styles.desktopNav}>
           <NavLinks className={styles.links} />
+          <ShortlistLink />
           <LanguageSwitch tone="dark" />
         </div>
+
+        <ShortlistLink className={styles.mobileShortlist} />
 
         <Dialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
           <Dialog.Trigger className={styles.toggle} aria-label={t('nav.openMenu')}>
@@ -109,6 +121,7 @@ const Navigation = () => {
                 </Dialog.Close>
               </div>
               <NavLinks className={styles.panelLinks} onNavigate={close} mobile />
+              <ShortlistLink variant="panel" onNavigate={close} />
               <LanguageSwitch tone="light" className={styles.panelLanguage} />
             </Dialog.Content>
           </Dialog.Portal>

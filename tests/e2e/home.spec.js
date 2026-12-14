@@ -30,8 +30,9 @@ test('featured FAQ expands and links to all questions', async ({ page }) => {
 
 test('sample stories are labelled as samples', async ({ page }) => {
   const stories = page.getByRole('region', { name: 'Families across the sea' });
-  await expect(stories.getByRole('figure')).toHaveCount(3);
-  await expect(stories.getByText('Sample', { exact: true })).toHaveCount(3);
+  await expect(stories.getByRole('article')).toHaveCount(3);
+  await expect(stories.getByText('Sample profile', { exact: true })).toHaveCount(3);
+  await expect(stories.getByRole('link', { name: 'Read more stories' })).toHaveAttribute('href', /\/stories$/);
 });
 
 test('hero offers two labelled paths and a lower-commitment link', async ({ page }) => {
@@ -42,8 +43,8 @@ test('hero offers two labelled paths and a lower-commitment link', async ({ page
   // Each button says who it is for, and screen readers hear that too.
   await expect(findAuPair).toHaveAccessibleDescription("I'm a host family");
   await expect(findHost).toHaveAccessibleDescription("I'm an au pair");
-  await expect(findAuPair).toHaveAttribute('href', /register\?role=family$/);
-  await expect(findHost).toHaveAttribute('href', /register\?role=aupair$/);
+  await expect(findAuPair).toHaveAttribute('href', /\/au-pairs$/);
+  await expect(findHost).toHaveAttribute('href', /\/families$/);
 
   await hero.getByRole('link', { name: 'Not sure yet? See how it works' }).click();
   await expect(page).toHaveURL(/\/how-it-works$/);

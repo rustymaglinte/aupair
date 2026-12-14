@@ -32,24 +32,24 @@
     .desktopNav {
         display: none;
 
-        @media (width >= 1200px) {
+        @media (width >= 1280px) {
             display: flex;
             align-items: center;
             gap: var(--space-5);
         }
 
-        @media (width >= 1400px) {
+        @media (width >= 1600px) {
             gap: var(--space-8);
         }
     }
 
-    /* Compact between 1200 and 1400px so longer Filipino labels still fit. */
+    /* Compact between 1280 and 1600px so longer Filipino labels still fit. */
     .links {
         display: flex;
         gap: 0.875rem;
         font-size: var(--text-sm);
 
-        @media (width >= 1400px) {
+        @media (width >= 1600px) {
             gap: var(--space-6);
             font-size: var(--text-base);
         }
@@ -130,6 +130,59 @@
         color: var(--color-link);
     }
 
+    /* ---- Shortlist heart -------------------------------------------- */
+    .shortlist {
+        position: relative;
+        display: inline-grid;
+        place-items: center;
+        width: 2.25rem;
+        height: 2.25rem;
+        font-size: var(--text-lg);
+        color: var(--color-text-inverse);
+        border-radius: 50%;
+
+        &:hover,
+        &.active {
+            color: var(--color-accent-hover);
+        }
+    }
+
+    .mobileShortlist {
+        margin-inline-start: auto;
+
+        @media (width >= 1280px) {
+            display: none;
+        }
+    }
+
+    .shortlistCount {
+        position: absolute;
+        top: -0.15rem;
+        right: -0.35rem;
+        min-width: 1.15rem;
+        padding: 0 0.3rem;
+        font-size: 0.7rem;
+        font-weight: var(--weight-bold);
+        line-height: 1.15rem;
+        text-align: center;
+        color: var(--color-on-accent);
+        background: var(--color-accent);
+        border-radius: var(--radius-full);
+    }
+
+    .panelShortlist {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        padding: var(--space-3) 0;
+        color: var(--color-text);
+        border-bottom: 1px solid var(--color-border);
+
+        .shortlistCount {
+            position: static;
+        }
+    }
+
     .toggle {
         display: grid;
         place-items: center;
@@ -139,7 +192,7 @@
         border: 1px solid color-mix(in srgb, var(--gray-0) 50%, transparent);
         border-radius: var(--radius-md);
 
-        @media (width >= 1200px) {
+        @media (width >= 1280px) {
             display: none;
         }
     }

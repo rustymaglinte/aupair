@@ -4,6 +4,10 @@
     "label": "Main",
     "home": "Home",
     "howItWorks": "How it works",
+    "find": "Find",
+    "aupairs": "Au pairs",
+    "families": "Host families",
+    "stories": "Stories",
     "guides": "Guides",
     "countries": "Countries",
     "journey": "Journey tracker",
@@ -14,7 +18,8 @@
     "login": "Login",
     "register": "Register",
     "openMenu": "Open menu",
-    "closeMenu": "Close menu"
+    "closeMenu": "Close menu",
+    "shortlist": "Shortlist"
   },
   "language": {
     "label": "Language",

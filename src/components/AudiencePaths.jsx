@@ -6,11 +6,11 @@ import { faHouseChimneyUser, faPersonWalkingLuggage } from '@fortawesome/free-so
 import { Button } from '../ui';
 import styles from './AudiencePaths.module.css';
 
-// "Find an Au Pair" is for host families and "Find a Host Family" is for au pairs,
-// so each button pre-selects the matching role on the sign-up form.
+// "Find an Au Pair" is for host families and leads to au pair profiles;
+// "Find a Host Family" is for au pairs and leads to family profiles.
 const PATHS = [
-  { role: 'family', variant: 'accent', icon: faHouseChimneyUser, who: 'cta.forFamilies', label: 'cta.findAuPair' },
-  { role: 'aupair', variant: 'primary', icon: faPersonWalkingLuggage, who: 'cta.forAuPairs', label: 'cta.findHost' },
+  { key: 'family', to: '/au-pairs', variant: 'accent', icon: faHouseChimneyUser, who: 'cta.forFamilies', label: 'cta.findAuPair' },
+  { key: 'aupair', to: '/families', variant: 'primary', icon: faPersonWalkingLuggage, who: 'cta.forAuPairs', label: 'cta.findHost' },
 ];
 
 /**
@@ -23,16 +23,16 @@ const AudiencePaths = () => {
 
   return (
     <div className={styles.paths}>
-      {PATHS.map(({ role, variant, icon, who, label }) => (
-        <div key={role} className={styles.path}>
-          <span id={`${id}-${role}`} className={styles.who}>{t(who)}</span>
+      {PATHS.map(({ key, to, variant, icon, who, label }) => (
+        <div key={key} className={styles.path}>
+          <span id={`${id}-${key}`} className={styles.who}>{t(who)}</span>
           <Button
             as={Link}
-            to={`/register?role=${role}`}
+            to={to}
             variant={variant}
             size="lg"
             fullWidth
-            aria-describedby={`${id}-${role}`}
+            aria-describedby={`${id}-${key}`}
           >
             <FontAwesomeIcon icon={icon} aria-hidden="true" />
             {t(label)}
