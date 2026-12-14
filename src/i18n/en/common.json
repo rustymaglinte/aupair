@@ -1,0 +1,27 @@
+{
+  "brand": "Au Pair Central",
+  "nav": {
+    "label": "Main",
+    "home": "HOME",
+    "login": "LOGIN",
+    "register": "REGISTER",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "fil": "Filipino"
+  },
+  "footer": {
+    "social": "Get connected with us on social networks:",
+    "tagline": "Discover the world, become a family.",
+    "usefulLinks": "Useful links",
+    "register": "Register",
+    "login": "Login",
+    "findAuPair": "Find Au Pair",
+    "findHost": "Find Host",
+    "contact": "Contact",
+    "location": "Manila, Philippines"
+  }
+}

@@ -2,6 +2,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faGem, faHouse, faEnvelope, faPhone, faPrint } from '@fortawesome/free-solid-svg-icons';
 import { faFacebookF, faXTwitter, faInstagram, faLinkedin } from '@fortawesome/free-brands-svg-icons';
 import { Link } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import styles from "./Footer.module.css";
 
 // Add a URL to show that network's icon. The social bar is hidden while none are set.
@@ -15,11 +16,13 @@ const SOCIAL_LINKS = [
 const CONTACT_EMAIL = 'aupaircentral@gmail.com';
 
 const Footer = () => {
+  const { t } = useTranslation();
+
   return (
     <footer className={styles.footer}>
       {SOCIAL_LINKS.length > 0 && (
         <section className={styles.social}>
-          <span className={styles.socialLabel}>Get connected with us on social networks:</span>
+          <span className={styles.socialLabel}>{t('footer.social')}</span>
           <div className={styles.socialIcons}>
             {SOCIAL_LINKS.map(({ label, icon, url }) => (
               <a key={label} href={url} target="_blank" rel="noreferrer" aria-label={label}>
@@ -34,25 +37,25 @@ const Footer = () => {
         <section>
           <h2 className={styles.heading}>
             <FontAwesomeIcon icon={faGem} className={styles.icon} />
-            Au Pair Central
+            {t('brand')}
           </h2>
-          <p>Discover the world, become a family.</p>
+          <p>{t('footer.tagline')}</p>
         </section>
 
-        <nav aria-label="Useful links">
-          <h2 className={styles.heading}>Useful links</h2>
+        <nav aria-label={t('footer.usefulLinks')}>
+          <h2 className={styles.heading}>{t('footer.usefulLinks')}</h2>
           <ul role="list" className={styles.list}>
-            <li><Link to="/register">Register</Link></li>
-            <li><Link to="/login">Login</Link></li>
-            <li><Link to="/register?role=family">Find Au Pair</Link></li>
-            <li><Link to="/register?role=aupair">Find Host</Link></li>
+            <li><Link to="/register">{t('footer.register')}</Link></li>
+            <li><Link to="/login">{t('footer.login')}</Link></li>
+            <li><Link to="/register?role=family">{t('footer.findAuPair')}</Link></li>
+            <li><Link to="/register?role=aupair">{t('footer.findHost')}</Link></li>
           </ul>
         </nav>
 
         <section>
-          <h2 className={styles.heading}>Contact</h2>
+          <h2 className={styles.heading}>{t('footer.contact')}</h2>
           <ul role="list" className={styles.list}>
-            <li><FontAwesomeIcon icon={faHouse} className={styles.icon} />Manila, Philippines</li>
+            <li><FontAwesomeIcon icon={faHouse} className={styles.icon} />{t('footer.location')}</li>
             <li>
               <FontAwesomeIcon icon={faEnvelope} className={styles.icon} />
               <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
@@ -64,7 +67,7 @@ const Footer = () => {
       </div>
 
       <div className={styles.copyright}>
-        © {new Date().getFullYear()} <Link to="/">Au Pair Central</Link>
+        © {new Date().getFullYear()} <Link to="/">{t('brand')}</Link>
       </div>
     </footer>
   );

@@ -1,0 +1,39 @@
+@layer components {
+    .switch {
+        display: inline-flex;
+        padding: 2px;
+        border: 1px solid var(--switch-border);
+        border-radius: var(--radius-full);
+    }
+
+    .dark {
+        --switch-border: color-mix(in srgb, var(--gray-0) 40%, transparent);
+        --switch-text: var(--gray-0);
+        --switch-active-bg: var(--gray-0);
+        --switch-active-text: var(--gray-900);
+    }
+
+    .light {
+        --switch-border: var(--color-border-strong);
+        --switch-text: var(--color-text-muted);
+        --switch-active-bg: var(--color-primary);
+        --switch-active-text: var(--color-on-primary);
+    }
+
+    .option {
+        padding: 0.125rem var(--space-3);
+        font-size: var(--text-xs);
+        font-weight: var(--weight-bold);
+        letter-spacing: 0.04em;
+        color: var(--switch-text);
+        background: transparent;
+        border: 0;
+        border-radius: var(--radius-full);
+        transition: background-color var(--duration-fast), color var(--duration-fast);
+
+        &[aria-pressed='true'] {
+            color: var(--switch-active-text);
+            background: var(--switch-active-bg);
+        }
+    }
+}

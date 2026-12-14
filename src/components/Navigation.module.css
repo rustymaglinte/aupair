@@ -26,13 +26,19 @@
         }
     }
 
-    .desktopLinks {
+    .desktopNav {
         display: none;
 
         @media (width >= 960px) {
             display: flex;
+            align-items: center;
             gap: var(--space-8);
         }
+    }
+
+    .desktopLinks {
+        display: flex;
+        gap: var(--space-8);
     }
 
     .link {
@@ -122,5 +128,9 @@
 
     @keyframes slide-in {
         from { transform: translateX(100%); }
+    }
+
+    .panelLanguage {
+        margin-top: var(--space-6);
     }
 }
