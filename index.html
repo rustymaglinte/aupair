@@ -9,6 +9,9 @@
   <meta name="theme-color" content="#101010" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <!-- Every page opens on the header photo (the LCP image): start fetching it before the app's JavaScript runs.
+       Must match the srcset/sizes in src/components/PhotoBackdrop.jsx. -->
+  <link rel="preload" as="image" href="/src/images/home.webp" imagesrcset="/src/images/home-960.webp 960w, /src/images/home.webp 1920w" imagesizes="100vw" fetchpriority="high" />
 
   <!-- Social previews (crawlers don't run JavaScript, so these are static). -->
   <meta property="og:type" content="website" />
