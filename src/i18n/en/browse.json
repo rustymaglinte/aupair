@@ -133,8 +133,7 @@
       "text": "Tap Save on any profile to keep it here.",
       "browseAuPairs": "Browse au pairs",
       "browseFamilies": "Browse families"
-    },
-    "navLabel": "Shortlist, {{count}} saved"
+    }
   },
   "stories": {
     "title": "Stories",

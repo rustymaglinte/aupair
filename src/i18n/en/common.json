@@ -25,7 +25,8 @@
     "myProfile": "My profile",
     "messages": "Messages",
     "signOut": "Sign out",
-    "accountMenu": "Account menu for {{name}}"
+    "accountMenu": "Account menu for {{name}}",
+    "shortlistLabel": "Shortlist, {{count}} saved"
   },
   "language": {
     "label": "Language",

@@ -1,4 +1,4 @@
-import { exchangeRates } from '../data/exchangeRates';
 import { mockRequest } from './client';
 
-export const getExchangeRates = ({ signal } = {}) => mockRequest(() => exchangeRates, { signal });
+export const getExchangeRates = ({ signal } = {}) =>
+  mockRequest(() => import('../data/exchangeRates').then((m) => m.exchangeRates), { signal });

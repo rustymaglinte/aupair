@@ -133,8 +133,7 @@
       "text": "Pindutin ang I-save sa kahit anong profile para itago ito rito.",
       "browseAuPairs": "Mag-browse ng au pair",
       "browseFamilies": "Mag-browse ng pamilya"
-    },
-    "navLabel": "Shortlist, {{count}} ang naka-save"
+    }
   },
   "stories": {
     "title": "Mga kuwento",

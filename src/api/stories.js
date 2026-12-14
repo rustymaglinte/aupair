@@ -1,6 +1,8 @@
-import { stories } from '../data/stories';
 import { mockRequest } from './client';
 
+const loadStories = () => import('../data/stories').then((m) => m.stories);
+
 export const getStories = ({ country } = {}, { signal } = {}) =>
-  mockRequest(() => stories.filter((s) => !country || s.country === country), { signal });
-export const getStory = (id, { signal } = {}) => mockRequest(() => stories.find((s) => s.id === id), { signal });
+  mockRequest(() => loadStories().then((list) => list.filter((s) => !country || s.country === country)), { signal });
+export const getStory = (id, { signal } = {}) =>
+  mockRequest(() => loadStories().then((list) => list.find((s) => s.id === id)), { signal });

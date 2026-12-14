@@ -19,7 +19,7 @@ export class ApiError extends Error {
 }
 
 /**
- * Resolves with a deep copy of what `getData` returns (so callers can't
+ * Resolves with a deep copy of what `getData` returns or resolves to (so callers can't
  * mutate the sample data), after a delay. If `getData` returns undefined the
  * request fails with a 404, like a missing record on a real server.
  */
@@ -32,16 +32,15 @@ export function mockRequest(getData, { delay = DEFAULT_DELAY_MS, signal } = {}) 
 
     const timer = setTimeout(() => {
       signal?.removeEventListener('abort', abort);
-      try {
-        const data = getData();
-        if (data === undefined) {
-          reject(new ApiError('Not found', 404));
-          return;
-        }
-        resolve(structuredClone(data));
-      } catch (err) {
-        reject(err);
-      }
+      // getData may return a value or a promise (for lazily imported data).
+      Promise.resolve()
+        .then(getData)
+        .then((data) => {
+          if (signal?.aborted) return;
+          if (data === undefined) reject(new ApiError('Not found', 404));
+          else resolve(structuredClone(data));
+        })
+        .catch(reject);
     }, delay);
 
     if (signal?.aborted) abort();

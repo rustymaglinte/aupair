@@ -1,4 +1,4 @@
-import { lazy } from 'react';
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { ToastProvider } from './ui/Toast';
@@ -36,6 +36,9 @@ const StyleGuide = import.meta.env.DEV ? lazy(() => import('./pages/StyleGuide/S
 const App = () => {
   const { t } = useTranslation();
   return (
+    // Safety net: anything outside the page-level boundary that waits for code
+    // or translations renders nothing briefly instead of failing.
+    <Suspense fallback={null}>
     <ToastProvider closeLabel={t('dismiss')}>
       <SessionProvider>
       <ShortlistProvider>
@@ -75,6 +78,7 @@ const App = () => {
       </ShortlistProvider>
       </SessionProvider>
     </ToastProvider>
+    </Suspense>
   );
 }
 

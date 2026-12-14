@@ -25,7 +25,8 @@
     "myProfile": "Aking profile",
     "messages": "Mga mensahe",
     "signOut": "Mag-sign out",
-    "accountMenu": "Menu ng account para kay {{name}}"
+    "accountMenu": "Menu ng account para kay {{name}}",
+    "shortlistLabel": "Shortlist, {{count}} ang naka-save"
   },
   "language": {
     "label": "Wika",
