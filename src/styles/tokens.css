@@ -99,25 +99,6 @@
     --color-focus-ring: var(--dagat-400);
     --color-overlay: rgb(10 31 56 / 55%);
 
-    /* ---- Current site (replaced by the Phase 1 redesign) -------------- */
-    --legacy-nav-bg: rgb(16 16 16 / 85%);
-    --legacy-nav-link: var(--gray-0);
-    --legacy-nav-link-active: #acacac;
-    --legacy-hero-overlay-top: rgb(0 0 0 / 80%);
-    --legacy-hero-overlay-bottom: rgb(0 0 0 / 70%);
-    --legacy-hero-subtitle: #bcbcbc;
-    --legacy-orange: #f0330d;
-    --legacy-orange-hover: #ff5f3f;
-    --legacy-cyan: #0dcaf0;
-    --legacy-cyan-hover: #0ff;
-    --legacy-body-text: #212529;
-    --legacy-muted-text: #595959;
-    --legacy-footer-bg: #ececec;
-    --legacy-footer-bar: rgb(0 0 0 / 5%);
-    --legacy-footer-text: #6c757d;
-    --legacy-link: #0d6efd;
-    --legacy-input-border: #dee2e6;
-
     /* ---- Typography --------------------------------------------------- */
     --font-body: 'Raleway', system-ui, -apple-system, 'Segoe UI', sans-serif;
     --font-display: 'Playfair Display', Georgia, serif;

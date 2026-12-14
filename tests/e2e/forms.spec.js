@@ -5,7 +5,7 @@ test('register: choose a role, fill in details, see the not-available notice', a
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByText('Choose whether you are an au pair or a host family.')).toBeVisible();
 
-  await page.getByText("I'm an au pair").click();
+  await page.getByRole('main').getByText("I'm an au pair").click();
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByText('Step 2 of 2')).toBeFocused();
 

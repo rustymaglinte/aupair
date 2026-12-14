@@ -1,22 +1,9 @@
 @layer components {
-    .notFound {
-        text-align: center;
-    }
-
-    .text {
-        color: var(--legacy-footer-text);
-    }
-
-    .button {
-        display: inline-block;
-        padding: var(--space-2) var(--space-3);
-        color: var(--gray-900);
-        text-decoration: none;
-        background: var(--legacy-cyan);
-        border-radius: var(--radius-sm);
-
-        &:hover {
-            background: var(--legacy-cyan-hover);
-        }
+    .actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: var(--space-3);
+        padding-block: var(--space-12) var(--space-16);
     }
 }

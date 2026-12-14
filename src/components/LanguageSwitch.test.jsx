@@ -14,13 +14,15 @@ describe('LanguageSwitch', () => {
         <Footer />
       </MemoryRouter>,
     );
-    expect(screen.getByRole('button', { name: 'English' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText('Discover the world, become a family.')).toBeInTheDocument();
+    const [firstSwitch] = screen.getAllByRole('group', { name: 'Language' });
+    const within = (name) => firstSwitch.querySelector(`button[lang="${name}"]`);
+    expect(within('en')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText(/A home away from home, made for Filipino au pairs/)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Filipino' }));
+    await user.click(within('fil'));
 
-    expect(screen.getByRole('button', { name: 'Filipino' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText('Tuklasin ang mundo, maging bahagi ng isang pamilya.')).toBeInTheDocument();
+    expect(within('fil')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText(/para sa mga Pilipinong au pair/)).toBeInTheDocument();
     expect(document.documentElement.lang).toBe('fil');
     expect(localStorage.getItem('apc-language')).toBe('fil');
   });

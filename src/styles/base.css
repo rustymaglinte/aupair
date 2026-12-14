@@ -7,7 +7,7 @@ body {
     font-family: var(--font-body);
     font-size: var(--text-base);
     line-height: var(--leading-normal);
-    color: var(--legacy-body-text);
+    color: var(--color-text);
     background: var(--color-bg);
 }
 
@@ -34,7 +34,7 @@ p {
 }
 
 a {
-    color: var(--legacy-link);
+    color: var(--color-primary);
 }
 
 :focus-visible {

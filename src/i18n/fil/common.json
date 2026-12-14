@@ -2,9 +2,12 @@
   "brand": "Au Pair Central",
   "nav": {
     "label": "Pangunahin",
-    "home": "TAHANAN",
-    "login": "MAG-LOGIN",
-    "register": "MAGPAREHISTRO",
+    "howItWorks": "Paano ito gumagana",
+    "about": "Tungkol sa amin",
+    "faq": "FAQ",
+    "contact": "Makipag-ugnayan",
+    "login": "Mag-log in",
+    "join": "Sumali nang libre",
     "openMenu": "Buksan ang menu",
     "closeMenu": "Isara ang menu"
   },
@@ -14,15 +17,14 @@
     "fil": "Filipino"
   },
   "footer": {
-    "social": "Sundan kami sa social media:",
-    "tagline": "Tuklasin ang mundo, maging bahagi ng isang pamilya.",
-    "usefulLinks": "Mga link",
-    "register": "Magparehistro",
-    "login": "Mag-login",
-    "findAuPair": "Maghanap ng Au Pair",
-    "findHost": "Maghanap ng Host Family",
+    "social": "Sundan kami:",
+    "tagline": "Tahanan, malayo sa tahanan, para sa mga Pilipinong au pair at sa mga pamilyang tumatanggap sa kanila.",
+    "explore": "Tuklasin",
+    "getStarted": "Magsimula",
     "contact": "Makipag-ugnayan",
-    "location": "Maynila, Pilipinas"
+    "location": "Maynila, Pilipinas",
+    "rights": "Nakalaan ang lahat ng karapatan.",
+    "disclaimer": "Hindi kaanib ng CFO, DFA, o DMW ang Au Pair Central. Laging kumpirmahin ang mga kinakailangan sa mga opisyal na pinagmulan."
   },
   "status": {
     "open": "Bukas",
@@ -44,5 +46,12 @@
     "family": "Host family kami",
     "joinFree": "Sumali nang libre",
     "learnMore": "Alamin pa"
+  },
+  "notFound": {
+    "title": "Hindi nahanap ang pahina",
+    "heading": "Hindi namin mahanap ang pahinang iyan",
+    "text": "Wala ang pahinang hinahanap mo o inilipat na ito.",
+    "home": "Bumalik sa home",
+    "contact": "Makipag-ugnayan sa amin"
   }
 }

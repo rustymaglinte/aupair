@@ -8,7 +8,7 @@
     .wordmark {
         font-family: var(--font-display);
         font-style: italic;
-        font-size: 1.5rem;
+        font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
         line-height: 1;
         white-space: nowrap;
     }

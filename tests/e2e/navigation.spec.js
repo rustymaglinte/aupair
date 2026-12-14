@@ -1,28 +1,49 @@
 import { expect, test } from '@playwright/test';
 
-// Opens the mobile menu when the viewport is narrow, so tests work in both projects.
-async function openNavIfCollapsed(page) {
+// Returns the place nav links live: the slide-out menu on phones, the header on desktop.
+async function openNav(page) {
   const toggle = page.getByRole('button', { name: 'Open menu' });
   if (await toggle.isVisible()) {
     await toggle.click();
     return page.getByRole('dialog');
   }
-  return page.getByRole('navigation', { name: 'Main' });
+  return page.getByRole('banner');
 }
 
 test('main navigation reaches every page', async ({ page }) => {
   await page.goto('./');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your home away from home starts here');
 
-  await (await openNavIfCollapsed(page)).getByRole('link', { name: 'LOGIN', exact: true }).click();
-  await expect(page).toHaveURL(/\/login$/);
-  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+  for (const [name, path, heading] of [
+    ['How it works', /\/how-it-works$/, 'How Au Pair Central works'],
+    ['About', /\/about$/, 'A home away from home, done right'],
+    ['FAQ', /\/faq$/, 'Frequently asked questions'],
+    ['Contact', /\/contact$/, "We'd love to hear from you"],
+    ['Log in', /\/login$/, 'Welcome back'],
+    ['Join free', /\/register$/, 'Create your free account'],
+  ]) {
+    await (await openNav(page)).getByRole('link', { name, exact: true }).click();
+    await expect(page).toHaveURL(path);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading);
+  }
 
-  await (await openNavIfCollapsed(page)).getByRole('link', { name: 'REGISTER', exact: true }).click();
-  await expect(page).toHaveURL(/\/register$/);
-
-  await page.getByRole('link', { name: 'Au Pair Central' }).first().click();
+  await page.getByRole('banner').getByRole('link', { name: 'Au Pair Central' }).click();
   await expect(page).toHaveURL(/\/aupaircentral\/$/);
+});
+
+test('the active page is marked in the navigation', async ({ page }) => {
+  await page.goto('./faq');
+  const nav = await openNav(page);
+  await expect(nav.getByRole('link', { name: 'FAQ', exact: true })).toHaveAttribute('aria-current', 'page');
+});
+
+test('navbar is transparent over the hero and solid after scrolling', async ({ page }) => {
+  await page.goto('./');
+  const header = page.getByRole('banner');
+  const background = () => header.evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(await background()).toBe('rgba(0, 0, 0, 0)');
+  await page.mouse.wheel(0, 800);
+  await expect.poll(background).not.toBe('rgba(0, 0, 0, 0)');
 });
 
 test('hero buttons pre-select the matching role', async ({ page }) => {
@@ -37,8 +58,8 @@ test('hero buttons pre-select the matching role', async ({ page }) => {
 
 test('unknown URLs show the 404 page', async ({ page }) => {
   await page.goto('./no-such-page');
-  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
-  await page.getByRole('link', { name: 'Back to Home' }).click();
+  await expect(page.getByRole('heading', { name: "We couldn't find that page" })).toBeVisible();
+  await page.getByRole('link', { name: 'Back to home' }).click();
   await expect(page).toHaveURL(/\/aupaircentral\/$/);
 });
 
@@ -52,13 +73,13 @@ test('mobile menu closes with Escape and after choosing a link', async ({ page, 
   await expect(page.getByRole('dialog')).toBeHidden();
 
   await page.getByRole('button', { name: 'Open menu' }).click();
-  await page.getByRole('dialog').getByRole('link', { name: 'LOGIN', exact: true }).click();
+  await page.getByRole('dialog').getByRole('link', { name: 'About' }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
-  await expect(page).toHaveURL(/\/login$/);
+  await expect(page).toHaveURL(/\/about$/);
 });
 
 test('pages have no horizontal overflow', async ({ page }) => {
-  for (const path of ['./', './login', './register', './nope']) {
+  for (const path of ['./', './how-it-works', './about', './faq', './contact', './login', './register', './nope']) {
     await page.goto(path);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     expect(overflow, `horizontal overflow on ${path}`).toBe(false);

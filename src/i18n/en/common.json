@@ -2,9 +2,12 @@
   "brand": "Au Pair Central",
   "nav": {
     "label": "Main",
-    "home": "HOME",
-    "login": "LOGIN",
-    "register": "REGISTER",
+    "howItWorks": "How it works",
+    "about": "About",
+    "faq": "FAQ",
+    "contact": "Contact",
+    "login": "Log in",
+    "join": "Join free",
     "openMenu": "Open menu",
     "closeMenu": "Close menu"
   },
@@ -14,15 +17,14 @@
     "fil": "Filipino"
   },
   "footer": {
-    "social": "Get connected with us on social networks:",
-    "tagline": "Discover the world, become a family.",
-    "usefulLinks": "Useful links",
-    "register": "Register",
-    "login": "Login",
-    "findAuPair": "Find Au Pair",
-    "findHost": "Find Host",
+    "social": "Follow us:",
+    "tagline": "A home away from home, made for Filipino au pairs and the families who welcome them.",
+    "explore": "Explore",
+    "getStarted": "Get started",
     "contact": "Contact",
-    "location": "Manila, Philippines"
+    "location": "Manila, Philippines",
+    "rights": "All rights reserved.",
+    "disclaimer": "Au Pair Central is not affiliated with the CFO, DFA or DMW. Always confirm requirements with official sources."
   },
   "status": {
     "open": "Open",
@@ -44,5 +46,12 @@
     "family": "We're a host family",
     "joinFree": "Join free",
     "learnMore": "Learn more"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "heading": "We couldn't find that page",
+    "text": "The page you're looking for doesn't exist or has moved.",
+    "home": "Back to home",
+    "contact": "Contact us"
   }
 }
