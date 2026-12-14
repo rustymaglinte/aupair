@@ -1,0 +1,54 @@
+{
+  "languages": {
+    "tl": "Tagalog",
+    "ceb": "Cebuano",
+    "hil": "Hiligaynon",
+    "ilo": "Ilocano",
+    "bik": "Bikol",
+    "war": "Waray",
+    "pam": "Kapampangan",
+    "cbk": "Chavacano",
+    "fil-sign": "Filipino Sign Language",
+    "en": "English",
+    "da": "Danish",
+    "sv": "Swedish",
+    "de": "German",
+    "fr": "French",
+    "nl": "Dutch",
+    "fi": "Finnish",
+    "is": "Icelandic",
+    "lb": "Luxembourgish",
+    "es": "Spanish"
+  },
+  "skills": {
+    "cooking": "Cooking",
+    "swimming": "Swimming",
+    "firstAid": "First aid",
+    "driving": "Driving",
+    "tutoring": "Homework help",
+    "music": "Music",
+    "sports": "Sports",
+    "arts": "Arts and crafts"
+  },
+  "kids": {
+    "baby": "Babies (0–1)",
+    "toddler": "Toddlers (2–4)",
+    "school": "School age (5–12)",
+    "teen": "Teens (13+)"
+  },
+  "regions": {
+    "luzon": "Luzon",
+    "visayas": "Visayas",
+    "mindanao": "Mindanao"
+  },
+  "education": {
+    "highSchool": "High school",
+    "college": "Some college",
+    "degree": "College degree"
+  },
+  "sample": "Sample profile",
+  "save": "Save",
+  "saved": "Saved",
+  "saveLabel": "Save {{name}} to your shortlist",
+  "removeLabel": "Remove {{name}} from your shortlist"
+}

@@ -1,0 +1,54 @@
+{
+  "languages": {
+    "tl": "Tagalog",
+    "ceb": "Cebuano",
+    "hil": "Hiligaynon",
+    "ilo": "Ilocano",
+    "bik": "Bikol",
+    "war": "Waray",
+    "pam": "Kapampangan",
+    "cbk": "Chavacano",
+    "fil-sign": "Filipino Sign Language",
+    "en": "Ingles",
+    "da": "Danish",
+    "sv": "Swedish",
+    "de": "Aleman",
+    "fr": "Pranses",
+    "nl": "Dutch",
+    "fi": "Finnish",
+    "is": "Icelandic",
+    "lb": "Luxembourgish",
+    "es": "Espanyol"
+  },
+  "skills": {
+    "cooking": "Pagluluto",
+    "swimming": "Paglangoy",
+    "firstAid": "First aid",
+    "driving": "Pagmamaneho",
+    "tutoring": "Tulong sa takdang-aralin",
+    "music": "Musika",
+    "sports": "Sports",
+    "arts": "Sining at crafts"
+  },
+  "kids": {
+    "baby": "Sanggol (0–1)",
+    "toddler": "Toddler (2–4)",
+    "school": "Nag-aaral (5–12)",
+    "teen": "Teenager (13+)"
+  },
+  "regions": {
+    "luzon": "Luzon",
+    "visayas": "Visayas",
+    "mindanao": "Mindanao"
+  },
+  "education": {
+    "highSchool": "High school",
+    "college": "Nag-aral ng kolehiyo",
+    "degree": "Nagtapos ng kolehiyo"
+  },
+  "sample": "Halimbawang profile",
+  "save": "I-save",
+  "saved": "Naka-save",
+  "saveLabel": "I-save si {{name}} sa iyong shortlist",
+  "removeLabel": "Alisin si {{name}} sa iyong shortlist"
+}
