@@ -2,7 +2,7 @@ import { auPairs } from '../data/auPairs';
 import { families } from '../data/families';
 import { stories } from '../data/stories';
 import { exchangeRates } from '../data/exchangeRates';
-import { searchAuPairs, searchFamilies } from '../features/browse/browse';
+import { searchAuPairs, searchFamilies, suggestAuPairs, suggestFamilies } from '../features/browse/browse';
 import { mockRequest } from './client';
 import { getPublishedOwnProfile } from './myProfile';
 
@@ -29,3 +29,8 @@ export const getProfilesByIds = ({ aupairs = [], families: familyIds = [] }, { s
 export const getStories = ({ country } = {}, { signal } = {}) =>
   mockRequest(() => stories.filter((s) => !country || s.country === country), { signal });
 export const getStory = (id, { signal } = {}) => mockRequest(() => stories.find((s) => s.id === id), { signal });
+
+/** Suggestions for the member's own profile (sample profiles only, never themselves). */
+export const getSuggestions = (profile, { signal } = {}) => mockRequest(() => (
+  profile?.role === 'family' ? suggestAuPairs(auPairs, profile) : suggestFamilies(families, profile)
+), { signal });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { kidGroup, monthlyPhp, searchAuPairs, searchFamilies } from './browse';
+import { kidGroup, monthlyPhp, searchAuPairs, searchFamilies, suggestAuPairs, suggestFamilies } from './browse';
 
 // Tiny made-up lists so tests don't depend on the sample data.
 const aupairs = [
@@ -58,5 +58,18 @@ describe('helpers', () => {
   it('converts weekly pocket money to a monthly peso amount', () => {
     expect(monthlyPhp({ amount: 120, currency: 'USD', period: 'week' }, rates)).toBe(31200);
     expect(monthlyPhp(null, rates)).toBeNull();
+  });
+});
+
+describe('suggestions', () => {
+  it('suggests families in the au pair\'s countries, starting soonest', () => {
+    expect(ids(suggestFamilies(families, { preferredCountries: ['denmark', 'sweden'] }))).toEqual(['y', 'x']);
+    expect(suggestFamilies(families, { preferredCountries: [] })).toEqual([]);
+  });
+
+  it('suggests au pairs for the family\'s country and children, most experienced first', () => {
+    expect(ids(suggestAuPairs(aupairs, { country: 'denmark', childrenAges: [3] }))).toEqual(['b']);
+    expect(ids(suggestAuPairs(aupairs, { country: 'denmark', childrenAges: [] }))).toEqual(['c', 'b']);
+    expect(suggestAuPairs(aupairs, { country: '' })).toEqual([]);
   });
 });

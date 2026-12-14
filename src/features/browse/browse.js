@@ -67,3 +67,23 @@ export function searchFamilies(list, filters = {}, rates = {}) {
   };
   return [...result].sort(sorters[FAMILY_SORTS.includes(sort) ? sort : 'newest']);
 }
+
+/** Families in the countries an au pair would go to, starting soonest first. */
+export function suggestFamilies(list, profile, limit = 3) {
+  const wanted = profile?.preferredCountries ?? [];
+  if (wanted.length === 0) return [];
+  return list
+    .filter((f) => wanted.includes(f.country))
+    .sort((a, b) => a.startDate.localeCompare(b.startDate))
+    .slice(0, limit);
+}
+
+/** Au pairs who'd go to the family's country and are comfortable with its children's ages, most experienced first. */
+export function suggestAuPairs(list, profile, limit = 3) {
+  if (!profile?.country) return [];
+  const groups = new Set((profile.childrenAges ?? []).map(kidGroup));
+  return list
+    .filter((p) => p.preferredCountries.includes(profile.country) && (groups.size === 0 || p.ageGroups.some((g) => groups.has(g))))
+    .sort((a, b) => b.experienceYears - a.experienceYears)
+    .slice(0, limit);
+}

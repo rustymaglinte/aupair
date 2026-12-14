@@ -1,0 +1,128 @@
+@layer components {
+    .page {
+        padding-block: var(--space-10) var(--space-16);
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+        gap: var(--space-5);
+    }
+
+    .tile {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3);
+    }
+
+    .wide {
+        grid-column: 1 / -1;
+    }
+
+    .tileTitle {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        margin: 0;
+        font-size: var(--text-lg);
+
+        svg {
+            color: var(--color-accent-text);
+        }
+    }
+
+    .tileBody {
+        flex: 1;
+
+        p {
+            margin: 0 0 var(--space-2);
+        }
+    }
+
+    .tileAction {
+        padding-top: var(--space-3);
+        border-top: 1px solid var(--color-border);
+    }
+
+    .actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-3);
+    }
+
+    .status {
+        font-weight: var(--weight-bold);
+    }
+
+    .muted {
+        font-size: var(--text-sm);
+        color: var(--color-text-muted);
+    }
+
+    .bigNumber {
+        font-size: var(--text-4xl);
+        font-weight: var(--weight-bold);
+        line-height: 1;
+    }
+
+    .progress {
+        height: 0.6rem;
+        margin-bottom: var(--space-2);
+        overflow: hidden;
+        background: var(--gray-200);
+        border-radius: var(--radius-full);
+
+        span {
+            display: block;
+            height: 100%;
+            background: var(--color-primary);
+            border-radius: inherit;
+        }
+    }
+
+    .link {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        font-weight: var(--weight-bold);
+        color: var(--color-link);
+    }
+
+    .suggestions {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+        gap: var(--space-3);
+        padding: 0;
+        margin: 0;
+        list-style: none;
+    }
+
+    .suggestion {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        padding: var(--space-3);
+        color: var(--color-text);
+        text-decoration: none;
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-md);
+
+        &:hover {
+            border-color: var(--color-primary);
+        }
+    }
+
+    .suggestionText {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-width: 0;
+        font-size: var(--text-sm);
+        color: var(--color-text-muted);
+
+        strong {
+            color: var(--color-text);
+        }
+    }
+}

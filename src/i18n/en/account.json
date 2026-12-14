@@ -1,0 +1,88 @@
+{
+  "dashboard": {
+    "title": "Dashboard",
+    "eyebrow": "Dashboard",
+    "heading": "Hi, {{name}}!",
+    "intro": "Here's where things stand.",
+    "profile": {
+      "title": "Your profile",
+      "notStarted": "Not started",
+      "draft": "Draft, not published yet",
+      "published": "Published",
+      "complete": "{{percent}}% complete",
+      "start": "Start your profile",
+      "continue": "Continue",
+      "edit": "Edit profile",
+      "view": "View public profile"
+    },
+    "journey": {
+      "title": "Your journey",
+      "progress": "{{done}} of {{total}} tasks done",
+      "noDestination": "No destination chosen yet",
+      "destination": "Destination: {{country}}",
+      "open": "Open the journey tracker"
+    },
+    "offer": {
+      "title": "Your offer",
+      "none": "Add your offer to see if it meets your country's rules.",
+      "checked": "Checked against {{country}}'s rules",
+      "edit": "Edit the offer"
+    },
+    "suggestions": {
+      "titleAuPair": "Families you might like",
+      "titleFamily": "Au pairs you might like",
+      "basedOnAuPair": "Based on the countries in your profile.",
+      "basedOnFamily": "Based on your country and your children's ages.",
+      "empty": "Finish your profile to see suggestions.",
+      "all": "See all"
+    },
+    "shortlist": {
+      "title": "Shortlist",
+      "count_one": "{{count}} saved profile",
+      "count_other": "{{count}} saved profiles",
+      "open": "Open shortlist"
+    },
+    "messages": {
+      "title": "Messages",
+      "unread_one": "{{count}} unread message",
+      "unread_other": "{{count}} unread messages",
+      "none": "No unread messages",
+      "open": "Open messages"
+    }
+  },
+  "messages": {
+    "title": "Messages",
+    "eyebrow": "Messages",
+    "heading": "Messages",
+    "intro": "Talk with families and au pairs. Never send money or documents through messages.",
+    "listLabel": "Conversations",
+    "empty": "No conversations yet.",
+    "choose": "Choose a conversation.",
+    "sample": "Sample conversation",
+    "unknownSender": "Not a member profile",
+    "you": "You",
+    "viewProfile": "View profile",
+    "back": "All conversations",
+    "composer": {
+      "label": "Write a message",
+      "placeholder": "Write a message…",
+      "send": "Send",
+      "tooLong": "Messages can be up to {{max}} characters."
+    },
+    "unreadBadge_one": "{{count}} unread",
+    "unreadBadge_other": "{{count}} unread",
+    "safety": {
+      "title": "Be careful with this conversation",
+      "money": "This conversation mentions money or fees. Host families never ask au pairs to pay.",
+      "documents": "This conversation asks about documents or bank details. Don't share them until you have checked the family.",
+      "offPlatform": "They want to move the chat to another app, where it is harder to get help.",
+      "learn": "Learn the warning signs",
+      "composing": "Your message mentions money or documents. Never send money or document copies to someone you met online."
+    },
+    "actions": {
+      "report": "Report",
+      "block": "Block",
+      "comingSoon": "Reporting and blocking will be available when accounts launch."
+    }
+  }
+}

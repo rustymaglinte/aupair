@@ -1,0 +1,88 @@
+{
+  "dashboard": {
+    "title": "Dashboard",
+    "eyebrow": "Dashboard",
+    "heading": "Kumusta, {{name}}!",
+    "intro": "Narito ang kalagayan ng lahat.",
+    "profile": {
+      "title": "Ang iyong profile",
+      "notStarted": "Hindi pa nasisimulan",
+      "draft": "Draft, hindi pa nai-publish",
+      "published": "Nai-publish",
+      "complete": "{{percent}}% kumpleto",
+      "start": "Simulan ang iyong profile",
+      "continue": "Ituloy",
+      "edit": "I-edit ang profile",
+      "view": "Tingnan ang pampublikong profile"
+    },
+    "journey": {
+      "title": "Ang iyong paglalakbay",
+      "progress": "{{done}} sa {{total}} gawain ang tapos",
+      "noDestination": "Wala pang napiling destinasyon",
+      "destination": "Destinasyon: {{country}}",
+      "open": "Buksan ang gabay sa paglalakbay"
+    },
+    "offer": {
+      "title": "Ang inyong alok",
+      "none": "Idagdag ang inyong alok para makita kung pasok ito sa patakaran ng inyong bansa.",
+      "checked": "Sinuri batay sa patakaran ng {{country}}",
+      "edit": "I-edit ang alok"
+    },
+    "suggestions": {
+      "titleAuPair": "Mga pamilyang maaaring magustuhan mo",
+      "titleFamily": "Mga au pair na maaaring magustuhan ninyo",
+      "basedOnAuPair": "Batay sa mga bansa sa iyong profile.",
+      "basedOnFamily": "Batay sa inyong bansa at edad ng inyong mga anak.",
+      "empty": "Tapusin ang iyong profile para makakita ng mga mungkahi.",
+      "all": "Tingnan lahat"
+    },
+    "shortlist": {
+      "title": "Shortlist",
+      "count_one": "{{count}} na-save na profile",
+      "count_other": "{{count}} na-save na profile",
+      "open": "Buksan ang shortlist"
+    },
+    "messages": {
+      "title": "Mga mensahe",
+      "unread_one": "{{count}} hindi pa nababasang mensahe",
+      "unread_other": "{{count}} hindi pa nababasang mensahe",
+      "none": "Walang hindi pa nababasang mensahe",
+      "open": "Buksan ang mga mensahe"
+    }
+  },
+  "messages": {
+    "title": "Mga mensahe",
+    "eyebrow": "Mga mensahe",
+    "heading": "Mga mensahe",
+    "intro": "Makipag-usap sa mga pamilya at au pair. Huwag kailanman magpadala ng pera o dokumento sa mga mensahe.",
+    "listLabel": "Mga usapan",
+    "empty": "Wala pang usapan.",
+    "choose": "Pumili ng usapan.",
+    "sample": "Halimbawang usapan",
+    "unknownSender": "Hindi member profile",
+    "you": "Ikaw",
+    "viewProfile": "Tingnan ang profile",
+    "back": "Lahat ng usapan",
+    "composer": {
+      "label": "Sumulat ng mensahe",
+      "placeholder": "Sumulat ng mensahe…",
+      "send": "Ipadala",
+      "tooLong": "Hanggang {{max}} na character lang ang mensahe."
+    },
+    "unreadBadge_one": "{{count}} hindi pa nababasa",
+    "unreadBadge_other": "{{count}} hindi pa nababasa",
+    "safety": {
+      "title": "Mag-ingat sa usapang ito",
+      "money": "May binabanggit na pera o bayad ang usapang ito. Hindi kailanman humihingi ng bayad ang mga host family sa mga au pair.",
+      "documents": "Humihingi ng dokumento o detalye ng bangko ang usapang ito. Huwag ibigay ang mga ito hangga't hindi mo nasusuri ang pamilya.",
+      "offPlatform": "Gusto nilang ilipat ang usapan sa ibang app, kung saan mas mahirap humingi ng tulong.",
+      "learn": "Alamin ang mga babala",
+      "composing": "May binabanggit na pera o dokumento ang iyong mensahe. Huwag kailanman magpadala ng pera o kopya ng dokumento sa taong nakilala mo online."
+    },
+    "actions": {
+      "report": "I-report",
+      "block": "I-block",
+      "comingSoon": "Magiging available ang pag-report at pag-block kapag inilunsad na ang mga account."
+    }
+  }
+}

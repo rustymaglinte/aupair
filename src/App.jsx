@@ -23,6 +23,8 @@ import ShortlistProvider from './features/shortlist/ShortlistProvider';
 import SessionProvider from './features/session/SessionProvider';
 import RequireAuth from './features/session/RequireAuth';
 import ProfileBuilder from './pages/ProfileBuilder/ProfileBuilder';
+import Dashboard from './pages/Dashboard/Dashboard';
+import Messages from './pages/Messages/Messages';
 import Login from './pages/Auth/Login';
 import Register from './pages/Auth/Register';
 import NotFound from './components/NotFound';
@@ -57,6 +59,9 @@ const App = () => {
               <Route path="stories" element={<Stories />} />
               <Route path="stories/:id" element={<StoryDetail />} />
             <Route path="profile/edit" element={<RequireAuth><ProfileBuilder /></RequireAuth>} />
+            <Route path="dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
+            <Route path="messages" element={<RequireAuth><Messages /></RequireAuth>} />
+            <Route path="messages/:id" element={<RequireAuth><Messages /></RequireAuth>} />
               <Route path="login" element={<Login />} />
               <Route path="register" element={<Register />} />
               {StyleGuide && (
