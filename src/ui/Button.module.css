@@ -8,8 +8,8 @@
         line-height: 1.2;
         text-decoration: none;
         white-space: nowrap;
-        border: 2px solid transparent;
-        border-radius: var(--radius-full);
+        border: 1px solid transparent;
+        border-radius: var(--radius-md);
         transition:
             background-color var(--duration-fast) var(--ease-out),
             border-color var(--duration-fast) var(--ease-out),
@@ -63,18 +63,22 @@
         }
     }
 
+    /* Outline, like the original "I want to Register" button. */
     .secondary {
-        color: var(--color-primary);
+        color: var(--color-text);
         background: transparent;
-        border-color: currentcolor;
+        border-color: var(--color-primary);
 
         &:hover:not(:disabled) {
-            background: var(--color-primary-subtle);
+            color: var(--color-on-primary);
+            background: var(--color-primary);
         }
     }
 
     .ghost {
-        color: var(--color-primary);
+        color: var(--color-link);
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
         background: transparent;
 
         &:hover:not(:disabled) {
@@ -82,15 +86,15 @@
         }
     }
 
-    /* For dark backgrounds such as the hero. */
+    /* For dark backgrounds such as the hero: white text, cyan outline. */
     .onDark {
         color: var(--color-text-inverse);
         background: transparent;
-        border-color: color-mix(in srgb, var(--gray-0) 60%, transparent);
+        border-color: var(--color-primary);
 
         &:hover:not(:disabled) {
-            background: color-mix(in srgb, var(--gray-0) 12%, transparent);
-            border-color: var(--gray-0);
+            color: var(--color-on-primary);
+            background: var(--color-primary);
         }
     }
 

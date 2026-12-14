@@ -39,9 +39,9 @@
     .notice {
         padding: var(--space-4);
         margin-bottom: var(--space-5);
-        color: var(--dagat-800);
+        color: var(--ink-800);
         background: var(--color-primary-subtle);
-        border: 1px solid var(--dagat-200);
+        border: 1px solid var(--cyan-100);
         border-radius: var(--radius-md);
     }
 
@@ -68,13 +68,13 @@
         }
 
         a {
-            color: var(--color-primary);
+            color: var(--color-link);
         }
     }
 
     .urgent {
         background: var(--color-highlight-subtle);
-        border-color: var(--coral-100);
+        border-color: var(--orange-100);
 
         p {
             color: var(--gray-700);
@@ -83,11 +83,11 @@
 
         a {
             font-weight: var(--weight-bold);
-            color: var(--color-primary);
+            color: var(--color-link);
         }
 
         svg {
-            color: var(--coral-600);
+            color: var(--orange-600);
         }
     }
 }

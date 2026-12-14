@@ -19,8 +19,8 @@
     }
 
     .neutral { color: var(--gray-700); background: var(--gray-100); }
-    .primary { color: var(--dagat-700); background: var(--dagat-50); }
-    .accent { color: var(--araw-700); background: var(--araw-50); }
+    .primary { color: var(--ink-700); background: var(--cyan-50); }
+    .accent { color: var(--orange-700); background: var(--orange-50); }
     .success { color: var(--color-success-text); background: var(--color-success-subtle); }
     .warning { color: var(--color-warning-text); background: var(--color-warning-subtle); }
     .danger { color: var(--color-danger-text); background: var(--color-danger-subtle); }

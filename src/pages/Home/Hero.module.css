@@ -5,9 +5,9 @@
         overflow: hidden;
         color: var(--color-text-inverse);
         background:
-            radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--araw-400) 38%, transparent), transparent 34%),
-            radial-gradient(circle at 10% 90%, color-mix(in srgb, var(--dagat-500) 35%, transparent), transparent 40%),
-            linear-gradient(160deg, var(--dagat-800), var(--dagat-900) 70%);
+            radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--orange-400) 38%, transparent), transparent 34%),
+            radial-gradient(circle at 10% 90%, color-mix(in srgb, var(--cyan-500) 35%, transparent), transparent 40%),
+            linear-gradient(160deg, var(--ink-800), var(--ink-900) 70%);
 
         @media (width >= 960px) {
             padding-block: calc(var(--nav-height) + var(--space-16)) var(--space-24);
@@ -33,18 +33,18 @@
         margin-bottom: var(--space-6);
         font-size: var(--text-sm);
         font-weight: var(--weight-bold);
-        color: var(--araw-300);
+        color: var(--orange-300);
         background: color-mix(in srgb, var(--gray-0) 8%, transparent);
-        border: 1px solid color-mix(in srgb, var(--araw-300) 35%, transparent);
+        border: 1px solid color-mix(in srgb, var(--orange-300) 35%, transparent);
         border-radius: var(--radius-full);
     }
 
     .eyebrowDot {
         width: 0.5rem;
         height: 0.5rem;
-        background: var(--araw-400);
+        background: var(--orange-400);
         border-radius: 50%;
-        box-shadow: 0 0 0 4px color-mix(in srgb, var(--araw-400) 25%, transparent);
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--orange-400) 25%, transparent);
     }
 
     .title {
@@ -61,7 +61,7 @@
         margin-bottom: var(--space-8);
         font-size: var(--text-lg);
         line-height: var(--leading-relaxed);
-        color: var(--dagat-100);
+        color: var(--gray-300);
     }
 
     .actions {
@@ -86,7 +86,7 @@
         padding: 0;
         margin: 0;
         font-size: var(--text-sm);
-        color: var(--dagat-100);
+        color: var(--gray-300);
         list-style: none;
 
         li {
@@ -97,7 +97,7 @@
     }
 
     .trustIcon {
-        color: var(--araw-400);
+        color: var(--orange-400);
     }
 
     /* ---- Product preview -------------------------------------------- */
@@ -119,7 +119,7 @@
         padding: var(--space-5);
         background: var(--color-surface);
         border-radius: var(--radius-xl);
-        box-shadow: 0 24px 48px color-mix(in srgb, var(--dagat-900) 45%, transparent);
+        box-shadow: 0 24px 48px color-mix(in srgb, var(--ink-900) 45%, transparent);
 
         @media (width >= 960px) {
             position: absolute;
@@ -153,7 +153,7 @@
     }
 
     .messageCard {
-        background: var(--araw-50);
+        background: var(--orange-50);
 
         @media (width >= 960px) {
             bottom: 0;
@@ -211,7 +211,7 @@
         span {
             display: block;
             height: 100%;
-            background: linear-gradient(90deg, var(--dagat-500), var(--araw-500));
+            background: linear-gradient(90deg, var(--cyan-500), var(--orange-500));
             border-radius: inherit;
         }
     }
@@ -268,7 +268,7 @@
     }
 
     .waveBack {
-        fill: color-mix(in srgb, var(--sand-50) 14%, transparent);
+        fill: color-mix(in srgb, var(--gray-50) 14%, transparent);
     }
 
     .waveFront {

@@ -34,7 +34,7 @@ p {
 }
 
 a {
-    color: var(--color-primary);
+    color: var(--color-link);
 }
 
 :focus-visible {
@@ -43,7 +43,7 @@ a {
 }
 
 ::selection {
-    background: var(--araw-300);
+    background: var(--orange-300);
     color: var(--gray-900);
 }
 

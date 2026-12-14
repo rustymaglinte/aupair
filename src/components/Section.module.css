@@ -13,7 +13,7 @@
 
     .dark {
         color: var(--color-text-inverse);
-        background: var(--dagat-900);
+        background: var(--ink-900);
     }
 
     .header {
@@ -37,10 +37,10 @@
         font-weight: var(--weight-bold);
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: var(--color-primary);
+        color: var(--color-accent-text);
 
         .dark & {
-            color: var(--araw-400);
+            color: var(--orange-400);
         }
     }
 
@@ -59,7 +59,7 @@
         text-wrap: pretty;
 
         .dark & {
-            color: var(--dagat-100);
+            color: var(--gray-300);
         }
     }
 }

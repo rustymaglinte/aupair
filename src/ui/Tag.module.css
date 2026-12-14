@@ -7,7 +7,7 @@
         font-size: var(--text-sm);
         color: var(--color-text);
         background: var(--color-bg-muted);
-        border: 1px solid var(--sand-200);
+        border: 1px solid var(--gray-200);
         border-radius: var(--radius-full);
     }
 
@@ -23,7 +23,7 @@
 
         &:hover {
             color: var(--color-text);
-            background: var(--sand-200);
+            background: var(--gray-200);
         }
     }
 }

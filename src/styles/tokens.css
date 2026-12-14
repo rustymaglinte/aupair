@@ -8,38 +8,30 @@
 :root {
     /* ---- Palette ------------------------------------------------------ */
 
-    /* Dagat — deep sea blue (primary) */
-    --dagat-50: #eef4fb;
-    --dagat-100: #d6e4f3;
-    --dagat-200: #adc8e6;
-    --dagat-400: #4f83c0;
-    --dagat-500: #2563a6;
-    --dagat-600: #1b4f8a;
-    --dagat-700: #153d6b;
-    --dagat-800: #0f2d50;
-    --dagat-900: #0a1f38;
+    /* Ink — the original near-black of the navbar and hero overlay */
+    --ink-700: #2b2b2b;
+    --ink-800: #1a1a1a;
+    --ink-900: #101010;
 
-    /* Araw — sun gold (accent) */
-    --araw-50: #fff9e6;
-    --araw-100: #fdefbf;
-    --araw-300: #f9d466;
-    --araw-400: #f6c536;
-    --araw-500: #eab308;
-    --araw-600: #c99505;
-    --araw-700: #8f6a04;
+    /* Orange — the original "Find Au Pair" accent */
+    --orange-50: #fff1ec;
+    --orange-100: #ffd9cc;
+    --orange-300: #ff8a70;
+    --orange-400: #ff5f3f;
+    --orange-500: #f0330d;
+    --orange-600: #c92a0a;
+    --orange-700: #9c2108;
 
-    /* Coral — warm highlight */
-    --coral-50: #fff1ed;
-    --coral-100: #ffdcd2;
-    --coral-400: #ff7a59;
-    --coral-500: #f25c3b;
-    --coral-600: #d4441f;
-    --coral-700: #a8351a;
+    /* Cyan — the original "Find Host" and form-button color */
+    --cyan-50: #e7f9fd;
+    --cyan-100: #c2f0fa;
+    --cyan-400: #3dd5f3;
+    --cyan-500: #0dcaf0;
+    --cyan-600: #0aa2c0;
+    --cyan-700: #087990;
+    --cyan-800: #055160;
 
-    /* Sand + neutrals */
-    --sand-50: #fdfbf7;
-    --sand-100: #f8f3ea;
-    --sand-200: #efe6d6;
+    /* Neutrals */
     --gray-0: #fff;
     --gray-50: #f7f7f8;
     --gray-100: #ececee;
@@ -65,26 +57,41 @@
 
     /* ---- Semantic colors (use these in components) -------------------- */
     --color-bg: var(--gray-0);
-    --color-bg-subtle: var(--sand-50);
-    --color-bg-muted: var(--sand-100);
+    --color-bg-subtle: var(--gray-50);
+    --color-bg-muted: var(--gray-100);
     --color-surface: var(--gray-0);
     --color-text: var(--gray-900);
     --color-text-muted: var(--gray-600);
     --color-text-subtle: var(--gray-500);
     --color-text-inverse: var(--gray-0);
+    --color-text-inverse-muted: var(--gray-300);
     --color-border: var(--gray-200);
     --color-border-strong: var(--gray-300);
 
-    --color-primary: var(--dagat-600);
-    --color-primary-hover: var(--dagat-700);
-    --color-primary-subtle: var(--dagat-50);
-    --color-on-primary: var(--gray-0);
-    --color-accent: var(--araw-500);
-    --color-accent-hover: var(--araw-600);
-    --color-accent-subtle: var(--araw-50);
-    --color-on-accent: var(--gray-900);
-    --color-highlight: var(--coral-500);
-    --color-highlight-subtle: var(--coral-50);
+    /* Primary = the original cyan buttons (dark text on cyan). Too light for
+       text on white, so links and icons use --color-link instead. */
+    --color-primary: var(--cyan-500);
+    --color-primary-hover: var(--cyan-400);
+    --color-primary-subtle: var(--cyan-50);
+    --color-on-primary: var(--ink-900);
+    --color-link: var(--cyan-800);
+    --color-link-hover: var(--cyan-700);
+
+    /* Accent = the original orange (dark text on orange). */
+    --color-accent: var(--orange-500);
+    --color-accent-hover: var(--orange-400);
+    --color-accent-subtle: var(--orange-50);
+    --color-accent-text: var(--orange-600);
+    --color-on-accent: var(--ink-900);
+    --color-highlight: var(--orange-500);
+    --color-highlight-subtle: var(--orange-50);
+
+    /* Dark surfaces: navbar, hero overlay, page headers, call-to-action band. */
+    --color-dark: var(--ink-900);
+    --color-dark-overlay-top: rgb(0 0 0 / 80%);
+    --color-dark-overlay-bottom: rgb(0 0 0 / 70%);
+    --color-nav-bg: rgb(16 16 16 / 88%);
+    --color-nav-link-active: #acacac;
 
     --color-success: var(--green-600);
     --color-success-text: var(--green-700);
@@ -96,8 +103,8 @@
     --color-danger-text: var(--red-700);
     --color-danger-subtle: var(--red-50);
 
-    --color-focus-ring: var(--dagat-400);
-    --color-overlay: rgb(10 31 56 / 55%);
+    --color-focus-ring: var(--cyan-700);
+    --color-overlay: rgb(0 0 0 / 55%);
 
     /* ---- Typography --------------------------------------------------- */
     --font-body: 'Raleway', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -136,9 +143,9 @@
 
     /* ---- Shape & depth ------------------------------------------------ */
     --radius-sm: 0.25rem;
-    --radius-md: 0.5rem;
-    --radius-lg: 0.875rem;
-    --radius-xl: 1.25rem;
+    --radius-md: 0.375rem;
+    --radius-lg: 0.5rem;
+    --radius-xl: 0.75rem;
     --radius-full: 999px;
 
     --shadow-sm: 0 1px 2px rgb(20 20 23 / 6%), 0 1px 3px rgb(20 20 23 / 8%);

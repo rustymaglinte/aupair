@@ -4,8 +4,8 @@
         padding-block: calc(var(--nav-height) + var(--space-12)) var(--space-16);
         color: var(--color-text-inverse);
         background:
-            radial-gradient(circle at 85% 0%, color-mix(in srgb, var(--araw-400) 30%, transparent), transparent 40%),
-            linear-gradient(160deg, var(--dagat-800), var(--dagat-900) 70%);
+            radial-gradient(circle at 85% 0%, color-mix(in srgb, var(--orange-400) 30%, transparent), transparent 40%),
+            linear-gradient(160deg, var(--ink-800), var(--ink-900) 70%);
     }
 
     .inner {
@@ -19,7 +19,7 @@
         font-weight: var(--weight-bold);
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: var(--araw-400);
+        color: var(--orange-400);
     }
 
     .title {
@@ -34,7 +34,7 @@
         max-width: 40rem;
         font-size: var(--text-lg);
         line-height: var(--leading-relaxed);
-        color: var(--dagat-100);
+        color: var(--gray-300);
         text-wrap: pretty;
     }
 

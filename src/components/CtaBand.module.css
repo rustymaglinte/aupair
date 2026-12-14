@@ -3,8 +3,8 @@
         padding-block: var(--space-16);
         color: var(--color-text-inverse);
         background:
-            radial-gradient(circle at 50% 120%, color-mix(in srgb, var(--araw-400) 30%, transparent), transparent 55%),
-            var(--dagat-900);
+            radial-gradient(circle at 50% 120%, color-mix(in srgb, var(--orange-400) 30%, transparent), transparent 55%),
+            var(--ink-900);
     }
 
     .inner {
@@ -24,7 +24,7 @@
         max-width: 34rem;
         margin-bottom: var(--space-8);
         font-size: var(--text-lg);
-        color: var(--dagat-100);
+        color: var(--gray-300);
     }
 
     .actions {

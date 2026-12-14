@@ -41,7 +41,7 @@
         height: 3rem;
         margin-bottom: var(--space-2);
         font-size: var(--text-xl);
-        color: var(--color-primary);
+        color: var(--color-link);
         background: var(--color-primary-subtle);
         border-radius: var(--radius-md);
     }
@@ -51,7 +51,7 @@
         font-weight: var(--weight-bold);
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: var(--araw-700);
+        color: var(--orange-700);
     }
 
     .title {

@@ -13,12 +13,12 @@
         white-space: nowrap;
     }
 
-    .tile { fill: var(--dagat-700); }
-    .sun { fill: var(--araw-500); }
+    .tile { fill: var(--ink-700); }
+    .sun { fill: var(--orange-500); }
 
     .rays {
         fill: none;
-        stroke: var(--araw-500);
+        stroke: var(--orange-500);
         stroke-width: 1.8;
         stroke-linecap: round;
     }
@@ -35,7 +35,7 @@
     }
 
     .waveBack {
-        stroke: var(--dagat-200);
+        stroke: var(--cyan-100);
         stroke-width: 1.6;
     }
 }

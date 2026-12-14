@@ -42,7 +42,7 @@
         align-items: center;
         gap: var(--space-1);
         font-weight: var(--weight-bold);
-        color: var(--color-primary);
+        color: var(--color-link);
         text-decoration: none;
 
         svg {
@@ -55,7 +55,7 @@
     }
 
     .unverified {
-        color: var(--araw-700);
+        color: var(--color-warning-text);
     }
 
     .verified {

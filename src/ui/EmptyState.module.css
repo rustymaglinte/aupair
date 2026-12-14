@@ -7,7 +7,7 @@
         padding: var(--space-12) var(--space-6);
         text-align: center;
         background: var(--color-bg-subtle);
-        border: 1px dashed var(--sand-200);
+        border: 1px dashed var(--gray-200);
         border-radius: var(--radius-lg);
     }
 
@@ -17,7 +17,7 @@
         width: 3.5rem;
         height: 3.5rem;
         font-size: var(--text-2xl);
-        color: var(--color-primary);
+        color: var(--color-link);
         background: var(--color-primary-subtle);
         border-radius: 50%;
     }

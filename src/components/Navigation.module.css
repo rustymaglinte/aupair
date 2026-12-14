@@ -14,8 +14,8 @@
     }
 
     .solid {
-        background: color-mix(in srgb, var(--dagat-900) 94%, transparent);
-        box-shadow: 0 4px 20px color-mix(in srgb, var(--dagat-900) 25%, transparent);
+        background: color-mix(in srgb, var(--ink-900) 94%, transparent);
+        box-shadow: 0 4px 20px color-mix(in srgb, var(--ink-900) 25%, transparent);
         backdrop-filter: blur(8px);
     }
 
@@ -54,7 +54,7 @@
         position: relative;
         padding-block: var(--space-2);
         font-weight: var(--weight-bold);
-        color: var(--dagat-100);
+        color: var(--gray-300);
         text-decoration: none;
 
         &::after {
@@ -62,7 +62,7 @@
             inset: auto 0 0;
             height: 2px;
             content: '';
-            background: var(--araw-400);
+            background: var(--orange-400);
             border-radius: var(--radius-full);
             transform: scaleX(0);
             transition: transform var(--duration-base) var(--ease-out);
@@ -144,7 +144,7 @@
     }
 
     .panelTitle {
-        color: var(--dagat-800);
+        color: var(--ink-800);
     }
 
     .close {
@@ -170,7 +170,7 @@
             }
 
             &.active {
-                color: var(--color-primary);
+                color: var(--color-link);
             }
         }
     }

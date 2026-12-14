@@ -30,7 +30,7 @@
         width: 3rem;
         height: 3rem;
         font-size: var(--text-xl);
-        color: var(--araw-700);
+        color: var(--orange-700);
         background: var(--color-accent-subtle);
         border-radius: var(--radius-md);
     }
@@ -110,7 +110,7 @@
     .flag {
         padding: var(--space-6);
         background: var(--color-highlight-subtle);
-        border: 1px solid var(--coral-100);
+        border: 1px solid var(--orange-100);
         border-radius: var(--radius-lg);
     }
 
@@ -122,7 +122,7 @@
         margin-bottom: var(--space-4);
         font-size: var(--text-xl);
         color: var(--color-text-inverse);
-        background: var(--coral-600);
+        background: var(--orange-600);
         border-radius: 50%;
     }
 
@@ -145,7 +145,7 @@
 
         a {
             font-weight: var(--weight-bold);
-            color: var(--color-primary);
+            color: var(--color-link);
         }
     }
 
@@ -187,7 +187,7 @@
 
     .quoteIcon {
         font-size: var(--text-2xl);
-        color: var(--araw-500);
+        color: var(--orange-500);
     }
 
     .quote {

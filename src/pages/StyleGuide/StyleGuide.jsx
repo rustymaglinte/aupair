@@ -9,10 +9,9 @@ import styles from './StyleGuide.module.css';
 // Development-only reference for tokens and UI components (route: /styleguide).
 
 const PALETTES = [
-  { name: 'Dagat (primary)', prefix: 'dagat', steps: [50, 100, 200, 400, 500, 600, 700, 800, 900] },
-  { name: 'Araw (accent)', prefix: 'araw', steps: [50, 100, 300, 400, 500, 600, 700] },
-  { name: 'Coral (highlight)', prefix: 'coral', steps: [50, 100, 400, 500, 600, 700] },
-  { name: 'Sand', prefix: 'sand', steps: [50, 100, 200] },
+  { name: 'Ink (navbar, overlays)', prefix: 'ink', steps: [700, 800, 900] },
+  { name: 'Orange (accent, "Find Au Pair")', prefix: 'orange', steps: [50, 100, 300, 400, 500, 600, 700] },
+  { name: 'Cyan (primary, "Find Host")', prefix: 'cyan', steps: [50, 100, 400, 500, 600, 700, 800] },
   { name: 'Gray', prefix: 'gray', steps: [0, 50, 100, 200, 300, 400, 500, 600, 700, 800, 900] },
 ];
 const TYPE_SCALE = ['5xl', '4xl', '3xl', '2xl', 'xl', 'lg', 'base', 'sm', 'xs'];
@@ -62,6 +61,7 @@ const StyleGuide = () => {
       <Section title="Typography">
         <p className={styles.note}>Body: <code>--font-body</code> · Display: <code>--font-display</code> · Sizes are fluid between phone and desktop.</p>
         <p className={styles.display}>Au Pair Central</p>
+        <p className={styles.typeRow} style={{ fontSize: 'var(--text-5xl)', fontWeight: 700 }}>A Home Away from Home:</p>
         {TYPE_SCALE.map((size) => (
           <p key={size} className={styles.typeRow} style={{ fontSize: `var(--text-${size})` }}>
             <code>--text-{size}</code> Isang tahanan, malayo sa tahanan

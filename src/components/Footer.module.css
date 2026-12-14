@@ -8,7 +8,7 @@
             text-decoration: none;
 
             &:hover {
-                color: var(--color-primary);
+                color: var(--color-link);
                 text-decoration: underline;
             }
         }
@@ -40,7 +40,7 @@
     }
 
     .brand {
-        color: var(--dagat-800);
+        color: var(--ink-800);
 
         &:hover {
             text-decoration: none;
@@ -77,11 +77,11 @@
 
     .icon {
         margin-inline-end: var(--space-2);
-        color: var(--color-primary);
+        color: var(--color-link);
     }
 
     .bottom {
-        border-top: 1px solid var(--sand-200);
+        border-top: 1px solid var(--gray-200);
     }
 
     .bottomInner {

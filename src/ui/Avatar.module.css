@@ -5,8 +5,8 @@
         place-items: center;
         overflow: hidden;
         font-weight: var(--weight-bold);
-        color: var(--dagat-700);
-        background: var(--dagat-100);
+        color: var(--ink-700);
+        background: var(--gray-300);
         border-radius: 50%;
 
         img {
