@@ -21,6 +21,7 @@ const CountryFacts = ({ country, rates, compact = false }) => {
           <strong>{formatMoney(pocketMoney.amount, pocketMoney.currency, lang)}</strong>{' '}
           {t(pocketMoney.period === 'week' ? 'facts.perWeek' : 'facts.perMonth')}
           {php != null && <span className={styles.approx}>{t('facts.approx', { amount: formatApproxPhp(php, lang) })}</span>}
+          {pocketMoney.note && !compact && <span className={styles.note}>{pocketMoney.note[lang] ?? pocketMoney.note.en}</span>}
         </>
       ) : unknown,
     },

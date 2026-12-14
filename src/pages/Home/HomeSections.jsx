@@ -56,6 +56,9 @@ export const WhySection = () => {
   );
 };
 
+// Shown on the landing page: a mix of open, suspended and unavailable destinations.
+const FEATURED_COUNTRIES = ['denmark', 'sweden', 'belgium', 'germany', 'netherlands', 'united-kingdom'];
+
 export const CountriesSection = () => {
   const { t } = useTranslation('home');
   const { data, error, loading, reload } = useApi((signal) => getCountries({ signal }), []);
@@ -79,7 +82,7 @@ export const CountriesSection = () => {
                 </Card>
               </li>
             ))
-            : data.map((country, i) => (
+            : FEATURED_COUNTRIES.map((slug) => data.find((c) => c.slug === slug)).filter(Boolean).map((country, i) => (
               <Reveal as="li" key={country.slug} delay={(i % 3) * 80}>
                 <CountryCard country={country} />
               </Reveal>

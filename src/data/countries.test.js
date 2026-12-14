@@ -10,6 +10,14 @@ describe('country data', () => {
     expect(country.name.en).toBeTruthy();
     expect(country.statusNote.en).toBeTruthy();
     expect(country.statusNote.fil).toBeTruthy();
+    for (const req of country.requirements) {
+      expect(req.en).toBeTruthy();
+      expect(req.fil).toBeTruthy();
+    }
+    if (country.pocketMoney?.note) expect(country.pocketMoney.note.fil).toBeTruthy();
+    expect(country.embassy.name.fil).toBeTruthy();
+    // Closed countries must not show "current" figures that no longer apply.
+    if (country.statusForFilipinos === 'not_available') expect(country.pocketMoney).toBeNull();
     expect(country.sources.length).toBeGreaterThan(0);
     for (const source of country.sources) expect(source.url).toMatch(/^https:\/\//);
     // Unverified facts must say so.

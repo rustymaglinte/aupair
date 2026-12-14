@@ -8,7 +8,7 @@ import { getCountries } from '../../api/countries';
 import { getExchangeRates } from '../../api/exchangeRates';
 import { useApi } from '../../hooks/useApi';
 import { usePageMeta } from '../../hooks/usePageMeta';
-import { toPhp } from '../../utils/currency';
+import { formatDate, toPhp } from '../../utils/currency';
 import PageHeader from '../../components/PageHeader';
 import StatusBadge from '../../components/StatusBadge';
 import CountryFacts from './CountryFacts';
@@ -81,7 +81,7 @@ const Countries = () => {
         </div>
 
         <div className={styles.filters} role="group" aria-label={t('list.statusFilter')}>
-          {['', ...STATUSES].map((s) => (
+          {['', ...STATUSES.filter((s) => !countries.data || counts[s] > 0 || s === status)].map((s) => (
             <button
               key={s || 'all'} type="button" className={styles.chip} aria-pressed={status === s}
               onClick={() => setParam('status', s)}
@@ -139,7 +139,7 @@ const Countries = () => {
 
         <p className={styles.disclaimer}>
           {t('list.disclaimer')}
-          {rates.data?.asOf && <> {t('facts.approxNote', { date: rates.data.asOf })}</>}
+          {rates.data?.asOf && <> {t('facts.approxNote', { date: formatDate(rates.data.asOf, lang) })}</>}
         </p>
       </div>
     </>

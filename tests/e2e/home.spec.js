@@ -24,7 +24,7 @@ test('featured FAQ expands and links to all questions', async ({ page }) => {
   const question = page.getByRole('button', { name: 'Do I need to go to the CFO?' });
   await question.scrollIntoViewIfNeeded();
   await question.click();
-  await expect(page.getByText(/Country Familiarization Seminar\. Bring your passport/)).toBeVisible();
+  await expect(page.getByText(/Country Familiarization Seminar in person at a CFO office/)).toBeVisible();
   await expect(page.getByRole('link', { name: 'See all questions' })).toHaveAttribute('href', /\/faq$/);
 });
 

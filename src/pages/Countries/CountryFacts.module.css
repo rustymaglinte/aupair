@@ -37,6 +37,13 @@
         color: var(--color-text-muted);
     }
 
+    .note {
+        display: block;
+        margin-top: var(--space-1);
+        font-size: var(--text-sm);
+        color: var(--color-text-muted);
+    }
+
     .unknown {
         font-style: italic;
         color: var(--color-text-subtle);
