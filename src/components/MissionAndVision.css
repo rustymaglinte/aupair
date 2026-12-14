@@ -1,0 +1,19 @@
+.mission-container {
+    margin-left: 10%;
+    margin-right: 10%;
+    font-family: 'Raleway', sans-serif;
+    margin-top: 7%;
+    margin-bottom: 7%;
+}
+
+.mission-container h2 {
+    font-weight: bold   ;
+}
+
+.mission-container p {
+    color: #595959;
+    line-height: 1.7;
+}
+
+
+

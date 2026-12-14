@@ -1,0 +1,19 @@
+.login {
+    font-family: 'Raleway', sans-serif;
+}
+
+.button {
+    background-color: #0dcaf0;
+    border-color: #0dcaf0;
+    
+}
+
+.button:hover {
+    background-color: aqua;
+    border-color: aqua;
+    color: #000;
+}
+
+.register {
+    font-weight: bold;
+}

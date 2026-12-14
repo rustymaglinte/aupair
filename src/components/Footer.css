@@ -1,0 +1,13 @@
+.cta-container {
+    margin-left: 10%;
+    margin-right: 10%;
+}
+
+.footer-container {
+    font-family: 'Raleway', sans-serif;
+    background-color: rgb(236, 236, 236) !important;
+}
+
+.text-reset {
+    text-decoration: none;
+}
