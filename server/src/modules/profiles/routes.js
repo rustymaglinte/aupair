@@ -3,7 +3,8 @@ import { HttpError } from '../../middleware/errors.js';
 import { parse } from '../../middleware/validate.js';
 import { requireUser } from '../auth/session.js';
 import { LIMITS } from './limits.js';
-import { schemas, storedDraft } from './schemas.js';
+import { publishSchema, schemas, storedDraft } from './schemas.js';
+import { LISTS } from './service.js';
 
 // Under the 64 KB body limit, which a draft sent while leaving the page (keepalive) must fit.
 const MAX_DRAFT_BYTES = 32 * 1024;
@@ -27,6 +28,14 @@ export function profilesRouter({ auth, service, limiter }) {
     await limit('draftUser', req.user.id);
     await service.saveDraft(req.user, storedDraft(draft), editor);
     res.json({ persisted: true });
+  });
+
+  router.post('/me/profile/publish', signedIn, async (req, res) => {
+    parse(schemas.noQuery, req.query);
+    // The role is the account's, whatever the body says.
+    const profile = parse(publishSchema(req.user.accountType, LISTS), req.body);
+    await limit('publishUser', req.user.id);
+    res.json(await service.publish(req.user, profile));
   });
 
   return router;

@@ -117,3 +117,159 @@ describe('drafts', () => {
     expect(statuses[120]).toBe(429);
   }, 60000);
 });
+
+const later = `${new Date().getFullYear() + 1}-03`;
+const auPairProfile = (change = {}) => ({
+  role: 'aupair', firstName: 'Forged', lastInitial: 'X', age: '24', region: 'visayas', province: 'Cebu',
+  languages: ['ceb', 'en'], experienceYears: '3', ageGroups: ['school', 'toddler'], skills: ['cooking'],
+  education: 'college', availableFrom: later, durationMonths: 12, preferredCountries: ['denmark', 'sweden'],
+  hasVideo: true, bio: 'I have looked after my three younger cousins for years and love it.', bioLang: 'en', ...change,
+});
+const familyProfile = (change = {}) => ({
+  role: 'family', name: 'The Jensen family', country: 'denmark', area: '', city: 'Aarhus', childrenAges: ['3', 7],
+  languages: ['da', 'en'], lookingFor: ['cooking'], pocketMoney: { amount: '4600', currency: 'DKK', period: 'month' },
+  hoursPerWeek: '30', startDate: later, durationMonths: '12', pets: false,
+  bio: 'We are a family of four in Aarhus who love the outdoors and cooking.', bioLang: 'en', ...change,
+});
+const publish = (who, profile, headers = as(who)) => who.browser.post('/me/profile/publish', profile, headers);
+
+describe('publishing', () => {
+  it("publishes an au pair's profile, with the names from the account", async () => {
+    const maria = await member(app, { firstName: 'Maria', lastName: 'santos' });
+    const { status, body } = await publish(maria, auPairProfile());
+    expect(status).toBe(200);
+    expect(body).toMatchObject({
+      id: expect.stringMatching(/^[0-9a-f-]{36}$/), isSample: false, isOwn: true, firstName: 'Maria', lastInitial: 'S',
+      age: 24, experienceYears: 3, durationMonths: 12, hasVideo: false, joined: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+    });
+    expect(JSON.stringify(body)).not.toMatch(/Forged|santos|@/);
+    expect((await mine(maria)).published).toEqual(body);
+  });
+
+  it("publishes a family's profile, private fields included for its owner", async () => {
+    const family = await member(app, { role: 'family' });
+    const { status, body } = await publish(family, familyProfile());
+    expect(status).toBe(200);
+    expect(body).toMatchObject({
+      city: 'Aarhus', childrenAges: [3, 7], hoursPerWeek: 30, pocketMoney: { amount: 4600, currency: 'DKK', period: 'month' },
+    });
+    expect(body).not.toHaveProperty('area');
+    expect(body).not.toHaveProperty('restricted');
+  });
+
+  it('keeps the id and join date when published again, and leaves the draft alone', async () => {
+    const maria = await member(app);
+    await save(maria, { province: 'still typing' });
+    const first = (await publish(maria, auPairProfile())).body;
+    const second = (await publish(maria, auPairProfile({ province: 'Bohol' }))).body;
+    expect(second).toMatchObject({ id: first.id, joined: first.joined, province: 'Bohol' });
+    expect((await mine(maria)).draft.province).toBe('still typing');
+  });
+
+  it('leaves one row with one id after publishes at the same moment', async () => {
+    const maria = await member(app);
+    const results = await Promise.all([1, 2, 3, 4].map((n) => publish(maria, auPairProfile({ province: `P${n}` }))));
+    expect(results.map((r) => r.status)).toEqual([200, 200, 200, 200]);
+    expect(new Set(results.map((r) => r.body.id)).size).toBe(1);
+    const rows = await database.app.selectFrom('au_pair_profile').select('id').where('user_id', '=', maria.user.id).execute();
+    expect(rows).toHaveLength(1);
+  });
+
+  it("can't publish the other role's profile", async () => {
+    const family = await member(app, { role: 'family' });
+    expect((await publish(family, auPairProfile())).status).toBe(400);
+    const maria = await member(app);
+    expect((await publish(maria, familyProfile())).status).toBe(400);
+  });
+
+  it('must be for the signed-in account', async () => {
+    const maria = await member(app);
+    const ana = await member(app);
+    expect((await publish(maria, auPairProfile(), as(ana))).status).toBe(409);
+    expect((await publish(maria, auPairProfile(), {})).status).toBe(400);
+    expect((await app.browser().post('/me/profile/publish', auPairProfile())).status).toBe(401);
+  });
+
+  it.each([
+    ['age 17', { age: '17' }, 'age'],
+    ['age 36', { age: 36 }, 'age'],
+    ['age as words', { age: 'twenty' }, 'age'],
+    ['no age', { age: undefined }, 'age'],
+    ['an unknown region', { region: 'manila' }, 'region'],
+    ['a blank province', { province: '   ' }, 'province'],
+    ['a province with a newline', { province: 'Ce\nbu' }, 'province'],
+    ['a province with reversed text', { province: 'Ce\u202Ebu' }, 'province'],
+    ['a NUL', { province: 'Ce\u0000bu' }, 'province'],
+    ['a long province', { province: 'x'.repeat(81) }, 'province'],
+    ['an object for a province', { province: { $gt: '' } }, 'province'],
+    ['an unknown language', { languages: ['klingon'] }, 'languages'],
+    ['a repeated language', { languages: ['en', 'en'] }, 'languages'],
+    ['no languages', { languages: [] }, 'languages'],
+    ['an unknown skill', { skills: ['juggling'] }, 'skills'],
+    ['an unknown age group', { ageGroups: ['adult'] }, 'ageGroups'],
+    ['an unknown education', { education: 'phd' }, 'education'],
+    ['an impossible month', { availableFrom: '2027-13' }, 'availableFrom'],
+    ['a past month', { availableFrom: '2020-01' }, 'availableFrom'],
+    ['a stay of 25 months', { durationMonths: 25 }, 'durationMonths'],
+    ['a suspended country', { preferredCountries: ['denmark', 'france'] }, 'preferredCountries'],
+    ['an unknown country', { preferredCountries: ['atlantis'] }, 'preferredCountries'],
+    ['a repeated country', { preferredCountries: ['denmark', 'denmark'] }, 'preferredCountries'],
+    ['a short bio', { bio: 'I like kids.' }, 'bio'],
+    ['a bio with a tab', { bio: `${'I like kids a lot. '.repeat(4)}\tmore` }, 'bio'],
+    ['a long bio', { bio: 'x'.repeat(2001) }, 'bio'],
+    ['an unknown field', { nationality: 'PH' }, 'nationality'],
+  ])('refuses an au pair with %s', async (_name, change, field) => {
+    const maria = await member(app);
+    const response = await publish(maria, auPairProfile(change));
+    expect(response.status).toBe(400);
+    expect(response.body.error).toMatchObject({ code: 'invalid', fields: expect.arrayContaining([field]) });
+  });
+
+  it.each([
+    ['a suspended country', { country: 'france', pocketMoney: { amount: 500, currency: 'EUR', period: 'month' } }, 'country'],
+    ['Belgium without an area', { country: 'belgium', pocketMoney: { amount: 500, currency: 'EUR', period: 'month' } }, 'area'],
+    ['an area of another country', { country: 'belgium', area: 'bavaria', pocketMoney: { amount: 500, currency: 'EUR', period: 'month' } }, 'area'],
+    ['an area where there are none', { area: 'flanders' }, 'area'],
+    ['the wrong currency', { pocketMoney: { amount: 600, currency: 'EUR', period: 'month' } }, 'pocketMoney'],
+    ['the wrong period', { pocketMoney: { amount: 1100, currency: 'DKK', period: 'week' } }, 'pocketMoney'],
+    ['no pocket money', { pocketMoney: { amount: '0', currency: 'DKK', period: 'month' } }, 'pocketMoney'],
+    ['a child of 18', { childrenAges: [3, 18] }, 'childrenAges'],
+    ['no children', { childrenAges: [] }, 'childrenAges'],
+    ['81 hours', { hoursPerWeek: 81 }, 'hoursPerWeek'],
+    ['a stay longer than the country allows', { country: 'sweden', pocketMoney: { amount: 4000, currency: 'SEK', period: 'month' }, durationMonths: 13 }, 'durationMonths'],
+    ['a past start', { startDate: '2020-01' }, 'startDate'],
+    ['an unknown language', { languages: ['tl', 'xx'] }, 'languages'],
+    ['a city with a bidi character', { city: 'Aar\u2066hus' }, 'city'],
+  ])('refuses a family with %s', async (_name, change, field) => {
+    const family = await member(app, { role: 'family' });
+    const response = await publish(family, familyProfile(change));
+    expect(response.status).toBe(400);
+    expect(response.body.error).toMatchObject({ code: 'invalid', fields: expect.arrayContaining([field]) });
+  });
+
+  it('accepts an area where the country has them, and twins', async () => {
+    const family = await member(app, { role: 'family' });
+    const response = await publish(family, familyProfile({ country: 'belgium', area: 'flanders', childrenAges: [4, 4], pocketMoney: { amount: 500, currency: 'EUR', period: 'month' } }));
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({ area: 'flanders', childrenAges: [4, 4] });
+  });
+
+  it('publishes an offer that breaks the rules: the badge shows it (D1)', async () => {
+    const family = await member(app, { role: 'family' });
+    expect((await publish(family, familyProfile({ pocketMoney: { amount: 10, currency: 'DKK', period: 'month' }, hoursPerWeek: 60 }))).status).toBe(200);
+  });
+
+  it('keeps a start month that has passed since it was published', async () => {
+    const family = await member(app, { role: 'family' });
+    await publish(family, familyProfile());
+    await database.app.updateTable('family_profile').set({ start_month: '2020-01' }).where('user_id', '=', family.user.id).execute();
+    expect((await publish(family, familyProfile({ startDate: '2020-01', city: 'Odense' }))).status).toBe(200);
+  });
+
+  it('limits publishing to 10 an hour', async () => {
+    const maria = await member(app);
+    const statuses = [];
+    for (let i = 0; i < 11; i += 1) statuses.push((await publish(maria, auPairProfile())).status);
+    expect(statuses).toEqual([...Array(10).fill(200), 429]);
+  }, 30000);
+});

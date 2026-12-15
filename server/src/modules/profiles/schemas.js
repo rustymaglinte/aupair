@@ -71,3 +71,73 @@ export function storedDraft(draft) {
   for (const key of IGNORED) delete kept[key];
   return kept;
 }
+
+// ---- Publishing: strict, from the same lists the builder offers. ----
+
+const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+const BIDI = /\p{Bidi_Control}/u;
+
+/** One line of text: trimmed, NFC, with no control, text-direction or unstorable characters. */
+const line = (max) => z.string().max(max * 2).transform((value) => value.normalize('NFC').trim())
+  .pipe(z.string().min(1).max(max).refine((value) => storable(value) && !/\p{Cc}/u.test(value) && !BIDI.test(value)));
+
+/** The bio: as `line`, except that it may have line breaks. */
+const bio = z.string().max(8000).transform((value) => value.replaceAll('\r\n', '\n').normalize('NFC').trim())
+  .pipe(z.string().min(1).max(2000).refine((value) => storable(value) && !/[^\P{Cc}\n]/u.test(value) && !BIDI.test(value)));
+
+/** A whole number, also written as a string (form fields are strings). */
+const whole = (min, max) => z.union([z.number(), z.string().regex(/^\s*\d{1,6}\s*$/)])
+  .transform(Number).pipe(z.number().int().min(min).max(max));
+
+/** Codes from a list, at least `min`, with no repeats. */
+const oneOf = (list, { min = 0, max = list.length } = {}) => z.array(z.enum(list)).min(min).max(max)
+  .refine((values) => new Set(values).size === values.length);
+
+const slug = z.string().regex(/^[a-z][a-z-]{0,39}$/);
+const publishIgnored = Object.fromEntries([...IGNORED, 'joined', 'publishedAt', 'restricted']
+  .map((key) => [key, z.unknown().optional()]));
+
+export function publishSchema(role, lists) {
+  if (role === 'aupair') {
+    return z.strictObject({
+      ...publishIgnored,
+      age: whole(0, 200),
+      region: z.enum(lists.regions),
+      province: line(80),
+      languages: oneOf(lists.auPairLanguages, { min: 1 }),
+      experienceYears: whole(0, 20),
+      ageGroups: oneOf(lists.kidGroups, { min: 1 }),
+      skills: oneOf(lists.skills),
+      education: z.enum(lists.education),
+      availableFrom: z.string().regex(MONTH),
+      durationMonths: whole(1, 24),
+      preferredCountries: z.array(slug).min(1).max(20).refine((values) => new Set(values).size === values.length),
+      bio,
+      bioLang: z.enum(['en', 'fil']),
+    });
+  }
+  return z.strictObject({
+    ...publishIgnored,
+    name: line(100),
+    country: slug,
+    area: z.union([z.literal(''), z.null(), z.string().regex(/^[a-z][a-z0-9-]{0,39}$/)]).optional()
+      .transform((value) => value || null),
+    city: line(80),
+    childrenAges: z.array(whole(0, 17)).min(1).max(12),
+    languages: oneOf(lists.familyLanguages, { min: 1 }),
+    lookingFor: oneOf(lists.skills),
+    pocketMoney: z.strictObject({
+      amount: z.union([z.number(), z.string().regex(/^\s*\d{1,8}(\.\d{1,2})?\s*$/)]).transform(Number)
+        .pipe(z.number().positive().max(99999999.99).refine((n) => Math.round(n * 100) === n * 100)),
+      currency: z.string().regex(/^[A-Z]{3}$/),
+      period: z.enum(['month', 'week']),
+    }),
+    hoursPerWeek: z.union([z.number(), z.string().regex(/^\s*\d{1,2}(\.\d)?\s*$/)]).transform(Number)
+      .pipe(z.number().positive().max(80).refine((n) => Math.round(n * 10) === n * 10)),
+    startDate: z.string().regex(MONTH),
+    durationMonths: whole(1, 24),
+    pets: z.boolean(),
+    bio,
+    bioLang: z.enum(['en', 'fil']),
+  });
+}
