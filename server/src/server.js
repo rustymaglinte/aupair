@@ -61,7 +61,7 @@ export async function startServer({ config, logger, send, exit = (code) => proce
       createProfilesModule({ db, auth: auth.auth, secret: config.authSecret }).router,
       createMessagesModule({ db, auth: auth.auth, secret: config.authSecret, logger }).router,
       createSafetyModule({ db, auth: auth.auth, secret: config.authSecret }).router,
-      createAccountModule({ db, authModule: auth, secret: config.authSecret, mail }).router,
+      createAccountModule({ db, authModule: auth, secret: config.authSecret, mail, logger }).router,
     ],
   });
 

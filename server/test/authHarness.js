@@ -26,7 +26,7 @@ export async function startAuthApp(database, { minResponseMs = 0, send, db = dat
   const content = createContentModule({ production: true });
   const messages = createMessagesModule({ db, auth, secret: SECRET, logger });
   const app = await startApp({ proxySecret: PROXY_SECRET, routers: [router, profiles.router, content.router, messages.router, createSafetyModule({ db, auth, secret: SECRET }).router,
-    createAccountModule({ db, authModule, secret: SECRET, mail }).router] });
+    createAccountModule({ db, authModule, secret: SECRET, mail, logger }).router] });
 
   /** One browser: an address and a cookie jar. */
   function browser({ ip = `10.${randomInt(256)}.${randomInt(256)}.${randomInt(256)}`, headers: extra = {} } = {}) {

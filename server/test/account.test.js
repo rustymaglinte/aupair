@@ -103,3 +103,146 @@ describe('changing the password', () => {
     expect(await hashOf(maria)).toBe('reset-hash');
   });
 });
+
+describe('changing the email', () => {
+  let count = 0;
+  const fresh = () => { count += 1; return `new${count}.${Date.now()}@example.com`; };
+  const request = (who, password, headers = as(who), newEmail = fresh()) =>
+    who.browser.post('/me/email', { password, newEmail }, headers);
+  const confirm = (token, password) => app.browser().post('/auth/confirm-email-change', { token, password });
+  const emailOf = async (who) => (await database.app.selectFrom('user').select('email').where('id', '=', who.user.id).executeTakeFirst()).email;
+  const pending = (who) => database.app.selectFrom('email_change').select(['new_email']).where('user_id', '=', who.user.id).execute();
+  const state = async (who) => ({ email: await emailOf(who), pending: await pending(who) });
+
+  asksForThePassword(request, state);
+
+  it('sends a link to the new address and tells the old one, without naming the new one', async () => {
+    const maria = await member(app);
+    const newEmail = fresh();
+    const response = await request(maria, maria.password, as(maria), newEmail);
+    expect(response.status).toBe(202);
+    expect(response.body).toEqual({ status: 'check_email' });
+    expect((await app.emailsTo(newEmail)).at(-1).text).toMatch(/confirm-email-change#token=/);
+    const told = (await app.emailsTo(maria.email)).at(-1);
+    expect(told.subject).toMatch(/change of email was requested/);
+    expect(told.text).not.toContain(newEmail);
+    // Nothing changes until the link is used.
+    expect(await emailOf(maria)).toBe(maria.email);
+  });
+
+  it('changes it with the link and the password, ending every session and old reset link', async () => {
+    const maria = await member(app);
+    await app.browser().post('/auth/forgot-password', { email: maria.email });
+    const resetToken = await app.tokenFor(maria.email);
+    const newEmail = fresh();
+    await request(maria, maria.password, as(maria), newEmail);
+
+    expect((await confirm(await app.tokenFor(newEmail), maria.password)).status).toBe(204);
+    expect(await emailOf(maria)).toBe(newEmail);
+    expect(await sessionsOf(maria)).toEqual([]);
+    expect((await maria.browser.get('/auth/me')).body).toBeNull();
+    expect((await signIn(maria.email, maria.password)).status).toBe(401);
+    expect((await signIn(newEmail, maria.password)).status).toBe(200);
+    expect((await app.browser().post('/auth/reset-password', { token: resetToken, password: 'newpassword1' })).status).toBe(400);
+    expect((await app.emailsTo(maria.email)).at(-1).subject).toMatch(/email was changed/);
+    expect((await app.emailsTo(newEmail)).at(-1).subject).toMatch(/email was changed/);
+    // The old address is free for someone new.
+    expect((await app.browser().post('/auth/register', { role: 'aupair', firstName: 'A', lastName: 'B', email: maria.email, password: 'kalamansi8', isAdult: true })).status).toBe(202);
+  });
+
+  it('answers the same, in the same time, when the address is taken, and stores nothing', async () => {
+    const timed = await startAuthApp(database, { minResponseMs: 300 });
+    try {
+      const [maria, ana] = [await member(timed), await member(timed)];
+      const ask = async (newEmail) => {
+        const started = performance.now();
+        const response = await maria.browser.postOnly('/me/email', { password: maria.password, newEmail }, as(maria));
+        return { response, ms: performance.now() - started };
+      };
+      const taken = await ask(ana.email);
+      await database.app.deleteFrom('rate_limit').execute();
+      const free = await ask(fresh());
+      expect(taken.response.status).toBe(202);
+      expect(taken.response.body).toEqual(free.response.body);
+      expect(taken.ms).toBeGreaterThanOrEqual(300);
+      expect(Math.abs(taken.ms - free.ms)).toBeLessThan(150);
+      await timed.close();
+      expect((await timed.emailsTo(ana.email)).at(-1).subject).toMatch(/already have an Au Pair Central account/);
+      expect(await pending(maria)).toEqual([{ new_email: expect.not.stringContaining(ana.email) }]);
+    } finally {
+      await timed.close();
+    }
+  });
+
+  it('is useless without the right password, and works once', async () => {
+    const maria = await member(app);
+    const newEmail = fresh();
+    await request(maria, maria.password, as(maria), newEmail);
+    const token = await app.tokenFor(newEmail);
+    expect((await confirm(token, 'wrong-password')).status).toBe(401);
+    expect(await emailOf(maria)).toBe(maria.email);
+    expect((await confirm(token, maria.password)).status).toBe(204);
+    expect((await confirm(token, maria.password)).status).toBe(400);
+  });
+
+  it('refuses an expired link, a replaced one, and one cancelled by a new password', async () => {
+    const maria = await member(app);
+    const first = fresh();
+    await request(maria, maria.password, as(maria), first);
+    const firstToken = await app.tokenFor(first);
+    await database.owner.updateTable('email_change').set({ expires_at: new Date(Date.now() - 1000) }).where('user_id', '=', maria.user.id).execute();
+    expect((await confirm(firstToken, maria.password)).status).toBe(400);
+
+    const second = fresh();
+    await request(maria, maria.password, as(maria), second);
+    const secondToken = await app.tokenFor(second);
+    const third = fresh();
+    await request(maria, maria.password, as(maria), third);
+    expect((await confirm(secondToken, maria.password)).status).toBe(400);
+
+    await maria.browser.post('/me/password', { password: maria.password, newPassword: 'tamarind77' }, as(maria));
+    expect((await confirm(await app.tokenFor(third), 'tamarind77')).status).toBe(400);
+    expect(await emailOf(maria)).toBe(maria.email);
+  });
+
+  it('gives an address to the first of two members who confirm it', async () => {
+    const [maria, ana] = [await member(app), await member(app)];
+    const wanted = fresh();
+    await request(maria, maria.password, as(maria), wanted);
+    const mariaToken = await app.tokenFor(wanted);
+    await request(ana, ana.password, as(ana), wanted);
+    const anaToken = await app.tokenFor(wanted);
+    const results = await Promise.all([confirm(mariaToken, maria.password), confirm(anaToken, ana.password)]);
+    expect(results.map((r) => r.status).sort()).toEqual([204, 400]);
+    const owners = await database.app.selectFrom('user').select('id').where('email', '=', wanted).execute();
+    expect(owners).toHaveLength(1);
+  });
+
+  it('takes an address from an unconfirmed sign-up', async () => {
+    const maria = await member(app);
+    const wanted = fresh();
+    await app.browser().post('/auth/register', { role: 'family', firstName: 'Squat', lastName: 'Ter', email: wanted, password: 'squatter99', isAdult: true });
+    await request(maria, maria.password, as(maria), wanted);
+    expect((await confirm(await app.tokenFor(wanted), maria.password)).status).toBe(204);
+    expect(await emailOf(maria)).toBe(wanted);
+  });
+
+  it('refuses the current address, and a suspended member\'s link', async () => {
+    const maria = await member(app);
+    expect((await request(maria, maria.password, as(maria), maria.email)).status).toBe(400);
+    const newEmail = fresh();
+    await request(maria, maria.password, as(maria), newEmail);
+    await database.owner.updateTable('user').set({ suspendedAt: new Date() }).where('id', '=', maria.user.id).execute();
+    expect((await confirm(await app.tokenFor(newEmail), maria.password)).status).toBe(400);
+    expect(await emailOf(maria)).toBe(maria.email);
+  });
+
+  it('logs neither address', async () => {
+    const maria = await member(app);
+    const newEmail = fresh();
+    await request(maria, maria.password, as(maria), newEmail);
+    await confirm(await app.tokenFor(newEmail), maria.password);
+    expect(app.allLogs()).not.toContain(newEmail);
+    expect(app.allLogs()).not.toContain(maria.email);
+  });
+});

@@ -13,6 +13,9 @@ const LINKS = {
   resetPassword: (token) => `reset-password#token=${encodeURIComponent(token)}`,
   finishSignUp: () => 'register',
   passwordChanged: () => 'forgot-password',
+  confirmEmailChange: (token) => `confirm-email-change#token=${encodeURIComponent(token)}`,
+  emailChangeRequested: () => 'forgot-password',
+  emailChanged: () => 'contact',
 };
 
 /**

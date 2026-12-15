@@ -22,7 +22,7 @@ export async function lockPassword(trx, userId, hash) {
  * shares an origin with the portfolio. `withPassword(req, password, task, { limits })` checks the
  * password, then runs `task(hash)` in the same place in the work queue. The place is taken before
  * any limit, so a busy server answers 503 having spent nothing. `limits` are the operation's own:
- * they count when the password was right, or wrong.
+ * they count only operations that went through, so guesses can't use them up.
  */
 export function createReauth({ auth, db, limiter, work }) {
   return async function withPassword(req, password, task, { limits = [] } = {}) {
@@ -50,9 +50,9 @@ export function createReauth({ auth, db, limiter, work }) {
           return task(row.password);
         });
       } catch (error) {
-        // A wrong password costs the guesser everything it counted; any other failure, nothing.
+        // A wrong password counts as a guess; nothing else that failed counts at all.
         if (!checked && error.code !== 'wrong_password') await guesses.refund();
-        if (checked || error.code !== 'wrong_password') await operation.refund();
+        await operation.refund();
         throw error;
       }
     } finally {
