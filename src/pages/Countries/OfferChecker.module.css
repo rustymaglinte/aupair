@@ -67,6 +67,7 @@
         border-color: var(--color-warning);
     }
 
+    .incomplete,
     .unknown {
         color: var(--color-text-muted);
         background: var(--color-bg-subtle);

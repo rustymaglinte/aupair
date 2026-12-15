@@ -12,12 +12,13 @@ import { formatApproxPhp, formatMoney, formatMonth, toPhp } from '../../utils/cu
 import NotFound from '../../components/NotFound';
 import SaveButton from '../../components/profiles/SaveButton';
 import MessageButton from '../../components/profiles/MessageButton';
+import OfferIssues from '../../components/OfferIssues';
 import OfferBadge from '../../components/profiles/OfferBadge';
 import { familyOfferResult, useChildrenAges } from '../../components/profiles/profileUtils';
 import ProfileLayout, { Fact } from './ProfileLayout';
 import styles from './Profile.module.css';
 
-const OFFER_CLASS = { ok: 'offerOk', below_minimum: 'offerProblem', over_hours: 'offerProblem', unusually_high: 'offerWarning', unavailable: 'offerWarning' };
+const OFFER_CLASS = { ok: 'offerOk', below_minimum: 'offerProblem', currency_mismatch: 'offerProblem', over_hours: 'offerProblem', over_duration: 'offerProblem', unusually_high: 'offerWarning', unavailable: 'offerWarning' };
 
 const FamilyProfile = () => {
   const { id } = useParams();
@@ -78,18 +79,7 @@ const FamilyProfile = () => {
               <Fact icon={faHourglassHalf} label={t('profile.duration')}>{t('profile.durationValue', { months: f.durationMonths })}</Fact>
             </dl>
             {offer.issues.length > 0 && (
-              <ul className={styles.issues}>
-                {offer.issues.map((issue) => (
-                  <li key={issue.type}>
-                    {t(`countries:offer.results.${issue.type}`, {
-                      shortBy: issue.shortBy != null ? money(issue.shortBy) : undefined,
-                      minimum: issue.minimum != null ? money(issue.minimum) : undefined,
-                      overBy: issue.overBy,
-                      maxHours: issue.maxHours,
-                    })}
-                  </li>
-                ))}
-              </ul>
+              <OfferIssues issues={offer.issues} currency={f.pocketMoney.currency} className={styles.issues} />
             )}
             <p className={styles.bioNote}>
               {t('profile.checkTitle', { country: countryName })} ·{' '}

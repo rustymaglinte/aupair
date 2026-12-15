@@ -17,6 +17,7 @@ import { AU_PAIR_LANGUAGES, KID_GROUPS, REGIONS } from '../../features/browse/br
 import { familyOfferResult } from '../../components/profiles/profileUtils';
 import { formatMonth } from '../../utils/currency';
 import LoadError from '../../components/LoadError';
+import OfferIssues from '../../components/OfferIssues';
 import PageHeader from '../../components/PageHeader';
 import AuPairCard from '../../components/profiles/AuPairCard';
 import FamilyCard from '../../components/profiles/FamilyCard';
@@ -26,6 +27,7 @@ import styles from './ProfileBuilder.module.css';
 const SKILLS = ['cooking', 'swimming', 'firstAid', 'driving', 'tutoring', 'music', 'sports', 'arts'];
 const EDUCATION = ['highSchool', 'college', 'degree'];
 const FAMILY_LANGUAGES = ['en', 'da', 'sv', 'de', 'fr', 'nl', 'fi', 'is', 'lb', 'es', 'tl'];
+const PROBLEMS = ['currency_mismatch', 'below_minimum', 'over_hours', 'over_duration'];
 const MONTHS = upcomingMonths(18);
 
 /** Checkbox group bound to an array field. */
@@ -41,7 +43,8 @@ const MultiCheck = ({ legend, hint, error, options, values, onChange, inline = t
 );
 
 const Builder = ({ user, initial, wasPublished, countries }) => {
-  const { t, i18n } = useTranslation(['builder', 'profile', 'browse']);
+  // 'countries' is loaded up front: suspending mid-edit would hide the form.
+  const { t, i18n } = useTranslation(['builder', 'profile', 'browse', 'countries']);
   const lang = i18n.resolvedLanguage;
   const toast = useToast();
   const navigate = useNavigate();
@@ -292,16 +295,15 @@ const Builder = ({ user, initial, wasPublished, countries }) => {
           </Field>
         </div>
         {selectedCountry && previewProfile.pocketMoney.amount != null && previewProfile.hoursPerWeek != null && (
-          <div className={styles.offerCheck} role="status" aria-live="polite">
+          <div className={`${styles.offerCheck} ${PROBLEMS.includes(familyOfferResult(previewProfile, selectedCountry).result) ? styles.offerProblem : ''}`} role="status" aria-live="polite">
             <OfferBadge family={previewProfile} country={selectedCountry} />
             <span>{t('fields.offerCheck', { country: countryName(selectedCountry) })}</span>
             <Link to={`/countries/${selectedCountry.slug}`}>{t('browse:profile.countryGuide', { country: countryName(selectedCountry) })}</Link>
             {familyOfferResult(previewProfile, selectedCountry).issues.length > 0 && (
-              <ul>
-                {familyOfferResult(previewProfile, selectedCountry).issues.map((issue) => (
-                  <li key={issue.type}>{t(`browse:offer.${issue.type}`)}</li>
-                ))}
-              </ul>
+              <OfferIssues
+                issues={familyOfferResult(previewProfile, selectedCountry).issues}
+                currency={previewProfile.pocketMoney.currency}
+              />
             )}
           </div>
         )}

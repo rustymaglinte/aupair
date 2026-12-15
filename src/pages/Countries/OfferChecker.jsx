@@ -1,16 +1,21 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Field, Input } from '../../ui';
+import { Button, Field, Input, Select } from '../../ui';
 import { checkOffer } from '../../features/offer-check/checkOffer';
-import { formatMoney } from '../../utils/currency';
+import OfferIssues from '../../components/OfferIssues';
 import styles from './OfferChecker.module.css';
 
 // How each result is presented: also the key for its headline text.
 const TONE = {
   ok: 'ok',
   unknown: 'unknown',
+  incomplete: 'incomplete',
+  needs_region: 'incomplete',
+  unconfirmed: 'unknown',
+  currency_mismatch: 'problem',
   below_minimum: 'problem',
   over_hours: 'problem',
+  over_duration: 'problem',
   unusually_high: 'warning',
   unavailable: 'warning',
 };
@@ -20,13 +25,12 @@ const OfferChecker = ({ country }) => {
   const { t, i18n } = useTranslation('countries');
   const lang = i18n.resolvedLanguage;
   const headingId = useId();
-  const [values, setValues] = useState({ pocketMoney: '', hoursPerWeek: '' });
+  const [values, setValues] = useState({ area: '', pocketMoney: '', hoursPerWeek: '' });
   const [outcome, setOutcome] = useState(null);
 
   const { pocketMoney, maxHoursPerWeek } = country;
   const hasRules = pocketMoney || maxHoursPerWeek;
   const currency = pocketMoney?.currency ?? 'EUR';
-  const money = (amount) => formatMoney(amount, currency, lang);
 
   const handleChange = (e) => {
     setValues((v) => ({ ...v, [e.target.name]: e.target.value }));
@@ -39,15 +43,9 @@ const OfferChecker = ({ country }) => {
     setOutcome(checkOffer(country, {
       pocketMoney: toNumber(values.pocketMoney),
       hoursPerWeek: toNumber(values.hoursPerWeek),
+      area: values.area,
     }));
   };
-
-  const describe = (issue) => t(`offer.results.${issue.type}`, {
-    shortBy: issue.shortBy != null ? money(issue.shortBy) : undefined,
-    minimum: issue.minimum != null ? money(issue.minimum) : undefined,
-    overBy: issue.overBy,
-    maxHours: issue.maxHours,
-  });
 
   return (
     <section className={styles.checker} aria-labelledby={headingId}>
@@ -58,6 +56,14 @@ const OfferChecker = ({ country }) => {
         <p className={styles.noRules}>{t('offer.noRules')}</p>
       ) : (
         <form className={styles.form} onSubmit={handleSubmit} noValidate>
+          {country.regions && (
+            <Field label={t('offer.region')}>
+              <Select name="area" value={values.area} onChange={handleChange}>
+                <option value="">{t('offer.chooseRegion')}</option>
+                {country.regions.map((r) => <option key={r.id} value={r.id}>{r.name[lang] ?? r.name.en}</option>)}
+              </Select>
+            </Field>
+          )}
           {pocketMoney && (
             <Field label={t('offer.pocketMoney', { currency, period: t(pocketMoney.period === 'week' ? 'facts.perWeek' : 'facts.perMonth') })}>
               <Input type="number" inputMode="decimal" min="0" name="pocketMoney" value={values.pocketMoney} onChange={handleChange} />
@@ -79,9 +85,7 @@ const OfferChecker = ({ country }) => {
             {outcome.issues.length === 0 ? (
               <p>{t(outcome.result === 'unknown' ? 'offer.noRules' : 'offer.results.ok')}</p>
             ) : (
-              <ul>
-                {outcome.issues.map((issue) => <li key={issue.type}>{describe(issue)}</li>)}
-              </ul>
+              <OfferIssues issues={outcome.issues} currency={currency} />
             )}
           </div>
         )}

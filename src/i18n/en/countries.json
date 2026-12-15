@@ -65,13 +65,27 @@
       "below_minimum": "The pocket money is {{shortBy}} below the legal minimum of {{minimum}}.",
       "over_hours": "That's {{overBy}} hours a week more than the legal maximum of {{maxHours}}.",
       "unusually_high": "This pocket money is far above the minimum of {{minimum}}. Offers that look too good are a common scam sign: check the family carefully.",
-      "unavailable": "Filipino au pairs can't currently go to this country through the normal process, so be very careful with any offer."
+      "unavailable": "Filipino au pairs can't currently go to this country through the normal process, so be very careful with any offer.",
+      "incomplete": "Enter both the pocket money and the weekly hours to check this offer.",
+      "needs_region": "Choose the region: the minimum is different in each one.",
+      "currency_mismatch": "This offer isn't in the currency and pay period the rules use ({{currency}}), so it must be entered again.",
+      "below_upcoming": "The pocket money is {{shortBy}} below the legal minimum of {{minimum}} that applies from {{date}}.",
+      "unconfirmed_rate_pending": "This meets the last known minimum, but a new rate applies and we don't have its amount yet. Check the official rate before you sign.",
+      "unconfirmed_local_rules": "This meets the minimum we know, but local rules can require more. Check with the local authority before you sign.",
+      "unconfirmed_rise_announced": "This meets today's minimum, but a rise to {{announced}} has been announced. Check whether it applies before you sign.",
+      "unconfirmed_no_hours_rule": "We don't know this country's limit on hours, so we can't confirm the whole offer.",
+      "unconfirmed_no_pay_rule": "We don't know this country's minimum pocket money, so we can't confirm the whole offer.",
+      "over_duration": "The stay is longer than the {{maxMonths}} months this country allows.",
+      "below_now_and_upcoming": "The pocket money is already below today's legal minimum of {{current}}, and the minimum rises to {{minimum}} from {{date}}."
     },
     "headline": {
       "ok": "Looks fair",
       "problem": "Problem found",
       "warning": "Be careful",
-      "unknown": "Can't check"
-    }
+      "unknown": "Can't check",
+      "incomplete": "More details needed"
+    },
+    "region": "Region",
+    "chooseRegion": "Choose a region"
   }
 }

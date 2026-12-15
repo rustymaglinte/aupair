@@ -65,13 +65,27 @@
       "below_minimum": "Kulang nang {{shortBy}} ang pocket money sa legal na minimum na {{minimum}}.",
       "over_hours": "Lampas ito nang {{overBy}} oras kada linggo sa legal na maximum na {{maxHours}}.",
       "unusually_high": "Napakataas ng pocket money na ito kumpara sa minimum na {{minimum}}. Karaniwang palatandaan ng scam ang mga alok na sobrang ganda: suriing mabuti ang pamilya.",
-      "unavailable": "Hindi pa makapunta ang mga Pilipinong au pair sa bansang ito sa karaniwang proseso, kaya mag-ingat nang husto sa anumang alok."
+      "unavailable": "Hindi pa makapunta ang mga Pilipinong au pair sa bansang ito sa karaniwang proseso, kaya mag-ingat nang husto sa anumang alok.",
+      "incomplete": "Ilagay ang pocket money at ang oras kada linggo para masuri ang alok.",
+      "needs_region": "Piliin ang rehiyon: magkakaiba ang minimum sa bawat isa.",
+      "currency_mismatch": "Hindi tugma ang alok sa currency at dalas ng bayad na gamit sa patakaran ({{currency}}), kaya kailangan itong ilagay ulit.",
+      "below_upcoming": "Mas mababa nang {{shortBy}} ang pocket money sa legal na minimum na {{minimum}} na ipatutupad mula {{date}}.",
+      "unconfirmed_rate_pending": "Abot nito ang huling alam na minimum, pero may bagong halaga na wala pa sa amin. Tingnan ang opisyal na halaga bago pumirma.",
+      "unconfirmed_local_rules": "Abot nito ang minimum na alam namin, pero maaaring mas mataas ang hinihingi ng lokal na patakaran. Magtanong sa lokal na awtoridad bago pumirma.",
+      "unconfirmed_rise_announced": "Abot nito ang minimum ngayon, pero inanunsyo ang pagtaas sa {{announced}}. Alamin kung sakop ka nito bago pumirma.",
+      "unconfirmed_no_hours_rule": "Hindi namin alam ang limitasyon sa oras ng bansang ito, kaya hindi namin makumpirma ang buong alok.",
+      "unconfirmed_no_pay_rule": "Hindi namin alam ang minimum na pocket money ng bansang ito, kaya hindi namin makumpirma ang buong alok.",
+      "over_duration": "Mas mahaba ang pananatili kaysa sa {{maxMonths}} buwang pinapayagan ng bansang ito.",
+      "below_now_and_upcoming": "Mas mababa na ang pocket money sa legal na minimum ngayon na {{current}}, at tataas ang minimum sa {{minimum}} mula {{date}}."
     },
     "headline": {
       "ok": "Mukhang patas",
       "problem": "May problema",
       "warning": "Mag-ingat",
-      "unknown": "Hindi masuri"
-    }
+      "unknown": "Hindi masuri",
+      "incomplete": "Kailangan pa ng detalye"
+    },
+    "region": "Rehiyon",
+    "chooseRegion": "Pumili ng rehiyon"
   }
 }

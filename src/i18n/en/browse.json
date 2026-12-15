@@ -79,7 +79,12 @@
     "over_hours": "Too many hours",
     "unusually_high": "Unusually high",
     "unavailable": "Country closed",
-    "unknown": "Can't check"
+    "unknown": "Can't check",
+    "currency_mismatch": "Wrong currency",
+    "incomplete": "Offer incomplete",
+    "needs_region": "Region needed",
+    "unconfirmed": "Can't confirm yet",
+    "over_duration": "Stay too long"
   },
   "profile": {
     "back": "Back to results",

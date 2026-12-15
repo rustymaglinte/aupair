@@ -79,7 +79,12 @@
     "over_hours": "Sobra sa oras",
     "unusually_high": "Kakaibang taas",
     "unavailable": "Sarado ang bansa",
-    "unknown": "Hindi masuri"
+    "unknown": "Hindi masuri",
+    "currency_mismatch": "Maling currency",
+    "incomplete": "Kulang ang alok",
+    "needs_region": "Kailangan ang rehiyon",
+    "unconfirmed": "Hindi pa makumpirma",
+    "over_duration": "Masyadong mahaba ang pananatili"
   },
   "profile": {
     "back": "Bumalik sa mga resulta",

@@ -149,6 +149,8 @@
     }
 
     .offer {
+        --offer-color: var(--color-border-strong);
+
         padding: var(--space-5);
         border: 1px solid var(--color-border);
         border-inline-start: 4px solid var(--offer-color);
@@ -175,8 +177,11 @@
     .issues {
         padding-inline-start: var(--space-5);
         margin: var(--space-4) 0;
-        color: var(--color-danger-text);
+        color: var(--color-text-muted);
     }
+
+    .offerProblem .issues { color: var(--color-danger-text); }
+    .offerWarning .issues { color: var(--color-warning-text); }
 
     .approx {
         display: block;
