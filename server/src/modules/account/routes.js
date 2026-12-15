@@ -7,6 +7,7 @@ import { parse } from '../../middleware/validate.js';
 import { authHeaders, passOnCookies, requireUser } from '../auth/session.js';
 import { exportData } from './export.js';
 import { LIMITS } from './limits.js';
+import { lockPassword } from './reauth.js';
 import { schemas } from './schemas.js';
 
 /** The member's own account. Each change that could hand it over asks for the password again. */
@@ -33,14 +34,15 @@ export function accountRouter({ auth, db, service, withPassword, devices, work, 
     parse(schemas.noQuery, req.query);
     const { password, newEmail } = parse(schemas.changeEmail, req.body);
     if (newEmail === req.user.email) throw new HttpError(400, 'invalid', 'Some fields are not valid', { fields: ['newEmail'] });
-    const hash = await withPassword(req, password, async (checked) => checked, {
-      limits: [
-        [['changeEmailUser', req.user.id], LIMITS.changeEmailUser],
-        [['changeEmailBlock', newEmail, ipBlockKey(req.clientIp)], LIMITS.changeEmailBlock],
-      ],
-    });
+    // Both places are taken before any limit is spent: a busy server costs the member nothing.
     const place = work.reserve('later', ipBlockKey(req.clientIp));
     try {
+      const hash = await withPassword(req, password, async (checked) => checked, {
+        limits: [
+          [['changeEmailUser', req.user.id], LIMITS.changeEmailUser],
+          [['changeEmailBlock', newEmail, ipBlockKey(req.clientIp)], LIMITS.changeEmailBlock],
+        ],
+      });
       place.inBackground('changeEmail', () => service.requestEmailChange(req.user, newEmail, hash));
       await sleep(minResponseMs);
     } finally {
@@ -53,7 +55,11 @@ export function accountRouter({ auth, db, service, withPassword, devices, work, 
   router.post('/me/export', signedIn, async (req, res) => {
     parse(schemas.noQuery, req.query);
     const { password } = parse(schemas.passwordOnly, req.body);
-    const data = await withPassword(req, password, () => exportData(db, req.user), {
+    // Read under the password's lock, so a reset committing meanwhile wins, as for the others.
+    const data = await withPassword(req, password, (hash) => db.transaction().execute(async (trx) => {
+      await lockPassword(trx, req.user.id, hash, { share: true });
+      return exportData(trx, req.user);
+    }), {
       limits: [[['exportUser', req.user.id], LIMITS.exportUser]],
     });
     res.set('Content-Disposition', 'attachment; filename="aupair-central-data.json"');

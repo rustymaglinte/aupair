@@ -228,6 +228,31 @@ describe('changing the email', () => {
     expect(await emailOf(maria)).toBe(wanted);
   });
 
+  it('leaves no earlier change pending when the new address is taken, as when it is free', async () => {
+    const [maria, ana] = [await member(app), await member(app)];
+    const mine = fresh();
+    await request(maria, maria.password, as(maria), mine);
+    const token = await app.tokenFor(mine);
+    await request(maria, maria.password, as(maria), ana.email);
+    expect(await pending(maria)).toEqual([]);
+    expect((await confirm(token, maria.password)).status).toBe(400);
+  });
+
+  it('spends none of its limits when the server is too busy to take it', async () => {
+    const busy = await startAuthApp(database, { workOptions: { lanes: { now: { size: 100, active: 6 }, later: { size: 0, active: 0 } } } });
+    try {
+      const maria = await member(app);
+      const browser = busy.browser();
+      await browser.post('/auth/login', { email: maria.email, password: maria.password });
+      const statuses = [];
+      for (let i = 0; i < 6; i += 1) statuses.push((await browser.post('/me/email', { password: maria.password, newEmail: fresh() }, as(maria))).status);
+      expect(statuses).toEqual([503, 503, 503, 503, 503, 503]);
+      expect((await request(maria, maria.password)).status).toBe(202);
+    } finally {
+      await busy.close();
+    }
+  });
+
   it('refuses the current address, and a suspended member\'s link', async () => {
     const maria = await member(app);
     expect((await request(maria, maria.password, as(maria), maria.email)).status).toBe(400);
@@ -297,6 +322,16 @@ describe('exporting the data', () => {
     }
     // Ana blocked Maria: the thread is there (it is Maria's too), but not the block.
     expect(data.blocks.map((b) => b.name)).not.toContain('Ana Q.');
+  });
+
+  it('loses to a password reset that commits while it runs', async () => {
+    const maria = await member(app);
+    const held = await database.owner.startTransaction().execute();
+    await sql`update account set password = 'reset-hash' where "userId" = ${maria.user.id}`.execute(held);
+    const exporting = download(maria, maria.password);
+    await later(400);
+    await held.commit().execute();
+    expect((await exporting).status).toBe(403);
   });
 
   it('allows 5 a day', async () => {

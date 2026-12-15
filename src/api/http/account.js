@@ -19,7 +19,10 @@ export async function changePassword({ password, newPassword }, { userId, signal
 export const requestEmailChange = ({ password, newEmail }, { userId, signal } = {}) =>
   request('POST', '/me/email', { body: { password, newEmail }, userId, signal });
 
-/** From the link's #token. Needs no session, and signs out every device. 400 invalid_token. */
+/**
+ * From the link's #token. Needs no session, and signs out every device. 400 invalid_token;
+ * 401 invalid_credentials for a wrong password, as when confirming a sign-up.
+ */
 export async function confirmEmailChange({ token, password }, { signal } = {}) {
   await request('POST', '/auth/confirm-email-change', { body: { token, password }, signal });
   announce();

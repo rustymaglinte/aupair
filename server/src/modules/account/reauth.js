@@ -11,9 +11,11 @@ const hashOf = (db, userId) => db.selectFrom('account').select('password')
 /**
  * Inside the transaction that acts on a password checked earlier: locks the member's hash and
  * refuses if it changed since, so a reset that just happened wins over the older password.
+ * `share` for one that only reads.
  */
-export async function lockPassword(trx, userId, hash) {
-  const row = await hashOf(trx, userId).forUpdate().executeTakeFirst();
+export async function lockPassword(trx, userId, hash, { share = false } = {}) {
+  const query = hashOf(trx, userId);
+  const row = await (share ? query.forShare() : query.forUpdate()).executeTakeFirst();
   if (!row || row.password !== hash) throw wrongPassword();
 }
 
