@@ -39,7 +39,12 @@ export default [
     },
   },
   {
-    files: ['*.config.js', 'tests/**/*.js', 'server/**/*.js'],
+    files: ['*.config.js', 'tests/**/*.js', 'server/**/*.js', 'worker/test/**/*.js'],
     languageOptions: { globals: { ...globals.node } },
+  },
+  {
+    // Runs on Cloudflare: web APIs only, nothing of Node's or the page's.
+    files: ['worker/src/**/*.js'],
+    languageOptions: { globals: { ...globals.serviceworker } },
   },
 ];
