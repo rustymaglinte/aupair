@@ -98,7 +98,7 @@ Other functions in [API_CONTRACT.md](API_CONTRACT.md) keep their shapes.
 
 | Phase | Scope | Size | Done when |
 |---|---|---|---|
-| 0 — Foundation | workspace, shared rules, local Postgres, migrations, health checks, database in CI | M | Existing tests pass; migrations run from empty |
+| 0 — Foundation ✅ | workspace, shared rules, local Postgres, migrations, health checks, database in CI | M | Existing tests pass; migrations run from empty |
 | 1 — Auth | sign-up, verification, reset, sessions, rate limits, proxy check | L | Every row of the Better Auth table is a passing test |
 | 2 — Profiles | drafts, publish, browse, suggestions, content | L | Invalid profiles rejected; no private field in a public response |
 | 3 — Messages | conversations, scam flags, report, block | L | Every endpoint has a "someone else's data" test |

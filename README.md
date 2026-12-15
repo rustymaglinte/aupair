@@ -2,7 +2,7 @@
 
 A Filipino-first site that connects au pairs with host families. Live at https://rustymaglinte.com/aupaircentral/.
 
-This is currently a front-end only React app. Accounts, profiles and messages are a **demo saved in the browser**: they work end to end, but nothing reaches a server until a backend replaces the modules in `src/api/` (see [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md)). See [`docs/PLAN.md`](docs/PLAN.md) for the roadmap and [`docs/VERIFY.md`](docs/VERIFY.md) for what must be checked before launch.
+The app still runs as a front-end demo. Accounts, profiles and messages are a **demo saved in the browser**: they work end to end, but nothing reaches a server until the backend replaces the modules in `src/api/` (see [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md)). The backend is being built in `server/` (see [`docs/BACKEND_PLAN.md`](docs/BACKEND_PLAN.md)). See [`docs/PLAN.md`](docs/PLAN.md) for the roadmap and [`docs/VERIFY.md`](docs/VERIFY.md) for what must be checked before launch.
 
 ## Stack
 
@@ -13,6 +13,7 @@ This is currently a front-end only React app. Accounts, profiles and messages ar
 - Radix UI primitives (unstyled) for accessible dialogs, tabs, accordions and toasts
 - `react-i18next` for English / Filipino
 - Vitest + React Testing Library, Playwright for end-to-end tests
+- Server: Express 5, Kysely and Postgres 18
 
 Requires Node 22.22.2 or newer (`.nvmrc` pins the version CI uses).
 
@@ -30,6 +31,29 @@ npm run preview
 ```
 
 In development, **http://localhost:5173/aupaircentral/styleguide** shows every design token and UI component. It is left out of production builds.
+
+### Server
+
+Needs Docker for Postgres. The server reads its settings from the environment, or from `server/.env` (git-ignored) if you create one:
+
+| Variable | Used by | Local value |
+|---|---|---|
+| `NODE_ENV` | server | `development` (unset means production) |
+| `DATABASE_URL` | server | `postgres://aupair_api:aupair@127.0.0.1:54329/aupair` |
+| `MIGRATION_DATABASE_URL` | migrations | `postgres://postgres:postgres@127.0.0.1:54329/aupair` |
+| `PORT` | server | `3000` (the default, and where Vite's proxy looks) |
+| `HOST` | server | optional: `127.0.0.1` in development, every interface in production |
+| `LOG_LEVEL` | server | `info` (the default) |
+
+```bash
+npm run db:up        # Postgres 18 on 127.0.0.1:54329
+npm run db:migrate   # needs MIGRATION_DATABASE_URL
+npm run dev:server   # needs DATABASE_URL; http://localhost:5173/aupaircentral/api/health through Vite
+npm run test:server  # needs db:up; creates and drops its own databases
+npm run db:down      # stops Postgres and keeps its data
+```
+
+The server connects as a role that can't change the schema. Schema changes are SQL files in [`server/src/db/migrations/`](server/src/db/migrations/README.md).
 
 ### First-time Playwright setup
 
@@ -93,6 +117,10 @@ src/
   config.js        site-wide settings
 shared/            @aupair/shared: rules used by browser and server (country rules, offer
                    check, scam check, profile model, search, validation, money and dates)
+server/            @aupair/server: Express app
+  src/             config, logger, app, middleware/, modules/, db/ (migrations)
+  test/            server tests (need Postgres)
+  dev/             local database setup
 public/            favicon, touch icon, social preview image
 scripts/           sitemap.xml generator (runs during the build)
 tests/
@@ -103,4 +131,5 @@ docs/
   VERIFY.md        pre-launch checklist
   API_CONTRACT.md  what a real backend must provide
   DEPLOY.md        build, upload and server setup
+  BACKEND_PLAN.md  backend decisions and phases
 ```
