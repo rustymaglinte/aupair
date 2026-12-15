@@ -16,6 +16,7 @@ import {
 import { AU_PAIR_LANGUAGES, KID_GROUPS, REGIONS } from '../../features/browse/browse';
 import { familyOfferResult } from '../../components/profiles/profileUtils';
 import { formatMonth } from '../../utils/currency';
+import LoadError from '../../components/LoadError';
 import PageHeader from '../../components/PageHeader';
 import AuPairCard from '../../components/profiles/AuPairCard';
 import FamilyCard from '../../components/profiles/FamilyCard';
@@ -106,7 +107,14 @@ const Builder = ({ user, initial, wasPublished, countries }) => {
     const incomplete = firstIncompleteStep(values);
     if (incomplete !== 'review') { goTo(incomplete); return; }
     setBusy(true);
-    const saved = await publishProfile(normalizeProfile(values));
+    let saved;
+    try {
+      saved = await publishProfile(normalizeProfile(values));
+    } catch {
+      setBusy(false);
+      toast({ title: t('publishFailed'), tone: 'danger' });
+      return;
+    }
     setBusy(false);
     setPublished(true);
     toast({ title: t('published'), tone: 'success' });
@@ -397,7 +405,7 @@ const ProfileBuilder = () => {
   const { user } = useSession();
   const [params] = useSearchParams();
   const mine = useApi((signal) => getMyProfile({ signal }), [user.id]);
-  const { data: countries } = useApi((signal) => getCountries({ signal }), []);
+  const { data: countries, error: countriesError, reload: reloadCountries } = useApi((signal) => getCountries({ signal }), []);
   const empty = user.role === 'family' ? emptyFamily(user) : emptyAuPair(user);
 
   return (
@@ -405,7 +413,9 @@ const ProfileBuilder = () => {
       <PageHeader eyebrow={t('eyebrow')} title={t('heading')} intro={t('intro')} />
       <div className={`container ${styles.page}`}>
         {params.get('welcome') && <p className={styles.welcome}>{t('welcome', { name: user.firstName })}</p>}
-        {!mine.data || !countries ? (
+        {(mine.error && !mine.data) || (countriesError && !countries) ? (
+          <LoadError onRetry={() => { mine.reload(); reloadCountries(); }} />
+        ) : !mine.data || !countries ? (
           <Skeleton shape="rect" height="24rem" />
         ) : (
           <Builder

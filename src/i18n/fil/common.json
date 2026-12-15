@@ -76,5 +76,9 @@
     "reload": "I-reload ang pahina"
   },
   "loading": "Naglo-load…",
-  "skipToContent": "Lumaktaw sa pangunahing nilalaman"
+  "skipToContent": "Lumaktaw sa pangunahing nilalaman",
+  "loadError": {
+    "text": "Hindi namin ito ma-load. Tingnan ang iyong koneksyon at subukan ulit.",
+    "retry": "Subukan ulit"
+  }
 }

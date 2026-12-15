@@ -11,6 +11,7 @@ import PageHeader from '../../components/PageHeader';
 import StatusBadge from '../../components/StatusBadge';
 import NotFound from '../../components/NotFound';
 import { formatDate } from '../../utils/currency';
+import LoadError from '../../components/LoadError';
 import CountryFacts from './CountryFacts';
 import OfferChecker from './OfferChecker';
 import styles from './CountryDetail.module.css';
@@ -30,7 +31,7 @@ const ExternalLink = ({ href, children }) => {
 
 const CountryDetail = () => {
   const { slug } = useParams();
-  const { t, i18n } = useTranslation('countries');
+  const { t, i18n } = useTranslation(['countries', 'common']);
   const lang = i18n.resolvedLanguage;
   const country = useApi((signal) => getCountry(slug, { signal }), [slug]);
   const rates = useApi((signal) => getExchangeRates({ signal }), []);
@@ -44,14 +45,16 @@ const CountryDetail = () => {
 
   return (
     <>
-      <PageHeader eyebrow={t('detail.eyebrow')} title={name} />
+      <PageHeader eyebrow={t('detail.eyebrow')} title={country.error ? t('common:error.heading') : name} />
 
       <div className={`container ${styles.page}`}>
         <Link to="/countries" className={styles.back}>
           <FontAwesomeIcon icon={faArrowLeft} aria-hidden="true" /> {t('detail.back')}
         </Link>
 
-        {!data ? (
+        {country.error ? (
+          <LoadError onRetry={country.reload} />
+        ) : !data ? (
           <div className={styles.loading} aria-busy="true">
             <Skeleton shape="rect" height="5rem" />
             <Skeleton shape="rect" height="12rem" />

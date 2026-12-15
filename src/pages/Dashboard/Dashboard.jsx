@@ -16,6 +16,7 @@ import { completeness, normalizeProfile } from '../../features/profile/profileMo
 import { journeySteps } from '../../data/journey';
 import { auPairName } from '../../components/profiles/profileUtils';
 import OfferBadge from '../../components/profiles/OfferBadge';
+import LoadError from '../../components/LoadError';
 import PageHeader from '../../components/PageHeader';
 import styles from './Dashboard.module.css';
 
@@ -43,7 +44,7 @@ const Dashboard = () => {
   const { count: savedCount } = useShortlist();
   const [journey] = useStoredState('apc-journey', { destination: '', done: {} });
   const mine = useApi((signal) => getMyProfile({ signal }), [user.id]);
-  const { data: countries } = useApi((signal) => getCountries({ signal }), []);
+  const { data: countries, error: countriesError, reload: reloadCountries } = useApi((signal) => getCountries({ signal }), []);
 
   const profile = mine.data ? (mine.data.draft ?? mine.data.published) : null;
   const normalized = profile ? normalizeProfile({ ...profile, role: user.role }) : null;
@@ -63,7 +64,9 @@ const Dashboard = () => {
     <>
       <PageHeader eyebrow={t('dashboard.eyebrow')} title={t('dashboard.heading', { name: user.firstName })} intro={t('dashboard.intro')} />
       <div className={`container ${styles.page}`}>
-        {!mine.data ? (
+        {(mine.error && !mine.data) || (countriesError && !countries) ? (
+          <LoadError onRetry={() => { mine.reload(); reloadCountries(); }} />
+        ) : !mine.data || !countries ? (
           <div className={styles.grid}>{[1, 2, 3, 4].map((i) => <Skeleton key={i} shape="rect" height="12rem" />)}</div>
         ) : (
           <div className={styles.grid}>
@@ -123,7 +126,11 @@ const Dashboard = () => {
                 {isAuPair ? t('dashboard.suggestions.titleAuPair') : t('dashboard.suggestions.titleFamily')}
               </h2>
               <p className={styles.muted}>{isAuPair ? t('dashboard.suggestions.basedOnAuPair') : t('dashboard.suggestions.basedOnFamily')}</p>
-              {suggestions.data?.length ? (
+              {suggestions.error ? (
+                <LoadError onRetry={suggestions.reload} />
+              ) : suggestions.loading && !suggestions.data?.length ? (
+                <Skeleton shape="rect" height="4rem" />
+              ) : suggestions.data?.length ? (
                 <ul className={styles.suggestions}>
                   {suggestions.data.map((item) => (
                     <li key={item.id}>

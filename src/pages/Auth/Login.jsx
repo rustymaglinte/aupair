@@ -38,7 +38,7 @@ const Login = () => {
     } catch (err) {
       setBusy(false);
       if (err?.status === 401) setErrors({ email: 'errors.noAccount' });
-      else throw err;
+      else setErrors({ form: 'errors.failed' });
     }
   };
 
@@ -57,6 +57,7 @@ const Login = () => {
         <Field label={t('login.password')} error={errorText('password')}>
           <Input type="password" name="password" autoComplete="current-password" value={values.password} onChange={handleChange} />
         </Field>
+        {errors.form && <p className={styles.roleError} role="alert">{errorText('form')}</p>}
         <Button type="submit" size="lg" fullWidth loading={busy}>{t('login.submit')}</Button>
       </form>
       <p className={styles.switch}>

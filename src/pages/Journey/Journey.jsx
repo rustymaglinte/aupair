@@ -11,6 +11,7 @@ import { useApi } from '../../hooks/useApi';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { useStoredState } from '../../hooks/useStoredState';
 import { journeySteps } from '../../data/journey';
+import LoadError from '../../components/LoadError';
 import PageHeader from '../../components/PageHeader';
 import styles from './Journey.module.css';
 
@@ -36,7 +37,7 @@ const Journey = () => {
   usePageMeta(t('title'), t('metaDescription'));
 
   const [progress, setProgress] = useStoredState(STORAGE_KEY, EMPTY);
-  const { data: countries } = useApi((signal) => getCountries({ signal }), []);
+  const { data: countries, error: countriesError, reload: reloadCountries } = useApi((signal) => getCountries({ signal }), []);
   const destination = countries?.find((c) => c.slug === progress.destination);
   const countryName = destination ? (destination.name[lang] ?? destination.name.en) : '';
 
@@ -95,6 +96,7 @@ const Journey = () => {
           </div>
         </section>
 
+        {countriesError && <LoadError onRetry={reloadCountries} />}
         {destination && CLOSED.includes(destination.statusForFilipinos) && (
           <div className={styles.closed} role="alert">
             <FontAwesomeIcon icon={faTriangleExclamation} aria-hidden="true" />

@@ -48,8 +48,8 @@ const AuPairs = () => {
       sorts={AU_PAIR_SORTS.map((s) => ({ value: s, label: t(`sort.${s}`) }))}
       results={results.loading && !results.data ? undefined : results.data}
       loading={results.loading}
-      error={results.error}
-      onRetry={results.reload}
+      error={results.error ?? countries.error}
+      onRetry={() => { results.reload(); countries.reload(); }}
       renderItem={(profile, layout) => <AuPairCard profile={profile} layout={layout} />}
     />
   );

@@ -66,7 +66,7 @@ const Register = () => {
     } catch (err) {
       setBusy(false);
       if (err?.status === 409) setErrors({ email: 'errors.emailTaken' });
-      else throw err;
+      else setErrors({ form: 'errors.failed' });
     }
   };
 
@@ -140,6 +140,7 @@ const Register = () => {
             <Field label={t('register.confirmPassword')} error={errorText('confirmPassword')}>
               <Input type="password" name="confirmPassword" autoComplete="new-password" value={values.confirmPassword} onChange={handleChange} />
             </Field>
+            {errors.form && <p className={styles.roleError} role="alert">{errorText('form')}</p>}
             <Button type="submit" size="lg" fullWidth loading={busy}>{t('register.submit')}</Button>
           </form>
         </>

@@ -10,6 +10,7 @@ import { usePageMeta } from '../../hooks/usePageMeta';
 import { conversationRisks, detectRisks } from '../../features/messages/safetyCheck';
 import { cx } from '../../ui/cx';
 import { formatTimestampDate } from '../../utils/currency';
+import LoadError from '../../components/LoadError';
 import PageHeader from '../../components/PageHeader';
 import styles from './Messages.module.css';
 
@@ -17,8 +18,9 @@ const MAX_LENGTH = 2000;
 const profilePath = (person) => (person.id ? `/${person.role === 'aupair' ? 'au-pairs' : 'families'}/${person.id}` : null);
 const avatarName = (name) => name.replace(/^The /, '').replace(/\(.*\)/, '').trim();
 
-const ConversationList = ({ conversations, activeId }) => {
+const ConversationList = ({ conversations, error, onRetry, activeId }) => {
   const { t } = useTranslation('account');
+  if (error) return <LoadError onRetry={onRetry} />;
   if (!conversations) return <Skeleton shape="rect" height="10rem" />;
   if (conversations.length === 0) return <p className={styles.muted}>{t('messages.empty')}</p>;
   return (
@@ -51,7 +53,7 @@ const Thread = ({ id, onSent }) => {
   const lang = i18n.resolvedLanguage;
   const toast = useToast();
   const [sentCount, setSentCount] = useState(0);
-  const { data: convo, error } = useApi((signal) => getConversation(id, { signal }), [id, sentCount]);
+  const { data: convo, error, reload } = useApi((signal) => getConversation(id, { signal }), [id, sentCount]);
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
   const endRef = useRef(null);
@@ -59,6 +61,7 @@ const Thread = ({ id, onSent }) => {
   useEffect(() => { endRef.current?.scrollIntoView({ block: 'end' }); }, [convo?.messages.length]);
 
   if (error?.status === 404) return <p className={styles.muted}>{t('common:notFound.text')}</p>;
+  if (error && !convo) return <LoadError onRetry={reload} />;
   if (!convo) return <Skeleton shape="rect" height="16rem" />;
 
   const risks = conversationRisks(convo.messages);
@@ -118,6 +121,7 @@ const Thread = ({ id, onSent }) => {
 
       <form className={styles.composer} onSubmit={handleSend}>
         {draftRisks.length > 0 && <p className={styles.composeWarning} role="status">{t('messages.safety.composing')}</p>}
+        {error && <LoadError onRetry={reload} />}
         {draft.length > MAX_LENGTH && <p className={styles.composeWarning} role="status">{t('messages.composer.tooLong', { max: MAX_LENGTH })}</p>}
         <div className={styles.composeRow}>
           <label htmlFor="message-draft" className="visually-hidden">{t('messages.composer.label')}</label>
@@ -141,7 +145,7 @@ const Messages = () => {
   usePageMeta(t('messages.title'));
   // Bumped after opening or sending, so unread counts and ordering refresh.
   const [version, setVersion] = useState(0);
-  const { data: conversations } = useApi((signal) => getConversations({ signal }), [id, version]);
+  const { data: conversations, error, reload } = useApi((signal) => getConversations({ signal }), [id, version]);
 
   return (
     <>
@@ -149,7 +153,7 @@ const Messages = () => {
       <div className={`container ${styles.page}`}>
         <div className={cx(styles.layout, id && styles.hasThread)}>
           <nav className={styles.sidebar} aria-label={t('messages.listLabel')}>
-            <ConversationList conversations={conversations} activeId={id} />
+            <ConversationList conversations={conversations} error={error} onRetry={reload} activeId={id} />
           </nav>
           <div className={styles.main}>
             {id ? <Thread key={id} id={id} onSent={() => setVersion((v) => v + 1)} /> : <p className={styles.choose}>{t('messages.choose')}</p>}

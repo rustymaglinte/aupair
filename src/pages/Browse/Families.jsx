@@ -40,8 +40,8 @@ const Families = () => {
       sorts={FAMILY_SORTS.map((s) => ({ value: s, label: t(`sort.${s}`) }))}
       results={results.loading && !results.data ? undefined : results.data}
       loading={results.loading}
-      error={results.error}
-      onRetry={results.reload}
+      error={results.error ?? countries.error}
+      onRetry={() => { results.reload(); countries.reload(); }}
       renderItem={(family, layout) => <FamilyCard family={family} country={countryOf(family.country)} layout={layout} />}
     />
   );

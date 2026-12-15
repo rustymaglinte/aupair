@@ -3,23 +3,26 @@ import { useTranslation } from 'react-i18next';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowLeft } from '@fortawesome/free-solid-svg-icons';
 import { Avatar, Badge, Card, Skeleton } from '../../ui';
+import LoadError from '../../components/LoadError';
 import PageHeader from '../../components/PageHeader';
 import styles from './Profile.module.css';
 
 /** Shared frame for au pair and family profile pages. */
-const ProfileLayout = ({ eyebrow, name, avatarName, subtitle, backTo, loading, isSample, actions, children }) => {
-  const { t } = useTranslation(['browse', 'profile']);
+const ProfileLayout = ({ eyebrow, name, avatarName, subtitle, backTo, loading, error, onRetry, isSample, actions, children }) => {
+  const { t } = useTranslation(['browse', 'profile', 'common']);
   // Cards pass the list they came from (including filters); fall back to the plain list.
   const { state } = useLocation();
   const back = typeof state?.from === 'string' && state.from.startsWith('/') ? state.from : backTo;
   return (
     <>
-      <PageHeader eyebrow={eyebrow} title={name} intro={subtitle} />
+      <PageHeader eyebrow={eyebrow} title={error ? t('common:error.heading') : name} intro={subtitle} />
       <div className={`container ${styles.page}`}>
         <Link to={back} className={styles.back}>
           <FontAwesomeIcon icon={faArrowLeft} aria-hidden="true" /> {t('profile.back')}
         </Link>
-        {loading ? (
+        {error ? (
+          <LoadError onRetry={onRetry} />
+        ) : loading ? (
           <div className={styles.loading} aria-busy="true">
             <Skeleton shape="rect" height="10rem" />
             <Skeleton shape="rect" height="16rem" />

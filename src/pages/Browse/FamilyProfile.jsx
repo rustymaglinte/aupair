@@ -24,8 +24,8 @@ const FamilyProfile = () => {
   const { t, i18n } = useTranslation(['browse', 'profile', 'countries']);
   const lang = i18n.resolvedLanguage;
   const childrenAges = useChildrenAges();
-  const { data: f, error } = useApi((signal) => getFamily(id, { signal }), [id]);
-  const { data: countries } = useApi((signal) => getCountries({ signal }), []);
+  const { data: f, error, reload } = useApi((signal) => getFamily(id, { signal }), [id]);
+  const { data: countries, error: countriesError, reload: reloadCountries } = useApi((signal) => getCountries({ signal }), []);
   const { data: rates } = useApi((signal) => getExchangeRates({ signal }), []);
   usePageMeta(f?.name ?? t('families.title'), f?.bio);
 
@@ -45,6 +45,8 @@ const FamilyProfile = () => {
       subtitle={f && countryName ? `${f.city}, ${countryName}` : undefined}
       backTo="/families"
       loading={!f || !countries}
+      error={error ?? countriesError}
+      onRetry={() => { reload(); reloadCountries(); }}
       isSample={f?.isSample !== false}
       actions={f && (
         <>

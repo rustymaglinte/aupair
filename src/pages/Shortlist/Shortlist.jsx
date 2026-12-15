@@ -2,12 +2,13 @@ import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faHeart } from '@fortawesome/free-solid-svg-icons';
-import { Button, EmptyState } from '../../ui';
+import { Button, EmptyState, Skeleton } from '../../ui';
 import { getProfilesByIds } from '../../api/profiles';
 import { getCountries } from '../../api/countries';
 import { useApi } from '../../hooks/useApi';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { useShortlist } from '../../features/shortlist/shortlistContext';
+import LoadError from '../../components/LoadError';
 import PageHeader from '../../components/PageHeader';
 import AuPairCard from '../../components/profiles/AuPairCard';
 import FamilyCard from '../../components/profiles/FamilyCard';
@@ -17,8 +18,8 @@ const Shortlist = () => {
   const { t } = useTranslation('browse');
   usePageMeta(t('shortlist.title'), t('shortlist.metaDescription'));
   const { items, count } = useShortlist();
-  const { data } = useApi((signal) => getProfilesByIds(items, { signal }), [items]);
-  const { data: countries } = useApi((signal) => getCountries({ signal }), []);
+  const { data, error, reload } = useApi((signal) => getProfilesByIds(items, { signal }), [items]);
+  const { data: countries, error: countriesError, reload: reloadCountries } = useApi((signal) => getCountries({ signal }), []);
   const countryOf = (slug) => countries?.find((c) => c.slug === slug);
 
   // Show cards from the last fetch, minus anything just unsaved (no flicker while refetching).
@@ -42,6 +43,10 @@ const Shortlist = () => {
               </div>
             )}
           />
+        ) : error || countriesError ? (
+          <LoadError onRetry={() => { reload(); reloadCountries(); }} />
+        ) : !data ? (
+          <Skeleton shape="rect" height="16rem" />
         ) : (
           [['aupairs', aupairs], ['families', families]].map(([type, list]) => list.length > 0 && (
             <section key={type} className={styles.group} aria-labelledby={`saved-${type}`}>

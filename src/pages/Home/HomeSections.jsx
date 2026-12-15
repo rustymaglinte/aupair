@@ -11,6 +11,7 @@ import { getStories } from '../../api/stories';
 import StoryCard from '../Stories/StoryCard';
 import { useApi } from '../../hooks/useApi';
 import Section from '../../components/Section';
+import LoadError from '../../components/LoadError';
 import Reveal from '../../components/Reveal';
 import StepsTabs from '../../components/StepsTabs';
 import FaqList from '../../components/FaqList';
@@ -136,7 +137,7 @@ export const SafetySection = () => {
 export const StoriesSection = () => {
   const { t, i18n } = useTranslation('home');
   const lang = i18n.resolvedLanguage;
-  const { data: stories } = useApi((signal) => getStories({}, { signal }), []);
+  const { data: stories, error, reload } = useApi((signal) => getStories({}, { signal }), []);
   const { data: countries } = useApi((signal) => getCountries({ signal }), []);
   const nameOf = (slug) => {
     const c = countries?.find((x) => x.slug === slug);
@@ -145,6 +146,7 @@ export const StoriesSection = () => {
 
   return (
     <Section tone="subtle" eyebrow={t('stories.eyebrow')} title={t('stories.title')} intro={t('stories.intro')}>
+      {error && <LoadError onRetry={reload} />}
       <ul className={styles.stories}>
         {(stories ?? []).slice(0, 3).map((story, i) => (
           <Reveal as="li" key={story.id} delay={i * 80} className={styles.storyItem}>

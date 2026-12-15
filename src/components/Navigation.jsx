@@ -6,7 +6,7 @@ import { cx } from '../ui/cx';
 import LanguageSwitch from './LanguageSwitch';
 import NavGroup from './NavGroup';
 import ShortlistLink from './ShortlistLink';
-import { Avatar } from '../ui';
+import { Avatar, useToast } from '../ui';
 import { useSession } from '../features/session/sessionContext';
 import styles from './Navigation.module.css';
 
@@ -55,12 +55,17 @@ const NavLinks = ({ className, onNavigate, mobile = false }) => {
   const { t } = useTranslation();
   const { user, signOut } = useSession();
   const navigate = useNavigate();
+  const toast = useToast();
   // Leave the current page first: if it requires an account, signing out while
   // still on it would bounce to the sign-in page instead of home.
   const handleSignOut = async () => {
     onNavigate?.();
     navigate('/');
-    await signOut();
+    try {
+      await signOut();
+    } catch {
+      toast({ title: t('error.heading'), tone: 'danger' });
+    }
   };
 
   const accountItems = ACCOUNT_ITEMS.map((item) => ({ to: item.to, label: t(item.labelKey) }));

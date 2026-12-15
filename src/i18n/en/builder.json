@@ -98,5 +98,6 @@
     "pocketMoney": "Enter the pocket money you'll pay.",
     "hours": "Enter the weekly hours.",
     "startDate": "Choose a start month."
-  }
+  },
+  "publishFailed": "Your profile couldn't be published. Try again."
 }

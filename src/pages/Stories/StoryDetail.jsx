@@ -7,15 +7,16 @@ import { getStory } from '../../api/stories';
 import { getCountries } from '../../api/countries';
 import { useApi } from '../../hooks/useApi';
 import { usePageMeta } from '../../hooks/usePageMeta';
+import LoadError from '../../components/LoadError';
 import PageHeader from '../../components/PageHeader';
 import NotFound from '../../components/NotFound';
 import styles from './Stories.module.css';
 
 const StoryDetail = () => {
   const { id } = useParams();
-  const { t, i18n } = useTranslation(['browse', 'profile']);
+  const { t, i18n } = useTranslation(['browse', 'profile', 'common']);
   const lang = i18n.resolvedLanguage;
-  const { data: story, error } = useApi((signal) => getStory(id, { signal }), [id]);
+  const { data: story, error, reload } = useApi((signal) => getStory(id, { signal }), [id]);
   const { data: countries } = useApi((signal) => getCountries({ signal }), []);
   usePageMeta(story?.title ?? t('stories.title'), story?.excerpt);
 
@@ -26,12 +27,14 @@ const StoryDetail = () => {
 
   return (
     <>
-      <PageHeader eyebrow={t('stories.eyebrow')} title={story && <span lang={story.lang}>{story.title}</span>} />
+      <PageHeader eyebrow={t('stories.eyebrow')} title={error ? t('common:error.heading') : story && <span lang={story.lang}>{story.title}</span>} />
       <div className={`container-narrow ${styles.detail}`}>
         <Link to="/stories" className={styles.back}>
           <FontAwesomeIcon icon={faArrowLeft} aria-hidden="true" /> {t('stories.back')}
         </Link>
-        {!story ? (
+        {error ? (
+          <LoadError onRetry={reload} />
+        ) : !story ? (
           <Skeleton shape="rect" height="14rem" />
         ) : (
           <article>

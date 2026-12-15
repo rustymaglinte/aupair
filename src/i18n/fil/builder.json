@@ -98,5 +98,6 @@
     "pocketMoney": "Ilagay ang pocket money na ibabayad ninyo.",
     "hours": "Ilagay ang oras kada linggo.",
     "startDate": "Pumili ng buwan ng pagsisimula."
-  }
+  },
+  "publishFailed": "Hindi nai-publish ang iyong profile. Subukan ulit."
 }

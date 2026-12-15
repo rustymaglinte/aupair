@@ -21,7 +21,7 @@ const AuPairProfile = () => {
   const { id } = useParams();
   const { t, i18n } = useTranslation(['browse', 'profile']);
   const lang = i18n.resolvedLanguage;
-  const { data: p, error } = useApi((signal) => getAuPair(id, { signal }), [id]);
+  const { data: p, error, reload } = useApi((signal) => getAuPair(id, { signal }), [id]);
   const { data: countries } = useApi((signal) => getCountries({ signal }), []);
   const name = p ? auPairName(p) : '';
   usePageMeta(name ? `${name}, ${p.age}` : t('aupairs.title'), p?.bio);
@@ -41,6 +41,8 @@ const AuPairProfile = () => {
       subtitle={p ? t('card.from', { place: `${p.province}, ${t(`profile:regions.${p.region}`)}` }) : undefined}
       backTo="/au-pairs"
       loading={!p}
+      error={error}
+      onRetry={reload}
       isSample={p?.isSample !== false}
       actions={p && (
         <>

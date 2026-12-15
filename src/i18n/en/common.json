@@ -76,5 +76,9 @@
     "reload": "Reload the page"
   },
   "loading": "Loading…",
-  "skipToContent": "Skip to main content"
+  "skipToContent": "Skip to main content",
+  "loadError": {
+    "text": "We couldn't load this. Check your connection and try again.",
+    "retry": "Try again"
+  }
 }
