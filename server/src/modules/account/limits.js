@@ -1,5 +1,6 @@
 const MINUTE = 60;
 const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
 
 /*
  * The password is asked for again before anything that would hand over the account. Only
@@ -19,4 +20,5 @@ export const LIMITS = {
   changeEmailMailbox: { max: 15, seconds: HOUR },
   confirmEmailChangeIp: { max: 200, seconds: 10 * MINUTE },
   confirmEmailChangeUser: { max: 10, seconds: 10 * MINUTE },
+  exportUser: { max: 5, seconds: DAY },
 };

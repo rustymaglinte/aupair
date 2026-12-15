@@ -1,7 +1,8 @@
+import { randomUUID } from 'node:crypto';
 import { sql } from 'kysely';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest';
 import { member, startAuthApp } from './authHarness.js';
-import { as } from './messagesHarness.js';
+import { as, publishedMember, start } from './messagesHarness.js';
 import { createTestDatabase } from './testDatabase.js';
 
 let database;
@@ -244,5 +245,63 @@ describe('changing the email', () => {
     await confirm(await app.tokenFor(newEmail), maria.password);
     expect(app.allLogs()).not.toContain(newEmail);
     expect(app.allLogs()).not.toContain(maria.email);
+  });
+});
+
+describe('exporting the data', () => {
+  const download = (who, password, headers = as(who)) => who.browser.post('/me/export', { password }, headers);
+  const send = (who, id, text) => who.browser.post(`/me/conversations/${id}/messages`, { text, clientId: randomUUID() }, as(who));
+
+  asksForThePassword(download, async () => 'nothing to change');
+
+  it('holds everything of theirs, and nothing of anyone else', async () => {
+    const maria = await publishedMember(app, 'aupair', { firstName: 'Maria', lastName: 'Dalisay' });
+    const family = await publishedMember(app, 'family', { lastName: 'Lindqvist' });
+    const ana = await publishedMember(app, 'aupair', { firstName: 'Ana', lastName: 'Quimpo' });
+    await maria.browser.put('/me/profile/draft', { draft: { bio: 'Draft words only Maria wrote' }, editor: { id: randomUUID(), seq: 1 } }, as(maria));
+
+    const { id } = (await start(family, maria)).body;
+    await send(family, id, 'Welcome Maria, received-message-text');
+    await send(maria, id, 'Thank you, sent-message-text');
+    const { id: withAna } = (await start(ana, maria)).body;
+    await send(ana, withAna, 'Hello from Ana');
+    await maria.browser.post(`/me/conversations/${id}/report`, { reason: 'other', details: 'report-maria-made' }, as(maria));
+    await database.owner.updateTable('report').set({ resolution: 'moderator-note-secret' }).where('reporter_id', '=', maria.user.id).execute();
+    await family.browser.post(`/me/conversations/${id}/report`, { reason: 'fake', details: 'report-about-maria' }, as(family));
+    await maria.browser.put(`/me/conversations/${id}/block`, {}, as(maria));
+    await ana.browser.put(`/me/conversations/${withAna}/block`, {}, as(ana));
+
+    const response = await download(maria, maria.password);
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-disposition')).toBe('attachment; filename="aupair-central-data.json"');
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    const data = response.body;
+    expect(data.account).toMatchObject({ id: maria.user.id, role: 'aupair', firstName: 'Maria', lastName: 'Dalisay', email: maria.email, adultConfirmedAt: expect.any(String), createdAt: expect.any(String) });
+    expect(data.profile.draft).toMatchObject({ bio: 'Draft words only Maria wrote' });
+    expect(data.profile.published).toMatchObject({ bio: expect.stringContaining('cousins') });
+    const thread = data.conversations.find((c) => c.with === 'The Lindqvist family');
+    expect(thread.messages).toEqual([
+      { from: 'them', text: 'Welcome Maria, received-message-text', erased: false, at: expect.any(String) },
+      { from: 'me', text: 'Thank you, sent-message-text', erased: false, at: expect.any(String) },
+    ]);
+    expect(data.blocks).toEqual([{ name: 'The Lindqvist family', at: expect.any(String) }]);
+    expect(data.reportsMade).toEqual([{ reason: 'other', details: 'report-maria-made', at: expect.any(String), status: 'open' }]);
+    expect(data.sessions[0]).toEqual({ createdAt: expect.any(String), expiresAt: expect.any(String), ipAddress: expect.any(String), userAgent: 'node' });
+
+    const raw = JSON.stringify(data);
+    const hash = await hashOf(maria);
+    const tokens = (await database.app.selectFrom('session').select('token').where('userId', '=', maria.user.id).execute()).map((row) => row.token);
+    for (const absent of [hash, ...tokens, family.email, family.user.id, family.profileId, ana.email, ana.user.id, 'Quimpo',
+      'moderator-note-secret', 'report-about-maria', 'evidence', 'password', 'token']) {
+      expect(raw).not.toContain(absent);
+    }
+    // Ana blocked Maria: the thread is there (it is Maria's too), but not the block.
+    expect(data.blocks.map((b) => b.name)).not.toContain('Ana Q.');
+  });
+
+  it('allows 5 a day', async () => {
+    const maria = await member(app);
+    for (let i = 0; i < 5; i += 1) expect((await download(maria, maria.password)).status).toBe(200);
+    expect((await download(maria, maria.password)).status).toBe(429);
   });
 });

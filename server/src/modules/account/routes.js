@@ -4,11 +4,12 @@ import { HttpError } from '../../middleware/errors.js';
 import { ipBlockKey, ipKey } from '../../middleware/rateLimit.js';
 import { parse } from '../../middleware/validate.js';
 import { authHeaders, passOnCookies, requireUser } from '../auth/session.js';
+import { exportData } from './export.js';
 import { LIMITS } from './limits.js';
 import { schemas } from './schemas.js';
 
 /** The member's own account. Each change that could hand it over asks for the password again. */
-export function accountRouter({ auth, service, withPassword, devices, work, limiter, minResponseMs }) {
+export function accountRouter({ auth, db, service, withPassword, devices, work, limiter, minResponseMs }) {
   const router = Router();
   const signedIn = requireUser(auth);
 
@@ -45,6 +46,18 @@ export function accountRouter({ auth, service, withPassword, devices, work, limi
       place.release();
     }
     res.status(202).json({ status: 'check_email' });
+  });
+
+  // A POST, so a link or an image can't start a download.
+  router.post('/me/export', signedIn, async (req, res) => {
+    parse(schemas.noQuery, req.query);
+    const { password } = parse(schemas.passwordOnly, req.body);
+    const data = await withPassword(req, password, () => exportData(db, req.user), {
+      limits: [[['exportUser', req.user.id], LIMITS.exportUser]],
+    });
+    res.set('Content-Disposition', 'attachment; filename="aupair-central-data.json"');
+    res.set('Cache-Control', 'no-store');
+    res.json(data);
   });
 
   // No session: the link may be opened in another browser. The password stands in for it.

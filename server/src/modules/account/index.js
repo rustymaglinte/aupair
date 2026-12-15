@@ -12,5 +12,5 @@ export function createAccountModule({ db, authModule, secret, mail, logger }) {
   const limiter = createRateLimiter({ db, secret });
   const withPassword = createReauth({ auth, db, limiter, work });
   const service = createAccountService({ auth, db, mail, authService, limiter, logger });
-  return { router: accountRouter({ auth, service, withPassword, devices, work, limiter, minResponseMs }) };
+  return { router: accountRouter({ auth, db, service, withPassword, devices, work, limiter, minResponseMs }) };
 }

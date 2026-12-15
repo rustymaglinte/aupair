@@ -7,4 +7,5 @@ export const schemas = {
     .refine((body) => body.password !== body.newPassword, { path: ['newPassword'], message: 'must differ' }),
   changeEmail: z.strictObject({ password, newEmail: email }),
   confirmEmailChange: z.strictObject({ token, password }),
+  passwordOnly: z.strictObject({ password }),
 };
