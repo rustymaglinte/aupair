@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -6,6 +6,7 @@ import { faCircleCheck, faCircleExclamation, faVideo } from '@fortawesome/free-s
 import { Button, Card, Checkbox, Field, FieldGroup, Input, Select, Skeleton, Tag, Textarea, useToast } from '../../ui';
 import { getMyProfile, publishProfile, saveDraft } from '../../api/myProfile';
 import { getCountries } from '../../api/countries';
+import { useAutosave } from '../../hooks/useAutosave';
 import { useApi } from '../../hooks/useApi';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { upcomingMonths } from '../../hooks/useUrlFilters';
@@ -55,13 +56,25 @@ const Builder = ({ user, initial, wasPublished, countries }) => {
 
   const [values, setValues] = useState(initial);
   const [errors, setErrors] = useState({});
-  const [saveState, setSaveState] = useState(null);
   const [published, setPublished] = useState(wasPublished);
+  const { beforeSignOut } = useSession();
+  // Is the form still on screen, and what does it hold? For work that finishes later.
+  const live = useRef({ mounted: true, values, step });
+  const save = useCallback((draft) => saveDraft(draft, { userId: user.id }).catch((error) => {
+    // On screen the status line says so; after leaving, only a toast can.
+    if (!live.current.mounted) toast({ title: t('status.error'), tone: 'danger' });
+    throw error;
+  }), [user.id, toast, t]);
+  useEffect(() => { Object.assign(live.current, { values, step }); }, [values, step]);
+  useEffect(() => {
+    const now = live.current;
+    now.mounted = true;
+    return () => { now.mounted = false; };
+  }, []);
+  const { state: saveState, flush } = useAutosave(values, save);
   const [busy, setBusy] = useState(false);
   const formRef = useRef(null);
   const headingRef = useRef(null);
-  // What was last saved, so autosave runs only after real changes (also under StrictMode).
-  const lastSaved = useRef(JSON.stringify(initial));
   // Bumped when a step fails validation; an effect then focuses the first problem.
   const [focusRequest, setFocusRequest] = useState(0);
 
@@ -70,22 +83,11 @@ const Builder = ({ user, initial, wasPublished, countries }) => {
     formRef.current?.querySelector('[aria-invalid="true"], fieldset[aria-describedby] input')?.focus();
   }, [focusRequest]);
 
-  // Autosave the draft shortly after typing stops.
-  useEffect(() => {
-    const snapshot = JSON.stringify(values);
-    if (snapshot === lastSaved.current) return undefined;
-    const timer = setTimeout(() => {
-      saveDraft(values, { userId: user.id }).catch(() => {});
-      lastSaved.current = snapshot;
-      setSaveState('saved');
-    }, 500);
-    return () => clearTimeout(timer);
-  }, [values, user.id]);
+  useEffect(() => beforeSignOut(flush), [beforeSignOut, flush]);
 
   const set = (field, value) => {
     setValues((v) => ({ ...v, [field]: value }));
     setErrors((e) => ({ ...e, [field]: undefined }));
-    setSaveState('saving');
     setPublished((p) => (p ? 'changed' : p));
   };
 
@@ -112,6 +114,7 @@ const Builder = ({ user, initial, wasPublished, countries }) => {
     setBusy(true);
     let saved;
     try {
+      if (!(await flush())) throw new Error('Draft not saved');
       saved = await publishProfile(normalizeProfile(values), { userId: user.id });
     } catch {
       setBusy(false);
@@ -121,6 +124,8 @@ const Builder = ({ user, initial, wasPublished, countries }) => {
     setBusy(false);
     setPublished(true);
     toast({ title: t('published'), tone: 'success' });
+    // Don't pull people away from a page they went to, or from edits they went on making.
+    if (!live.current.mounted || live.current.values !== values || live.current.step !== step) return;
     navigate(`/${values.role === 'aupair' ? 'au-pairs' : 'families'}/${saved.id}`);
   };
 
@@ -140,7 +145,6 @@ const Builder = ({ user, initial, wasPublished, countries }) => {
       pocketMoney: { ...v.pocketMoney, currency: country?.pocketMoney?.currency ?? 'EUR', period: country?.pocketMoney?.period ?? 'month' },
     }));
     setErrors((e) => ({ ...e, country: undefined, area: undefined }));
-    setSaveState('saving');
   };
 
   const [childAge, setChildAge] = useState('');
@@ -384,7 +388,7 @@ const Builder = ({ user, initial, wasPublished, countries }) => {
           <div className={styles.footer}>
             {stepIndex > 0 && <Button variant="ghost" onClick={() => goTo(steps[stepIndex - 1])}>{t('actions.back')}</Button>}
             <span className={styles.saveState} role="status" aria-live="polite">
-              {saveState === 'saving' ? t('status.saving') : saveState === 'saved' ? t('status.saved') : ''}
+              {saveState === 'saving' ? t('status.saving') : saveState === 'saved' ? t('status.saved') : saveState === 'error' ? t('status.error') : saveState === 'temporary' ? t('status.temporary') : ''}
             </span>
             {step === 'review'
               ? <Button onClick={handlePublish} loading={busy}>{published ? t('actions.update') : t('actions.publish')}</Button>

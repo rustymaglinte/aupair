@@ -80,5 +80,6 @@
   "loadError": {
     "text": "We couldn't load this. Check your connection and try again.",
     "retry": "Try again"
-  }
+  },
+  "unsavedSignOut": "Your latest changes couldn't be saved. Sign out anyway?"
 }

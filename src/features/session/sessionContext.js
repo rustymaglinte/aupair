@@ -3,7 +3,8 @@ import { createContext, useContext } from 'react';
 export const SessionContext = createContext(null);
 
 /**
- * { user, loading, error, refresh(), signIn(values), signUp(values), signOut(), updateUser(changes) } — user is null when signed out, and while `loading`.
+ * { user, loading, error, refresh(), signIn(values), signUp(values), signOut(), updateUser(changes),
+ *   beforeSignOut(task), saveBeforeSignOut() } — user is null when signed out, and while `loading`.
  */
 export const useSession = () => {
   const value = useContext(SessionContext);

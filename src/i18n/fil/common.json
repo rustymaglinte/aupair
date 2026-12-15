@@ -80,5 +80,6 @@
   "loadError": {
     "text": "Hindi namin ito ma-load. Tingnan ang iyong koneksyon at subukan ulit.",
     "retry": "Subukan ulit"
-  }
+  },
+  "unsavedSignOut": "Hindi na-save ang mga huli mong pagbabago. Mag-sign out pa rin?"
 }

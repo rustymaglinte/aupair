@@ -20,7 +20,9 @@
     "saving": "Sine-save ang draft…",
     "saved": "Na-save ang draft",
     "published": "Nai-publish",
-    "unpublished": "May mga pagbabagong hindi pa nai-publish"
+    "unpublished": "May mga pagbabagong hindi pa nai-publish",
+    "error": "Hindi na-save ang draft",
+    "temporary": "Nakatago lang hanggang isara mo ang page na ito"
   },
   "actions": {
     "back": "Bumalik",

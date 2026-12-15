@@ -23,10 +23,10 @@ export const getMyProfile = (options) => mockRequest(() => {
  */
 export async function saveDraft(draft, { userId } = {}) {
   const user = requireUser(userId);
-  write(key('draft', user.id), { ...draft, updatedAt: new Date().toISOString() });
+  return { persisted: write(key('draft', user.id), { ...draft, updatedAt: new Date().toISOString() }) };
 }
 
-/** Publishes the draft as the member's public profile. */
+/** Publishes the member's public profile. Never touches the draft, which may have newer edits. */
 export const publishProfile = (profile, { userId, ...options } = {}) => mockRequest(() => {
   const user = requireUser(userId);
   const published = {
@@ -37,7 +37,6 @@ export const publishProfile = (profile, { userId, ...options } = {}) => mockRequ
     publishedAt: new Date().toISOString(),
   };
   write(key('published', user.id), published);
-  write(key('draft', user.id), { ...profile, updatedAt: new Date().toISOString() });
   return published;
 }, options);
 

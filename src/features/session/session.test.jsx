@@ -3,6 +3,7 @@ import { act, render, renderHook, screen, waitFor } from '@testing-library/react
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import SessionProvider from './SessionProvider';
 import RequireAuth from './RequireAuth';
+import { readStored } from '../../utils/storage';
 import { safeNext, useSession } from './sessionContext';
 
 const wrapper = ({ children }) => <SessionProvider>{children}</SessionProvider>;
@@ -17,6 +18,24 @@ describe('session', () => {
     expect(result.current.user).toBeNull();
     await act(() => result.current.signIn({ email: 'lars@example.com', password: 'y' }));
     expect(result.current.user.role).toBe('family');
+  });
+
+  it('runs last saves before the session ends', async () => {
+    const { result } = renderHook(() => useSession(), { wrapper });
+    await act(() => result.current.signUp({ role: 'family', firstName: 'A', lastName: 'B', email: 'a@example.com' }));
+    let sessionDuringSave;
+    result.current.beforeSignOut(async () => { sessionDuringSave = readStored('apc-session'); });
+    expect(await result.current.saveBeforeSignOut()).toBe(true);
+    await act(() => result.current.signOut());
+    expect(sessionDuringSave?.userId).toBeTruthy();
+    expect(readStored('apc-session')).toBeNull();
+  });
+
+  it('reports a last save that failed', async () => {
+    const { result } = renderHook(() => useSession(), { wrapper });
+    result.current.beforeSignOut(async () => false);
+    expect(await result.current.saveBeforeSignOut()).toBe(false);
+    await waitFor(() => expect(result.current.loading).toBe(false));
   });
 
   it('follows a sign-out in another tab', async () => {

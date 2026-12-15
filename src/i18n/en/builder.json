@@ -20,7 +20,9 @@
     "saving": "Saving draft…",
     "saved": "Draft saved",
     "published": "Published",
-    "unpublished": "You have unpublished changes"
+    "unpublished": "You have unpublished changes",
+    "error": "Draft not saved",
+    "temporary": "Kept only until you close this page"
   },
   "actions": {
     "back": "Back",

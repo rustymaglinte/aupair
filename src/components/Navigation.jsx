@@ -53,13 +53,14 @@ const linkClass = ({ isActive }) => cx(styles.link, isActive && styles.active);
 
 const NavLinks = ({ className, onNavigate, mobile = false }) => {
   const { t } = useTranslation();
-  const { user, loading, signOut } = useSession();
+  const { user, loading, signOut, saveBeforeSignOut } = useSession();
   const navigate = useNavigate();
   const toast = useToast();
   // Leave the current page first: if it requires an account, signing out while
   // still on it would bounce to the sign-in page instead of home.
   const handleSignOut = async () => {
     onNavigate?.();
+    if (!(await saveBeforeSignOut()) && !window.confirm(t('unsavedSignOut'))) return;
     navigate('/');
     try {
       await signOut();
