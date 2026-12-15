@@ -67,6 +67,36 @@ export function createAccountService({ auth, db, mail, authService, limiter, log
       if (stored) await capped('confirmEmailChange', to, token);
     },
 
+    /**
+     * Deletes the member in one transaction, if `hash` is still their password (D9): the
+     * messages they sent are erased, the other person keeps the thread with "Former member",
+     * and cascades and set-nulls do the rest. Report evidence is a snapshot and stays (D10).
+     * The confirmation is rendered from values read before the row was gone.
+     */
+    async deleteAccount(user, hash) {
+      const me = user.id;
+      const gone = await db.transaction().execute(async (trx) => {
+        const row = await trx.selectFrom('user').select(['email', 'language']).where('id', '=', me).forUpdate().executeTakeFirst();
+        if (!row) throw new HttpError(401, 'unauthorized', 'Not signed in');
+        await lockPassword(trx, me, hash);
+        const threads = (await trx.selectFrom('participant').select('conversation_id').where('user_id', '=', me).execute())
+          .map((participant) => participant.conversation_id);
+        await trx.updateTable('message').set({ body: null, erased_at: sql`coalesce(erased_at, now())`, risks: sql`'{}'` })
+          .where('sender_id', '=', me).execute();
+        // Reset links hold the user id with no foreign key.
+        await trx.deleteFrom('verification').where('value', '=', me).execute();
+        await trx.deleteFrom('user').where('id', '=', me).execute();
+        if (threads.length) {
+          await trx.deleteFrom('conversation').where('id', 'in', threads)
+            .where(({ not, exists, selectFrom }) => not(exists(selectFrom('participant').select('participant.user_id').whereRef('participant.conversation_id', '=', 'conversation.id'))))
+            .execute();
+        }
+        await trx.insertInto('audit_log').values({ actor: 'member', event: 'account.deleted', subject_id: me }).execute();
+        return row;
+      });
+      mail.accountDeleted(gone);
+    },
+
     /** The pending change a link is for, or a 400. */
     async findEmailChange(token) {
       const change = await db.selectFrom('email_change').select(['user_id', 'token_hash'])

@@ -186,5 +186,10 @@ export function createProfilesService({ db }) {
         .execute();
       return ownOut(role, await ownProfile(db, role, user.id), user);
     },
+
+    /** Takes the published profile down. The draft stays, so it can be published again. */
+    async unpublish(user) {
+      await db.deleteFrom(TABLE[user.accountType]).where('user_id', '=', user.id).execute();
+    },
   };
 }

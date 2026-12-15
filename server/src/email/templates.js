@@ -157,6 +157,24 @@ const TEMPLATES = {
       ],
     }),
   },
+  accountDeleted: {
+    en: (link) => ({
+      subject: 'Your Au Pair Central account was deleted',
+      body: [
+        'Your account and profile were deleted, and the messages you sent were erased. A copy of a conversation someone reported is kept for safety until 12 months after the report is closed.',
+        "If this wasn't you, tell us at once through the contact form:",
+        link,
+      ],
+    }),
+    fil: (link) => ({
+      subject: 'Nabura na ang iyong Au Pair Central account',
+      body: [
+        'Nabura na ang iyong account at profile, at binura ang mga mensaheng ipinadala mo. Ang kopya ng usapang ini-report ng iba ay itinatago para sa kaligtasan hanggang 12 buwan matapos isara ang report.',
+        'Kung hindi ikaw ito, sabihan agad kami sa contact form:',
+        link,
+      ],
+    }),
+  },
 };
 
 export const EMAIL_KINDS = Object.keys(TEMPLATES);

@@ -16,6 +16,7 @@ const LINKS = {
   confirmEmailChange: (token) => `confirm-email-change#token=${encodeURIComponent(token)}`,
   emailChangeRequested: () => 'forgot-password',
   emailChanged: () => 'contact',
+  accountDeleted: () => 'contact',
 };
 
 /**

@@ -1,5 +1,6 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { Router } from 'express';
+import { API_PATH } from '../../config.js';
 import { HttpError } from '../../middleware/errors.js';
 import { ipBlockKey, ipKey } from '../../middleware/rateLimit.js';
 import { parse } from '../../middleware/validate.js';
@@ -58,6 +59,18 @@ export function accountRouter({ auth, db, service, withPassword, devices, work, 
     res.set('Content-Disposition', 'attachment; filename="aupair-central-data.json"');
     res.set('Cache-Control', 'no-store');
     res.json(data);
+  });
+
+  router.delete('/me', signedIn, async (req, res) => {
+    parse(schemas.noQuery, req.query);
+    const { password } = parse(schemas.passwordOnly, req.body);
+    await withPassword(req, password, (hash) => service.deleteAccount(req.user, hash));
+    // Its sessions went with it: the browser is told to forget them.
+    for (const { name } of Object.values((await auth.$context).authCookies)) {
+      res.clearCookie(name, { path: API_PATH, httpOnly: true, sameSite: 'lax', secure: name.startsWith('__Secure-') });
+    }
+    await devices.forget(req, res, req.user.email);
+    res.status(204).end();
   });
 
   // No session: the link may be opened in another browser. The password stands in for it.
