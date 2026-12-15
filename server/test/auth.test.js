@@ -541,6 +541,29 @@ describe('rate limits', () => {
   });
 });
 
+describe('under a flood', () => {
+  const flood = (path, count, body) => Promise.all(Array.from({ length: count }, (_, i) =>
+    app.browser({ ip: `2001:db8:abcd:${i.toString(16)}::1` }).postOnly(path, body(i))));
+
+  it('of resends from one /48, others can still sign in and reset', async () => {
+    const maria = await member(app);
+    await app.browser().post('/auth/forgot-password', { email: maria.email });
+    const token = await app.tokenFor(maria.email);
+    const flooding = flood('/auth/verify-email/resend', 140, (i) => ({ email: `flood${i}@example.com` }));
+    const login = await app.browser().post('/auth/login', { email: maria.email, password: maria.password });
+    const reset = await app.browser().post('/auth/reset-password', { token, password: 'a-new-password' });
+    expect([login.status, reset.status]).toEqual([200, 204]);
+    expect((await flooding).filter((response) => response.status !== 202).length).toBeGreaterThan(0);
+  }, 60000);
+
+  it('of sign-ins from one /48, others can still sign in', async () => {
+    const maria = await member(app);
+    const flooding = flood('/auth/login', 140, (i) => ({ email: `flood${i}@example.com`, password: 'wrong-password' }));
+    expect((await app.browser().post('/auth/login', { email: maria.email, password: maria.password })).status).toBe(200);
+    await flooding;
+  }, 60000);
+});
+
 describe('sessions', () => {
   it('are null when signed out', async () => {
     const response = await app.browser().get('/auth/me');

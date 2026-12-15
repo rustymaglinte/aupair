@@ -28,8 +28,11 @@ export function authRouter({ auth, service, limiter, work, minResponseMs }) {
     }
   }
 
-  async function acceptThenDo(res, name, task) {
-    work.inBackground(name, task); // 503 here if full, which is the same for any email.
+  // By network, so one network's flood waits in its own line (see work.js).
+  const place = (req, lane) => work.reserve(lane, ipBlockKey(req.clientIp));
+
+  async function acceptThenDo(req, res, name, task) {
+    place(req, 'later').inBackground(name, task); // 503 here if full, which is the same for any email.
     await sleep(minResponseMs);
     res.status(202).json(ACCEPTED);
   }
@@ -43,7 +46,7 @@ export function authRouter({ auth, service, limiter, work, minResponseMs }) {
     await limit('registerBlock', ipBlockKey(req.clientIp));
     await limit('registerMailbox', mailboxKey(input.email));
     const headers = anonymous(req);
-    await acceptThenDo(res, 'register', () => service.register(input, headers));
+    await acceptThenDo(req, res, 'register', () => service.register(input, headers));
   });
 
   router.post('/auth/verify-email', async (req, res) => {
@@ -51,7 +54,7 @@ export function authRouter({ auth, service, limiter, work, minResponseMs }) {
     await limit('verifyIp', ipKey(req.clientIp));
     const claim = await service.readVerificationToken(token);
     await limit('verifyUser', claim.userId);
-    const { user, headers } = await work.run(() => service.verifyEmail(claim, password, anonymous(req)));
+    const { user, headers } = await place(req, 'now').run(() => service.verifyEmail(claim, password, anonymous(req)));
     passOnCookies(res, headers);
     res.json(user);
   });
@@ -59,18 +62,20 @@ export function authRouter({ auth, service, limiter, work, minResponseMs }) {
   router.post('/auth/verify-email/resend', async (req, res) => {
     const { email } = parse(schemas.emailOnly, req.body);
     await limit('resendIp', ipKey(req.clientIp));
+    await limit('resendBlock', ipBlockKey(req.clientIp));
     await limit('resendMailbox', mailboxKey(email));
-    await acceptThenDo(res, 'resend', () => service.resendVerification(email));
+    await acceptThenDo(req, res, 'resend', () => service.resendVerification(email));
   });
 
   router.post('/auth/login', async (req, res) => {
     const input = parse(schemas.login, req.body);
     const ip = ipKey(req.clientIp);
     await limit('loginIp', ip);
+    await limit('loginBlock', ipBlockKey(req.clientIp));
     await limit('loginEmailIp', input.email, ip);
     await limit('loginEmailBlock', input.email, ipBlockKey(req.clientIp));
     await limit('loginEmail', input.email);
-    const { user, headers } = await evenTiming(() => work.run(() => service.signIn(input, anonymous(req))));
+    const { user, headers } = await evenTiming(() => place(req, 'now').run(() => service.signIn(input, anonymous(req))));
     passOnCookies(res, headers);
     res.json(user);
   });
@@ -89,14 +94,15 @@ export function authRouter({ auth, service, limiter, work, minResponseMs }) {
   router.post('/auth/forgot-password', async (req, res) => {
     const { email } = parse(schemas.emailOnly, req.body);
     await limit('forgotIp', ipKey(req.clientIp));
+    await limit('forgotBlock', ipBlockKey(req.clientIp));
     const headers = anonymous(req);
-    await acceptThenDo(res, 'forgot', () => service.forgotPassword(email, headers));
+    await acceptThenDo(req, res, 'forgot', () => service.forgotPassword(email, headers));
   });
 
   router.post('/auth/reset-password', async (req, res) => {
     const input = parse(schemas.resetPassword, req.body);
     await limit('resetIp', ipKey(req.clientIp));
-    await work.run(() => service.resetPassword(input, anonymous(req)));
+    await place(req, 'now').run(() => service.resetPassword(input, anonymous(req)));
     res.status(204).end();
   });
 

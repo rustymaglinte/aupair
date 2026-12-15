@@ -7,9 +7,9 @@ import { createAuthService } from './service.js';
 // Comfortably longer than one password hash plus its queries.
 const MIN_RESPONSE_MS = 600;
 
-export function createAuthModule({ db, secret, origin, production, mail, logger, minResponseMs = MIN_RESPONSE_MS }) {
+export function createAuthModule({ db, secret, origin, production, mail, logger, minResponseMs = MIN_RESPONSE_MS, workOptions }) {
   const limiter = createRateLimiter({ db, secret });
-  const work = createWork({ logger });
+  const work = createWork({ logger, ...workOptions });
   // Whoever ran up the guesses or the requests, the member has now proven the inbox is theirs,
   // and the reset voided every link they were sent.
   const afterPasswordReset = (user) => Promise.all([['loginEmail', user.email], ['forgotEmail', user.email]].map((key) => limiter.clear(key)))

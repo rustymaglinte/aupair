@@ -9,12 +9,12 @@ export const SECRET = 'auth-test-secret-Zq8vW3nR6tY1uI4oP7aS0dF2';
 export const PROXY_SECRET = 'proxy-test-secret-Lk5jH8gF1dS4aP7oI0uY3tR6';
 
 /** The real app as in production (proxy, secure cookies, restricted database role), with email captured. */
-export async function startAuthApp(database, { minResponseMs = 0, send, db = database.app } = {}) {
+export async function startAuthApp(database, { minResponseMs = 0, send, db = database.app, workOptions } = {}) {
   const inbox = [];
   const logs = [];
   const logger = createLogger('info', { write: (line) => logs.push(line) });
   const mail = createMailer({ origin: ORIGIN, logger, send: send ?? (async (email) => { inbox.push(email); }) });
-  const { auth, router, settled } = createAuthModule({ db, secret: SECRET, origin: ORIGIN, production: true, mail, logger, minResponseMs });
+  const { auth, router, settled } = createAuthModule({ db, secret: SECRET, origin: ORIGIN, production: true, mail, logger, minResponseMs, workOptions });
   const app = await startApp({ proxySecret: PROXY_SECRET, routers: [router] });
 
   /** One browser: an address and a cookie jar. */
