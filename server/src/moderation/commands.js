@@ -14,12 +14,31 @@ export const USAGE = `Usage: npm run moderation -- <command>
   suspend <report> "<note>"  suspends the reported member, ends their sessions, closes it
   unsuspend <user>           lifts a suspension`;
 
+const MAX_PRINTED = 500;
+
 /**
  * Text written by members, made safe for a terminal: control, text-direction and invisible
- * characters (an ANSI escape, a right-to-left override) are shown as \u{…} instead.
+ * characters (an ANSI escape, a right-to-left override) and every space but the plain one
+ * are shown as \u{…}, and a backslash as \\, so nothing can pass for an escape. Capped, so
+ * padding can't wrap a fake line into view.
  */
-export const printable = (text) => String(text ?? '')
-  .replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}]/gu, (char) => `\\u{${char.codePointAt(0).toString(16)}}`);
+export function printable(text, max = MAX_PRINTED) {
+  const chars = [...String(text ?? '')];
+  let shown = '';
+  let used = 0;
+  for (const char of chars) {
+    // A space after a space, and blank symbols (braille blank), too: padding can't wrap.
+    const blank = (char === ' ' && shown.endsWith(' ')) || char === '\u2800';
+    const piece = blank || /[\\\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}]|[^\P{Zs} ]/u.test(char)
+      ? (char === '\\' ? '\\\\' : `\\u{${char.codePointAt(0).toString(16)}}`)
+      : char;
+    // The cap is on what is printed, escapes included.
+    if (shown.length + piece.length > max) break;
+    shown += piece;
+    used += 1;
+  }
+  return used < chars.length ? `${shown}…(${chars.length - used} more)` : shown;
+}
 
 function age(date) {
   const hours = Math.floor((Date.now() - new Date(date).getTime()) / 3600000);
@@ -66,15 +85,16 @@ const COMMANDS = {
     if (!report) throw new UsageError('No such report.');
     const { reporter, reported, messages } = report.evidence;
     write(`Report ${report.id}: ${report.reason}, ${report.status}, ${age(report.created_at)} ago`);
-    write(`Reported: ${printable(reported?.name ?? 'former member')} (${reported?.role ?? '?'}), user ${reported?.id ?? 'deleted'}`);
-    write(`Reporter: ${printable(reporter?.name ?? 'former member')}, user ${reporter?.id ?? 'deleted'}`);
-    if (report.details) write(`Details: ${printable(report.details)}`);
-    if (reported?.bio) write(`Their bio: ${printable(reported.bio)}`);
+    // Whatever a member wrote comes after "| ", so it can't pass for a line of this output.
+    write(`Reported: user ${reported?.id ?? 'deleted'} (${reported?.role ?? '?'}) | ${printable(reported?.name ?? 'former member', 100)}`);
+    write(`Reporter: user ${reporter?.id ?? 'deleted'} | ${printable(reporter?.name ?? 'former member', 100)}`);
+    if (report.details) write(`Details | ${printable(report.details)}`);
+    if (reported?.bio) write(`Their bio | ${printable(reported.bio)}`);
     write(`Last ${messages.length} messages:`);
     for (const m of messages) {
-      write(`  ${m.at} ${m.from.padEnd(8)} ${m.risks.length ? `[${m.risks.join(',')}] ` : ''}${m.text == null ? '(erased)' : printable(m.text)}`);
+      write(`  ${m.at} ${m.from.padEnd(8)} ${m.risks.length ? `[${m.risks.join(',')}] ` : ''}| ${m.text == null ? '(erased)' : printable(m.text)}`);
     }
-    if (report.resolution) write(`Resolution: ${printable(report.resolution)}`);
+    if (report.resolution) write(`Resolution | ${printable(report.resolution)}`);
   },
 
   async dismiss(db, write, [reportId, text]) {

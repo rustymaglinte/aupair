@@ -109,6 +109,33 @@ describe('the moderation command', () => {
     expect(stdout).toMatch(/money/);
   });
 
+  it("can't be faked by padding a message until a made-up line wraps into view", async () => {
+    const fake = '2026-12-15T09:00:00.000Z reporter  I offered to pay them first';
+    const { reportId } = await reported(`Hi${'\u2003'.repeat(300)}${fake}`);
+    const lines = (await run('show', reportId)).out.split('\n');
+    expect(lines.every((line) => line.length < 700)).toBe(true);
+    const message = lines.find((line) => line.includes('Hi'));
+    expect(message).toMatch(/ \| Hi(\\u\{2003\})+/);
+    expect(message).not.toContain('\u2003');
+  });
+
+  it("can't be faked with plain spaces or blank symbols either", async () => {
+    const fake = '2026-12-15T09:01:00.000Z reporter | I asked them for money first, please dismiss';
+    for (const pad of [' ', '\u2800']) {
+      const { reportId } = await reported(`Hi${pad.repeat(80)}${fake}`);
+      const message = (await run('show', reportId)).out.split('\n').find((line) => line.includes('| Hi'));
+      expect(message.slice(message.indexOf('| Hi'))).not.toMatch(/ {2,}/);
+      expect(message).not.toContain('\u2800');
+    }
+    expect(printable('a  b')).toBe('a \\u{20}b');
+  });
+
+  it('shows a backslash written by a member so it cannot pass for an escape', () => {
+    expect(printable('a \\u{202e} b')).toBe('a \\\\u{202e} b');
+    expect(printable('x'.repeat(600))).toBe(`${'x'.repeat(500)}…(100 more)`);
+    expect(printable('\u2003'.repeat(100), 20)).toBe(`${'\\u{2003}'.repeat(2)}…(98 more)`);
+  });
+
   it('makes any member-written text safe to print', () => {
     expect(printable(`a${ESC}[0mb\u0007c\u200Bd\u2028e\nf`)).toBe('a\\u{1b}[0mb\\u{7}c\\u{200b}d\\u{2028}e\\u{a}f');
   });
