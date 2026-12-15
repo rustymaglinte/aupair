@@ -8,6 +8,8 @@ import { createLogger } from './logger.js';
 import { createAuthModule } from './modules/auth/index.js';
 
 const SHUTDOWN_MS = 10000;
+// Requests get this long to finish, then their connections are closed.
+const DRAIN_MS = 4000;
 const CLEANUP_MS = 60 * 60 * 1000;
 
 let config;
@@ -67,13 +69,20 @@ const server = app.listen({ port: config.port, host: config.host }, (error) => {
 
 // Railway and Docker send SIGTERM, then kill the process.
 let stopping = false;
+// So a busy keep-alive client moves on instead of holding this process open.
+server.prependListener('request', (_req, res) => {
+  if (stopping) res.setHeader('Connection', 'close');
+});
+
 function shutDown(signal) {
   if (stopping) return;
   stopping = true;
   logger.info({ signal }, 'Shutting down');
   setTimeout(() => process.exit(1), SHUTDOWN_MS).unref();
   clearInterval(cleanup);
+  const drain = setTimeout(() => server.closeAllConnections(), DRAIN_MS);
   server.close(async () => {
+    clearTimeout(drain);
     await auth.settled();
     await mail.flush();
     await db.destroy();
