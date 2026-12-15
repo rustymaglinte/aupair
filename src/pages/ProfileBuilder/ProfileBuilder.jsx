@@ -12,7 +12,8 @@ import { usePageMeta } from '../../hooks/usePageMeta';
 import { upcomingMonths } from '../../hooks/useUrlFilters';
 import { useSession } from '../../features/session/sessionContext';
 import {
-  emptyAuPair, emptyFamily, firstIncompleteStep, hasUnpublishedChanges, MIN_AGE, MIN_BIO_LENGTH, normalizeProfile, STEPS, validateStep,
+  EDUCATION, emptyAuPair, emptyFamily, FAMILY_LANGUAGES, firstIncompleteStep, hasUnpublishedChanges, MIN_AGE, MIN_BIO_LENGTH,
+  normalizeProfile, SKILLS, STEPS, validateStep,
 } from '@aupair/shared/profileModel';
 import { AU_PAIR_LANGUAGES, KID_GROUPS, REGIONS } from '@aupair/shared/browse';
 import { familyOfferResult } from '../../components/profiles/profileUtils';
@@ -25,9 +26,6 @@ import FamilyCard from '../../components/profiles/FamilyCard';
 import OfferBadge from '../../components/profiles/OfferBadge';
 import styles from './ProfileBuilder.module.css';
 
-const SKILLS = ['cooking', 'swimming', 'firstAid', 'driving', 'tutoring', 'music', 'sports', 'arts'];
-const EDUCATION = ['highSchool', 'college', 'degree'];
-const FAMILY_LANGUAGES = ['en', 'da', 'sv', 'de', 'fr', 'nl', 'fi', 'is', 'lb', 'es', 'tl'];
 const PROBLEMS = ['currency_mismatch', 'below_minimum', 'over_hours', 'over_duration'];
 const MONTHS = upcomingMonths(18);
 
