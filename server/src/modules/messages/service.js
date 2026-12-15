@@ -5,7 +5,7 @@ import { consumeAll } from '../../middleware/rateLimit.js';
 import { visibleRows } from '../profiles/queries.js';
 import { LIMITS } from './limits.js';
 import { conversationOut, messageOut } from './present.js';
-import { conversations, lockPair, mayMessage, messages, PAGE_SIZE, THREAD_SIZE } from './queries.js';
+import { conversations, lockMember, lockPair, mayMessage, messages, PAGE_SIZE, THREAD_SIZE } from './queries.js';
 import { isMessageId, isUuid } from './schemas.js';
 
 // Someone else's conversation answers exactly like one that doesn't exist.
@@ -63,6 +63,7 @@ export function createMessagesService({ db, limiter, logger }) {
       if (!row.other_id) return;
       await limiter.consume(['blockUser', me], LIMITS.blockUser);
       await db.transaction().execute(async (trx) => {
+        await lockMember(trx, me);
         await lockPair(trx, me, row.other_id);
         if (blocked) {
           await trx.insertInto('block').values({ blocker_id: me, blocked_id: row.other_id })
@@ -124,6 +125,7 @@ export function createMessagesService({ db, limiter, logger }) {
       const risks = detectRisksAfter(previous.reverse().map((m) => m.body), text);
       let created = false;
       const message = await db.transaction().execute(async (trx) => {
+        await lockMember(trx, me);
         await lockPair(trx, me, row.other_id);
         if (!(await mayMessage(trx, me, row.other_id))) throw cannotMessage();
         const { rows } = await sql`
@@ -188,6 +190,7 @@ export function createMessagesService({ db, limiter, logger }) {
         [['newConversationIp', ipKey], LIMITS.newConversationIp],
       ]);
       const created = await db.transaction().execute(async (trx) => {
+        await lockMember(trx, me);
         await lockPair(trx, me, them);
         const stillVisible = await visibleRows(trx, role, me).where('p.id', '=', id).executeTakeFirst();
         if (!stillVisible || !(await mayMessage(trx, me, them))) throw cannotMessage();

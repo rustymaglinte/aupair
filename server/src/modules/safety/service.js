@@ -1,8 +1,9 @@
 import { sql } from 'kysely';
+import { HttpError } from '../../middleware/errors.js';
 import { consumeAll } from '../../middleware/rateLimit.js';
 import { LIMITS } from '../messages/limits.js';
 import { conversationOut, publicName } from '../messages/present.js';
-import { conversations, messages } from '../messages/queries.js';
+import { conversations, lockMember, messages } from '../messages/queries.js';
 import { isUuid } from '../messages/schemas.js';
 import { notFound } from '../messages/service.js';
 
@@ -41,10 +42,15 @@ export function createSafetyService({ db, limiter }) {
         messages(db, row.id, { limit: EVIDENCE_MESSAGES }),
         flaggedFromThem,
         db.selectFrom('user as u').leftJoin('family_profile as fp', 'fp.user_id', 'u.id').where('u.id', '=', me)
-          .select(['u.firstName', 'u.lastName', 'u.accountType as role', 'fp.name as familyName']).executeTakeFirstOrThrow(),
+          .select(['u.firstName', 'u.lastName', 'u.accountType as role', 'fp.name as familyName']).executeTakeFirst(),
         row.other_id ? db.selectFrom(row.other_role === 'family' ? 'family_profile' : 'au_pair_profile')
           .select('bio').where('user_id', '=', row.other_id).executeTakeFirst() : null,
       ]);
+      // Deleted a moment ago: as for any request without an account.
+      if (!reporter) {
+        await refund();
+        throw new HttpError(401, 'unauthorized', 'Not signed in');
+      }
       // Names as each member saw the other: public names only, never emails or addresses.
       const evidence = {
         reporter: { id: me, name: publicName(reporter) },
@@ -57,13 +63,20 @@ export function createSafetyService({ db, limiter }) {
           risks: message.risks,
         })),
       };
-      const { rows } = await sql`
-        insert into report (reporter_id, reported_id, conversation_id, reason, details, evidence)
-        values (${me}, ${row.other_id}, ${row.id}, ${reason}, ${details || null}, ${JSON.stringify(evidence)}::jsonb)
-        on conflict (reporter_id, conversation_id) where status = 'open' do nothing
-        returning id
-      `.execute(db);
-      if (!rows.length) await refund();
+      const stored = await db.transaction().execute(async (trx) => {
+        await lockMember(trx, me);
+        const { rows } = await sql`
+          insert into report (reporter_id, reported_id, conversation_id, reason, details, evidence)
+          values (${me}, ${row.other_id}, ${row.id}, ${reason}, ${details || null}, ${JSON.stringify(evidence)}::jsonb)
+          on conflict (reporter_id, conversation_id) where status = 'open' do nothing
+          returning id
+        `.execute(trx);
+        return rows.length > 0;
+      }).catch(async (error) => {
+        await refund();
+        throw error;
+      });
+      if (!stored) await refund();
     },
   };
 }

@@ -98,6 +98,24 @@ describe('deleting the account', () => {
     expect(app.allLogs()).not.toContain('Still here');
   });
 
+  it('answers 401, never 500, to a send, start, block or report made while the account is being deleted', async () => {
+    const maria = await publishedMember(app, 'aupair');
+    const [family, other] = [await publishedMember(app, 'family'), await publishedMember(app, 'family')];
+    const { id } = (await start(family, maria)).body;
+    await send(family, id, 'Hello Maria');
+    const held = await database.owner.startTransaction().execute();
+    await sql`delete from "user" where id = ${maria.user.id}`.execute(held);
+    const racing = Promise.all([
+      send(maria, id, 'Racing the deletion'),
+      maria.browser.post(`/me/conversations/${id}/report`, { reason: 'other' }, as(maria)),
+      start(maria, other),
+      maria.browser.put(`/me/conversations/${id}/block`, {}, as(maria)),
+    ]);
+    await new Promise((resolve) => { setTimeout(resolve, 400); });
+    await held.commit().execute();
+    expect((await racing).map((response) => response.status)).toEqual([401, 401, 401, 401]);
+  });
+
   it('leaves nothing of a member who used every feature, outside report evidence and the audit log', async () => {
     const mark = randomUUID().slice(0, 8);
     const maria = await publishedMember(app, 'aupair', { firstName: 'Maria', lastName: `Dalisay${mark}` });
