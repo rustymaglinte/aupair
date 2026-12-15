@@ -211,6 +211,11 @@ describe('publishing', () => {
     ['an impossible month', { availableFrom: '2027-13' }, 'availableFrom'],
     ['a past month', { availableFrom: '2020-01' }, 'availableFrom'],
     ['a stay of 25 months', { durationMonths: 25 }, 'durationMonths'],
+    ['a month years ahead', { availableFrom: '9999-12' }, 'availableFrom'],
+    ['an invisible province', { province: '\u200B' }, 'province'],
+    ['a province padded with a word joiner', { province: 'Ce\u2060bu' }, 'province'],
+    ['a bio with a word joiner', { bio: `${'I like kids a lot. '.repeat(4)}\u2060` }, 'bio'],
+    ['a bio with tag characters outside a flag', { bio: `${'I like kids a lot. '.repeat(4)}\u{E0067}\u{E0062}` }, 'bio'],
     ['a suspended country', { preferredCountries: ['denmark', 'france'] }, 'preferredCountries'],
     ['an unknown country', { preferredCountries: ['atlantis'] }, 'preferredCountries'],
     ['a repeated country', { preferredCountries: ['denmark', 'denmark'] }, 'preferredCountries'],
@@ -240,11 +245,31 @@ describe('publishing', () => {
     ['a past start', { startDate: '2020-01' }, 'startDate'],
     ['an unknown language', { languages: ['tl', 'xx'] }, 'languages'],
     ['a city with a bidi character', { city: 'Aar\u2066hus' }, 'city'],
+    ['an invisible name', { name: '\u200B' }, 'name'],
+    ['an invisible city', { city: '\u200B\u200B' }, 'city'],
+    ['a name of punctuation only', { name: '---' }, 'name'],
+    ['a start years ahead', { startDate: '9999-12' }, 'startDate'],
   ])('refuses a family with %s', async (_name, change, field) => {
     const family = await member(app, { role: 'family' });
     const response = await publish(family, familyProfile(change));
     expect(response.status).toBe(400);
     expect(response.body.error).toMatchObject({ code: 'invalid', fields: expect.arrayContaining([field]) });
+  });
+
+  it('accepts names and bios in other scripts, with emoji', async () => {
+    const family = await member(app, { role: 'family' });
+    const response = await publish(family, familyProfile({
+      name: 'Pamilyang \u0645\u06CC\u200C\u0631\u0627', city: 'Z\u00FCrich-K\u00F6ln',
+      bio: 'We love cooking together \u2764\uFE0F and our kids \uD83D\uDC67\u200D\uD83D\uDC66 love music. \u{1F3F4}\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}',
+    }));
+    expect(response.status).toBe(200);
+  });
+
+  it('removes zero-width spaces pasted into a bio', async () => {
+    const maria = await member(app);
+    const response = await publish(maria, auPairProfile({ bio: `I have looked \u200Bafter my cousins for years and love it.\uFEFF` }));
+    expect(response.status).toBe(200);
+    expect(response.body.bio).toBe('I have looked after my cousins for years and love it.');
   });
 
   it('accepts an area where the country has them, and twins', async () => {

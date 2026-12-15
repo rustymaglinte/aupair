@@ -1,7 +1,7 @@
 import { AU_PAIR_LANGUAGES, KID_GROUPS, kidGroup, REGIONS } from '@aupair/shared/browse';
 import { countries } from '@aupair/shared/countries';
 import { findArea, pocketMoneyRule, todayIn } from '@aupair/shared/countryRules';
-import { dayIn } from '@aupair/shared/dates';
+import { addMonths, dayIn } from '@aupair/shared/dates';
 import {
   EDUCATION, emptyAuPair, emptyFamily, FAMILY_LANGUAGES, normalizeProfile, SKILLS, STEPS, validateStep,
 } from '@aupair/shared/profileModel';
@@ -28,9 +28,11 @@ function checkRules(role, profile, published) {
   const country = role === 'family' ? openCountry(profile.country) : null;
   for (const step of STEPS[role]) fields.push(...Object.keys(validateStep(profile, step, country)));
 
-  // A month in the past is refused, unless it is what was already published.
+  // A month in the past is refused, unless it is what was already published, and so is one
+  // more than two years ahead: no stay is planned that far out.
   const notPast = (field, month, current, before) => {
     if (month < current && month !== before) fields.push(field);
+    if (month > addMonths(`${current}-01`, 24).slice(0, 7)) fields.push(field);
   };
   if (role === 'aupair') {
     if (!profile.preferredCountries.every(openCountry)) fields.push('preferredCountries');

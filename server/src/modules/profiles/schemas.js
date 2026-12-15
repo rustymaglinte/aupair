@@ -90,15 +90,25 @@ export function storedDraft(draft) {
 // ---- Publishing: strict, from the same lists the builder offers. ----
 
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
-const BIDI = /\p{Bidi_Control}/u;
+// Characters that don't show, text-direction controls among them: they can make a name look
+// blank or like another. Kept: the joiners and variation selectors that scripts and emoji need.
+// eslint-disable-next-line no-misleading-character-class -- each is matched on its own, on purpose
+const INVISIBLE = /[\p{Default_Ignorable_Code_Point}--[\u200C\u200D\u180B-\u180D\u180F\uFE00-\uFE0F\u{E0100}-\u{E01EF}]]/v;
+const VISIBLE = /[[\p{L}\p{N}]--\p{Default_Ignorable_Code_Point}]/v;
+// The flags of Scotland, England and Wales are a black flag, tag characters and a cancel tag:
+// tags are allowed there only.
+const TAG_FLAG = /\u{1F3F4}[\u{E0020}-\u{E007E}]+\u{E007F}/gu;
+const clean = (value) => storable(value) && !INVISIBLE.test(value.replace(TAG_FLAG, ''));
 
-/** One line of text: trimmed, NFC, with no control, text-direction or unstorable characters. */
+/** One line of text: trimmed, NFC, with a letter or digit, and no control or invisible characters. */
 const line = (max) => z.string().max(max * 2).transform((value) => value.normalize('NFC').trim())
-  .pipe(z.string().min(1).max(max).refine((value) => storable(value) && !/\p{Cc}/u.test(value) && !BIDI.test(value)));
+  .pipe(z.string().min(1).max(max).refine((value) => clean(value) && !/\p{Cc}/u.test(value) && VISIBLE.test(value)));
 
 /** The bio: as `line`, except that it may have line breaks. */
-const bio = z.string().max(8000).transform((value) => value.replaceAll('\r\n', '\n').normalize('NFC').trim())
-  .pipe(z.string().min(1).max(2000).refine((value) => storable(value) && !/[^\P{Cc}\n]/u.test(value) && !BIDI.test(value)));
+// Zero-width spaces come with text pasted from the web and mean nothing: they are removed.
+const bio = z.string().max(8000)
+  .transform((value) => value.replaceAll('\r\n', '\n').replace(/[\u200B\uFEFF]/g, '').normalize('NFC').trim())
+  .pipe(z.string().min(1).max(2000).refine((value) => clean(value) && !/[^\P{Cc}\n]/u.test(value)));
 
 /** A whole number, also written as a string (form fields are strings). */
 const whole = (min, max) => z.union([z.number(), z.string().regex(/^\s*\d{1,6}\s*$/)])
