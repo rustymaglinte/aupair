@@ -61,8 +61,17 @@ const PATTERNS = {
   ],
 };
 
-// Chat apps people also name in passing. "wa" is WhatsApp, but Cebuano "sa wa pa" is "before".
-const PLATFORMS = '(facebook|fb|instagram|ig|messenger|skype|gmail|snapchat|kakao\\s*talk|line\\s+app|imo\\s+app|wa(?!\\s+pa\\b))';
+// Chat apps people also name in passing.
+// Cebuano "ig" is also "when" ("ig ugma", tomorrow).
+const APPS = '(facebook|fb|instagram|ig(?!\\s+(ugma|abot|uli|human|kahuman|balik|lakaw|sugod|karon))|messenger|skype|gmail|snapchat|kakao\\s*talk|line\\s+app|imo\\s+app)';
+// "WA" is WhatsApp, but also Washington and Western Australia ("in WA", "move to WA"), and
+// Cebuano "sa wa pa" is "before".
+const WA = 'wa(?!\\s+pa\\b)';
+const PLATFORMS = `(${APPS}|${WA})`;
+// Asking someone to go there. Taglish puts particles in between: "message mo na lang po ako sa FB".
+const INVITE = "(add|pa-?add|message|i-?message|msg|pm|dm|chat|i-?chat|contact|kontakin|reach|(find|follow)\\s+(me|us|ako|kami)|hanapin|search|talk|continue|connect|text|txt|send|i-?send|pakisend|kita\\s+tayo|didto\\s+ta|istorya\\s+ta|usap|mag-?usap|mag-?chat)\\b(\\s+[\\w']+){0,5}?";
+// A handle: "@maria", "maria.cruz", "maria_cruz", "maria88"; not "private" or "mostly food pics".
+const HANDLE = '(@\\w|\\w*([\\d_]|[.@]\\w))';
 
 // Added after review: each only ever adds warnings to the patterns above.
 const MORE_PATTERNS = {
@@ -73,7 +82,7 @@ const MORE_PATTERNS = {
     /\b(via|thru|through|using|gamit\s+ang|sa\s+pamamagitan\s+ng)\s+g-?cash\b/,
     // Maya and Palawan are also names and places, LBC a courier for parcels: only when told to
     // send or pay by them ("send it via Maya"), not "found you through Maya".
-    /\b(send|i-?send|ipadala|magpadala|padala|transfer|bayaran|pay)(\s+(it|this|that|them|me|us|mo|ka|ko|na|lang|ito|iyan|yan|niyo|nyo|po)){0,4}\s+(via|thru|through|using|gamit\s+ang|sa\s+pamamagitan\s+ng)\s+(maya|palawan|lbc)\b/,
+    /\b(send|i-?send|pakisend|pasend|ipadala|magpadala|padala|transfer|bayaran|pay|settle)(\s+(it|this|that|them|me|us|to|my|account|directly|the|amount|now|today|asap|agad|ngayon|mo|ka|ko|na|lang|ito|iyan|yan|niyo|nyo|po)){0,5}\s+(via|thru|through|using|gamit\s+ang|sa\s+pamamagitan\s+ng)\s+(maya|palawan|lbc)\b/,
     /\b(magbigay|bigyan|ibigay)\s+((mo|ka|mo\s+ako|niyo|kayo)\s+)?(ng|na)?\s*([₱p]\s*\d|\d[\d,]{2,})/,
     // "15 thousand pesos", "fifteen thousand pesos", "limang libong piso".
     // Bounded: an unbounded run before "thousand" is slow on long hyphenated text.
@@ -89,9 +98,13 @@ const MORE_PATTERNS = {
     /\b(wats\s*app|whatsap|watsapp)\b/,
     // Apps members also just mention ("saw your post on FB"): only an invitation to move there,
     // or a handle, counts.
-    new RegExp(`\\b(add|message|msg|pm|dm|chat|contact|reach|find|follow|talk|continue|move|usap|mag-?usap|mag-?chat)\\b(\\s+[\\w']+){0,3}?\\s+(on|sa|via|thru|through|in)\\s+(my\\s+|the\\s+)?${PLATFORMS}\\b`),
+    new RegExp(`\\b${INVITE}\\s+(on|sa|via|thru|through|in|to\\s+my)\\s+(my\\s+|the\\s+)?(personal\\s+|other\\s+|own\\s+)?${APPS}\\b`),
+    new RegExp(`\\b${INVITE}\\s+(on|sa|via)\\s+(my\\s+)?${WA}\\b`),
+    new RegExp(`\\b(move|switch|lipat)\\b(\\s+[\\w']+){0,3}?\\s+(to|sa)\\s+(my\\s+|the\\s+)?${APPS}\\b|\\b(let'?s|let\\s+us|tara)\\s+(go\\s+to|use)\\s+${APPS}\\b|\\buse\\s+${APPS}(\\s+messenger)?\\s+instead\\b`),
     new RegExp(`\\b(on|sa|via)\\s+${PLATFORMS}\\s+(na\\s+lang|nalang|tayo|na\\s+tayo)\\b`),
-    new RegExp(`\\b(my|aking|our)\\s+${PLATFORMS}\\s+(is|ay|name|id|account|handle)\\b|\\b${PLATFORMS}\\s+(ko|namin)\\s*(:|@|is\\b|ay\\b)|\\b${PLATFORMS}\\s*:\\s*@?\\w`),
+    // Giving a handle, or asking for one.
+    new RegExp(`\\b(my|aking|our)\\s+${PLATFORMS}\\s+((name|id|account|handle)\\b|(is|ay)\\s+${HANDLE})|\\b${PLATFORMS}\\s+(ko|namin)\\s*(:|@|is\\b|ay\\b)|\\b${PLATFORMS}\\s*:\\s*${HANDLE}`),
+    new RegExp(`\\b(anong|ano\\s+ang|ano\\s+yung)\\s+${APPS}\\s+(mo|niyo|nyo|ninyo)\\b|\\b(what'?s|what\\s+is|give\\s+me|send\\s+me)\\s+your\\s+${APPS}\\b(?!\\s+group)|\\bdo\\s+you\\s+have\\s+(an?\\s+)?${APPS}|\\bmay\\s+${APPS}\\s+(ka|kayo|po)\\b`),
   ],
 };
 
@@ -168,8 +181,9 @@ export function detectRisks(text = '') {
   const fold = EVERYDAY.reduce((rest, phrase) => rest.replace(phrase, ' . '), folded(text.slice(0, MAX_NORMALIZED)));
   const leet = fold.replace(/[013457$@!]/g, (char) => LEET[char]);
   const all = [...normalized, fold, leet].map((reading) => reading.replace(/\s+/g, ' '));
-  // Times ("09.15 - 10.45") taken out first, so a timetable doesn't read as a number.
-  const phone = fold.replace(/(?<!\d)\d{1,2}[.:]\d{2}(?!\d)/g, ' ').replace(/(?<=[\d+])[\s().-]+(?=\d)/g, '');
+  // Times ("09.15 - 10.45") taken out first, so a timetable doesn't read as a number. Only real
+  // times, and not one joined to more digits by a dot or dash: "0917.123.45.67", "09.17.123".
+  const phone = fold.replace(/(?<!\d[.-]?)([01]?\d|2[0-3])[.:][0-5]\d(?![.-]?\d)/g, ' ').replace(/(?<=[\d+])[\s().-]+(?=\d)/g, '');
   const words = [...rebuiltWords(fold), ...rebuiltWords(leet)];
   return Object.entries(PATTERNS)
     .filter(([reason, patterns]) => KEYWORDS[reason].test(written)
