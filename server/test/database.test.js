@@ -90,6 +90,18 @@ describe('migrations', () => {
   });
 });
 
+it('survives losing a connection in the middle of a transaction', async () => {
+  const lost = owner.transaction().execute(async (trx) => {
+    const { rows } = await sql`select pg_backend_pid() as pid`.execute(trx);
+    await sql`select pg_terminate_backend(${rows[0].pid})`.execute(admin);
+    // Nothing is running on the connection when it drops: this used to crash the process.
+    await new Promise((resolve) => { setTimeout(resolve, 200); });
+    await sql`select 1`.execute(trx);
+  });
+  await expect(lost).rejects.toThrow();
+  await expect(checkDatabase(owner)).resolves.toBeUndefined();
+});
+
 describe('the app role', () => {
   it('can connect', async () => {
     await expect(checkDatabase(app)).resolves.toBeUndefined();

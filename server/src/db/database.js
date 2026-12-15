@@ -11,6 +11,10 @@ export function createDatabase(connectionString, { logger } = {}) {
   });
   // Without a listener, a dropped idle connection crashes the process.
   pool.on('error', (error) => logger?.error({ err: error }, 'Idle database connection failed'));
+  // The same while one is checked out: the pool only listens to idle ones. The query still rejects.
+  pool.on('connect', (client) => {
+    client.on('error', (error) => logger?.error({ err: error }, 'Database connection failed'));
+  });
   return new Kysely({ dialect: new PostgresDialect({ pool }) });
 }
 
