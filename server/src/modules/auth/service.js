@@ -8,9 +8,24 @@ import { toUser } from './session.js';
 const invalidToken = () => new HttpError(400, 'invalid_token', 'This link is invalid or has expired');
 const wrongLogin = () => new HttpError(401, 'invalid_credentials', 'Wrong email or password, or the email is not confirmed yet');
 const DEADLOCK = '40P01';
+const RESET_TRIES = 3;
 const hasCode = (error, ...codes) => isAPIError(error) && codes.includes(error.body?.code);
 
 export function createAuthService({ auth, db, mail, secret, limiter }) {
+  // key → the end of the line of tasks for it.
+  const lines = new Map();
+  /** Runs `task` after the tasks already started for `key`. */
+  async function inTurn(key, task) {
+    const mine = (lines.get(key) ?? Promise.resolve()).then(task);
+    const end = mine.catch(() => {});
+    lines.set(key, end);
+    try {
+      return await mine;
+    } finally {
+      if (lines.get(key) === end) lines.delete(key);
+    }
+  }
+
   const findByEmail = (email) =>
     db.selectFrom('user').selectAll().where('email', '=', email).executeTakeFirst();
 
@@ -125,20 +140,28 @@ export function createAuthService({ auth, db, mail, secret, limiter }) {
       }
     },
 
+    /**
+     * Several of a member's links used at once deadlock in Postgres: each reset deletes its own
+     * link, then the new password deletes the others (migration 0003). So a member's resets
+     * take turns here; after the first, the others' links are void and they answer 400 at once.
+     * The retry is for resets that meet on different instances.
+     */
     async resetPassword({ token, password }, headers) {
-      const reset = () => auth.api.resetPassword({ body: { token, newPassword: password }, headers });
-      try {
-        try {
-          await reset();
-        } catch (error) {
-          // Two of a member's links used at once: Postgres rolls one back, whose link is then void.
-          if ((error?.code ?? error?.cause?.code) !== DEADLOCK) throw error;
-          await reset();
+      const context = await auth.$context;
+      const link = await context.internalAdapter.findVerificationValue(`reset-password:${token}`);
+      if (!link) throw invalidToken();
+      await inTurn(link.value, async () => {
+        for (let attempt = 1; ; attempt += 1) {
+          try {
+            await auth.api.resetPassword({ body: { token, newPassword: password }, headers });
+            return;
+          } catch (error) {
+            if (hasCode(error, 'INVALID_TOKEN', 'USER_NOT_FOUND')) throw invalidToken();
+            const deadlock = (error?.code ?? error?.cause?.code) === DEADLOCK;
+            if (!deadlock || attempt >= RESET_TRIES) throw error;
+          }
         }
-      } catch (error) {
-        if (hasCode(error, 'INVALID_TOKEN', 'USER_NOT_FOUND')) throw invalidToken();
-        throw error;
-      }
+      });
     },
 
     /** Better Auth's sign-out reports success when the delete fails, so delete it first ourselves. */

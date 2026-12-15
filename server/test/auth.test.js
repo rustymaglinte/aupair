@@ -720,6 +720,21 @@ describe('password reset', () => {
     }
   }, 20000);
 
+  it('lets one of five links used together win, and never fails', async () => {
+    for (let round = 0; round < 3; round += 1) {
+      const { maria, token: first } = await requested();
+      const tokens = [first];
+      for (let i = 1; i < 5; i += 1) {
+        await app.browser().post('/auth/forgot-password', { email: maria.email });
+        tokens.push(await app.tokenFor(maria.email));
+      }
+      const results = await Promise.all(tokens.map((token, i) =>
+        app.browser().postOnly('/auth/reset-password', { token, password: `new-password-${i}` })));
+      expect(results.map((result) => result.status).sort()).toEqual([204, 400, 400, 400, 400]);
+      expect(await sessionsOf(maria.user.id)).toEqual([]);
+    }
+  }, 90000);
+
   it('refuses an expired link', async () => {
     const { maria, token } = await requested();
     await database.app.updateTable('verification').set({ expiresAt: new Date(Date.now() - 1000) }).where('value', '=', maria.user.id).execute();
