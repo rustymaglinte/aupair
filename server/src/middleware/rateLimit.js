@@ -48,15 +48,16 @@ export function createRateLimiter({ db, secret }) {
       on conflict (key) do update set
         count = case when r.reset_at <= now() then 1 else least(r.count + 1, ${max + 1}) end,
         reset_at = case when r.reset_at <= now() then excluded.reset_at else r.reset_at end
-      returning count, ceil(extract(epoch from reset_at - now()))::int as wait
+      returning count, ceil(extract(epoch from reset_at - now()))::int as wait, reset_at::text as window
     `.execute(db);
     return rows[0];
   }
 
   return {
+    /** Resolves to the window it was counted in (for `refund`). */
     async consume(parts, rule) {
-      const { count: used, wait } = await add(parts, rule);
-      if (used <= rule.max) return;
+      const { count: used, wait, window } = await add(parts, rule);
+      if (used <= rule.max) return window;
       throw new HttpError(429, 'too_many_requests', 'Too many attempts. Try again later.', {
         retryAfter: Math.max(1, wait),
       });
@@ -67,18 +68,19 @@ export function createRateLimiter({ db, secret }) {
     },
 
     /**
-     * Counts one and resolves to the count, without a cap, so that `refund` keeps it exact.
-     * For counts that are given back when the attempt turns out not to count.
+     * Counts one without a cap, so that `refund` keeps the count exact, and resolves to
+     * `{ count, window }`. For counts given back when the attempt turns out not to count.
      */
     async tally(parts, { seconds }) {
-      return (await add(parts, { max: 2 ** 30, seconds })).count;
+      const { count, window } = await add(parts, { max: 2 ** 30, seconds });
+      return { count, window };
     },
 
-    /** Takes back one counted in the current window. */
-    async refund(parts) {
+    /** Takes back one counted in `window`: never from the next one, if that has started. */
+    async refund(parts, window) {
       await sql`
         update rate_limit set count = count - 1
-        where key = ${keyFor(parts)} and reset_at > now() and count > 0
+        where key = ${keyFor(parts)} and reset_at = ${window}::timestamptz and count > 0
       `.execute(db);
     },
 

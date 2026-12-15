@@ -49,17 +49,26 @@ describe('pace', () => {
 describe('tally', () => {
   it('counts exactly, past any limit, and gives back what is refunded', async () => {
     const rule = { seconds: 60 };
-    const counts = await Promise.all(Array.from({ length: 30 }, () => limiter.tally(['tallied'], rule)));
-    expect(counts.sort((a, b) => a - b)).toEqual(Array.from({ length: 30 }, (_, i) => i + 1));
-    await Promise.all(Array.from({ length: 10 }, () => limiter.refund(['tallied'])));
-    expect(await limiter.tally(['tallied'], rule)).toBe(21);
+    const tallies = await Promise.all(Array.from({ length: 30 }, () => limiter.tally(['tallied'], rule)));
+    expect(tallies.map(({ count }) => count).sort((a, b) => a - b)).toEqual(Array.from({ length: 30 }, (_, i) => i + 1));
+    await Promise.all(tallies.slice(0, 10).map(({ window }) => limiter.refund(['tallied'], window)));
+    expect((await limiter.tally(['tallied'], rule)).count).toBe(21);
   });
 
   it('never refunds below zero', async () => {
-    await limiter.tally(['once'], { seconds: 60 });
-    await limiter.refund(['once']);
-    await limiter.refund(['once']);
-    expect(await limiter.tally(['once'], { seconds: 60 })).toBe(1);
+    const { window } = await limiter.tally(['once'], { seconds: 60 });
+    await limiter.refund(['once'], window);
+    await limiter.refund(['once'], window);
+    expect((await limiter.tally(['once'], { seconds: 60 })).count).toBe(1);
+  });
+
+  it('never refunds into the next window', async () => {
+    const rule = { seconds: 1 };
+    const { window } = await limiter.tally(['edge'], rule);
+    await new Promise((resolve) => { setTimeout(resolve, 1100); });
+    await limiter.tally(['edge'], rule);
+    await limiter.refund(['edge'], window);
+    expect((await limiter.tally(['edge'], rule)).count).toBe(2);
   });
 });
 
@@ -75,9 +84,9 @@ describe('limits', () => {
   it('count each key separately', async () => {
     for (let i = 0; i < 3; i += 1) await limiter.consume(['a', 'x'], rule);
     await expect(limiter.consume(['a', 'x'], rule)).rejects.toMatchObject({ status: 429 });
-    await expect(limiter.consume(['a', 'y'], rule)).resolves.toBeUndefined();
+    await expect(limiter.consume(['a', 'y'], rule)).resolves.toEqual(expect.any(String));
     // Joined strings would make these two the same key.
-    await expect(limiter.consume(['a,x'], rule)).resolves.toBeUndefined();
+    await expect(limiter.consume(['a,x'], rule)).resolves.toEqual(expect.any(String));
   });
 
   it('start again after the window', async () => {
@@ -85,7 +94,7 @@ describe('limits', () => {
     await limiter.consume(['window'], once);
     await expect(limiter.consume(['window'], once)).rejects.toThrow();
     await sql`update rate_limit set reset_at = now() - interval '1 second'`.execute(database.app);
-    await expect(limiter.consume(['window'], once)).resolves.toBeUndefined();
+    await expect(limiter.consume(['window'], once)).resolves.toEqual(expect.any(String));
   });
 
   it('store no email or address', async () => {

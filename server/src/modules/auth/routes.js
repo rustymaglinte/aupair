@@ -96,12 +96,11 @@ export function authRouter({ auth, service, limiter, work, devices, minResponseM
       const counted = [];
       let wrong = false;
       try {
-        await limit('loginEmailIp', input.email, ip);
-        counted.push(['loginEmailIp', input.email, ip]);
-        await limit('loginEmailBlock', input.email, ipBlockKey(req.clientIp));
-        counted.push(['loginEmailBlock', input.email, ipBlockKey(req.clientIp)]);
-        const failures = await limiter.tally(['loginFailures', input.email], limits.loginFailures);
-        counted.push(['loginFailures', input.email]);
+        counted.push([['loginEmailIp', input.email, ip], await limit('loginEmailIp', input.email, ip)]);
+        const block = ['loginEmailBlock', input.email, ipBlockKey(req.clientIp)];
+        counted.push([block, await limit(...block)]);
+        const { count: failures, window } = await limiter.tally(['loginFailures', input.email], limits.loginFailures);
+        counted.push([['loginFailures', input.email], window]);
         // The same for every email, with an account or not, so it reveals nothing.
         const paced = failures > limits.loginFailures.max && !devices.knows(req, input.email);
         if (paced) await limiter.pace(['loginPace', input.email], limits.loginPace);
@@ -111,7 +110,7 @@ export function authRouter({ auth, service, limiter, work, devices, minResponseM
         throw error;
       } finally {
         if (!wrong) {
-          await Promise.all(counted.map((key) => limiter.refund(key)))
+          await Promise.all(counted.map(([key, counting]) => limiter.refund(key, counting)))
             .catch((error) => req.log.error({ err: error }, 'Could not give back the sign-in limits'));
         }
       }
