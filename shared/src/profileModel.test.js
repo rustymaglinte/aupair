@@ -15,7 +15,8 @@ describe('profile model', () => {
 
   it('validates each step with translation keys', () => {
     expect(validateStep(emptyAuPair(user), 'basics')).toEqual({ age: 'errors.age', region: 'errors.region', province: 'errors.province' });
-    expect(validateStep({ ...fullAuPair, age: '15' }, 'basics')).toEqual({ age: 'errors.age' });
+    expect(validateStep({ ...fullAuPair, age: '17' }, 'basics')).toEqual({ age: 'errors.age' });
+    expect(validateStep({ ...fullAuPair, age: '18' }, 'basics')).toEqual({});
     expect(validateStep({ ...fullAuPair, bio: 'too short' }, 'about')).toEqual({ bio: 'errors.bio' });
     expect(validateStep(fullAuPair, 'review')).toEqual({});
   });
