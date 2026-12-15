@@ -2,6 +2,9 @@ import { randomUUID } from 'node:crypto';
 import { BASE_PATH } from '../config.js';
 import { renderEmail } from './templates.js';
 
+// Sending this many means a bot, not members. Alert on the log line (Backend Phase 6).
+const ALARM_PER_HOUR = 500;
+
 // Tokens go after "#": browsers don't send that part, so it stays out of every server,
 // Worker and CDN log, and out of Referer headers.
 const LINKS = {
@@ -17,10 +20,20 @@ const LINKS = {
  * email went out, as that would show which addresses have accounts. `flush()` waits for
  * the ones being sent (on shutdown).
  */
-export function createMailer({ send, origin, logger }) {
+export function createMailer({ send, origin, logger, alarmPerHour = ALARM_PER_HOUR }) {
   const sending = new Set();
+  let hour = 0;
+  let sentThisHour = 0;
+
+  function watchVolume() {
+    const now = Math.floor(Date.now() / 3600000);
+    if (now !== hour) [hour, sentThisHour] = [now, 0];
+    sentThisHour += 1;
+    if (sentThisHour === alarmPerHour) logger.error({ sent: sentThisHour }, 'Unusually many emails this hour: possible abuse');
+  }
 
   function deliver(kind, user, token) {
+    watchVolume();
     const id = randomUUID();
     const link = `${origin}${BASE_PATH}/${LINKS[kind](token)}`;
     const email = { id, to: user.email, ...renderEmail(kind, user.language, link) };
