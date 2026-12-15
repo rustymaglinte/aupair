@@ -76,6 +76,12 @@ describe('sign-up and confirmation', () => {
     ['a NUL in a name', { firstName: 'Ma\u0000ria' }, 'firstName'],
     ['reversed text in a name', { firstName: 'Maria\u202Eevil' }, 'firstName'],
     ['an invisible name', { firstName: '\u200B\u200B' }, 'firstName'],
+    ['a name of Hangul fillers', { firstName: '\u3164' }, 'firstName'],
+    ['a name of a leading Hangul filler', { firstName: '\u115F' }, 'firstName'],
+    ['a name of a vowel filler', { firstName: '\u1160' }, 'firstName'],
+    ['a name of a halfwidth filler', { firstName: '\uFFA0' }, 'firstName'],
+    ['a line separator in a name', { firstName: 'Ma\u2028ria' }, 'firstName'],
+    ['a paragraph separator in a name', { firstName: 'Ma\u2029ria' }, 'firstName'],
     ['a password too long in UTF-16', { password: '😀'.repeat(65) }, 'password'],
     ['a short password', { password: 'short' }, 'password'],
     ['a 129-character password', { password: 'x'.repeat(129) }, 'password'],
@@ -86,6 +92,10 @@ describe('sign-up and confirmation', () => {
     const response = await app.browser().post('/auth/register', person(change));
     expect(response.status).toBe(400);
     expect(response.body.error).toMatchObject({ code: 'invalid', fields: [field] });
+  });
+
+  it.each(['Niño', 'Ma. Cristina', "D'Souza", 'Nguyễn Thị', '김민준', 'محمد', 'Zoë-Anne', 'José María'])('accepts the name %s', async (firstName) => {
+    expect((await app.browser().post('/auth/register', person({ firstName }))).status).toBe(202);
   });
 
   it('bad input leaves a waiting sign-up alone', async () => {
