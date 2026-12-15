@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { afterEach, beforeAll, beforeEach } from 'vitest';
 import { cleanup } from '@testing-library/react';
+import { resetUnsaved } from '../src/utils/storage';
 import i18n, { i18nReady, LANGUAGES, NAMESPACES } from '../src/i18n';
 
 // jsdom doesn't implement matchMedia; components only need a stub.
@@ -20,6 +21,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   localStorage.clear();
+  resetUnsaved();
   await i18n.changeLanguage('en');
 });
 

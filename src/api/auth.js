@@ -7,34 +7,20 @@
  * keep the same shapes and error statuses a server would return.
  */
 import { ApiError, mockRequest } from './client';
+import { readStored, writeStored } from '../utils/storage';
 
 const ACCOUNTS_KEY = 'apc-accounts';
 const SESSION_KEY = 'apc-session';
 
-const read = (key, fallback) => {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
-  } catch {
-    return fallback;
-  }
-};
-const write = (key, value) => {
-  try {
-    if (value == null) localStorage.removeItem(key);
-    else localStorage.setItem(key, JSON.stringify(value));
-  } catch { /* storage unavailable: the session lasts until the page closes */ }
-};
-
 const normalizeEmail = (email) => email.trim().toLowerCase();
 const accounts = () => {
-  const list = read(ACCOUNTS_KEY, []);
+  const list = readStored(ACCOUNTS_KEY, []);
   return Array.isArray(list) ? list : [];
 };
 
 /** The signed-in user, or null. Synchronous so pages can render immediately. */
 export function getCurrentUser() {
-  const session = read(SESSION_KEY, null);
+  const session = readStored(SESSION_KEY, null);
   if (!session?.userId) return null;
   return accounts().find((a) => a.id === session.userId) ?? null;
 }
@@ -53,8 +39,8 @@ export function register({ role, firstName, lastName, email }, options) {
       email: normalized,
       createdAt: new Date().toISOString(),
     };
-    write(ACCOUNTS_KEY, [...list, user]);
-    write(SESSION_KEY, { userId: user.id });
+    writeStored(ACCOUNTS_KEY, [...list, user]);
+    writeStored(SESSION_KEY, { userId: user.id });
     return user;
   }, options);
 }
@@ -64,14 +50,14 @@ export function login({ email }, options) {
   return mockRequest(() => {
     const user = accounts().find((a) => a.email === normalizeEmail(email));
     if (!user) throw new ApiError('No account with this email', 401);
-    write(SESSION_KEY, { userId: user.id });
+    writeStored(SESSION_KEY, { userId: user.id });
     return user;
   }, options);
 }
 
 export function logout(options) {
   // Forget the session on this device immediately, not after the (simulated) server reply.
-  write(SESSION_KEY, null);
+  writeStored(SESSION_KEY, null);
   return mockRequest(() => true, options);
 }
 
@@ -81,7 +67,7 @@ export function updateAccount(changes, options) {
     const current = getCurrentUser();
     if (!current) throw new ApiError('Not signed in', 401);
     const updated = { ...current, ...changes, id: current.id, email: current.email };
-    write(ACCOUNTS_KEY, accounts().map((a) => (a.id === current.id ? updated : a)));
+    writeStored(ACCOUNTS_KEY, accounts().map((a) => (a.id === current.id ? updated : a)));
     return updated;
   }, options);
 }

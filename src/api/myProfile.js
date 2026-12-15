@@ -5,15 +5,10 @@
  */
 import { getCurrentUser } from './auth';
 import { ApiError, mockRequest } from './client';
+import { readStored as read, writeStored as write } from '../utils/storage';
 import { localDay } from '../utils/dates';
 
 const key = (kind, userId) => `apc-profile-${kind}-${userId}`;
-const read = (k) => {
-  try { return JSON.parse(localStorage.getItem(k)); } catch { return null; }
-};
-const write = (k, v) => {
-  try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* not critical */ }
-};
 const requireUser = () => {
   const user = getCurrentUser();
   if (!user) throw new ApiError('Not signed in', 401);

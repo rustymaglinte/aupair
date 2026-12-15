@@ -6,14 +6,9 @@
  */
 import { getCurrentUser } from './auth';
 import { ApiError, mockRequest } from './client';
+import { readStored as read, writeStored as write } from '../utils/storage';
 
 const key = (userId) => `apc-messages-${userId}`;
-const read = (k) => {
-  try { return JSON.parse(localStorage.getItem(k)); } catch { return null; }
-};
-const write = (k, v) => {
-  try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* not critical */ }
-};
 
 const daysAgo = (days, hour = 10) => {
   const d = new Date();
