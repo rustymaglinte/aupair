@@ -206,6 +206,40 @@ Message { id, from: 'me' | 'them', text, at }
 - Make **Report** and **Block** work (currently they only explain they're coming), with a moderation queue.
 - Never let a member message themselves or a deleted account.
 
+#### On the server (built in Backend Phase 3; the app switches in Phase 5)
+
+Clients: [`src/api/http/messages.js`](../src/api/http/messages.js) and [`src/api/http/safety.js`](../src/api/http/safety.js). Every route needs a session; writes need `X-APC-User`. Someone else's conversation, or a malformed id, answers `404` exactly like one that doesn't exist.
+
+```
+Conversation { id, isSample: false, with: { id, name, role }, unread, createdAt,
+               blockedByMe, canSend, risks, messages, olderCursor? }
+Message      { id: string, from: 'me' | 'them', text: string | null, erased, at, risks }
+```
+
+- `with.id` is the other member's **public profile id**, or null when they have none, are suspended or deleted. `with.name` is `Maria S.` or the family's published name; null for a deleted member ("Former member"). A user id never leaves the server.
+- `canSend` is false when either member blocked the other, or the other can't receive messages, without saying which. `blockedByMe` says only whether this member blocked. To a member who was blocked, the blocker looks suspended: no `with.id`, no profile in browse, details, lookup or suggestions, and starting a conversation with them is `404`. That holds while they are signed in: signed out, or from another account, anyone can still see the blocker's profile, so a determined member can still work out the block (accepted: hiding a blocker from everyone would let blocks hide profiles).
+- `risks` covers every message from the other member, not just the page loaded. The server sets each message's flags; a client can't send any.
+- `messages` holds up to 50, oldest first; `olderCursor` loads the 50 before. In a list, only the last one.
+
+| Function | Endpoint | Success | Errors |
+|---|---|---|---|
+| `getConversations({ page })` | `GET /me/conversations?page=` | `{ items, total, page, pageSize }`, newest first | |
+| `startConversation({ id, role })` | `POST /me/conversations` | `Conversation`, the existing one if there is one | `400 self`, `404`, `403 cannot_message`, `429` |
+| `getUnreadCount()` | `GET /me/conversations/unread-count` | number | |
+| `getConversation(id, { before })` | `GET /me/conversations/:id?before=`, then `POST …/read { upTo }` | `Conversation` | `404` |
+| `sendMessage(id, text, { clientId })` | `POST /me/conversations/:id/messages` | `Message` | `400`, `403 cannot_message`, `404`, `429` |
+| `blockConversation(id)` / `unblockConversation(id)` | `PUT` / `DELETE /me/conversations/:id/block` | `204`, idempotent | `404` |
+| `reportConversation(id, { reason, details })` | `POST /me/conversations/:id/report` | `202`, nothing about it comes back (also when the other member never wrote, and nothing is stored) | `400`, `404`, `429` |
+| `getBlocks()` | `GET /me/blocks` | `[{ conversationId, name, at }]` | |
+
+- An empty conversation is visible only to whoever started it, until the first message.
+- `GET` never marks anything read: `getConversation` posts the read itself. A read never goes backwards, nor past the newest message.
+- `clientId`: make it once per message (`crypto.randomUUID()`) and send it again on a retry. The server keeps one message per id, and a retry gets the first one back.
+- Text: trimmed, 1 to 2,000 UTF-16 units, line breaks and tabs kept. Show it as text: never as HTML, and don't turn links into links (that helps phishing).
+- Limits: 10 new conversations a day per member (60 per address), 30 messages a minute and 500 a day, 10 reports a day (30 per address), 60 block changes an hour. Opening an existing conversation, retrying a message, and anything refused don't count.
+- Scam flags read each message after the sender's previous few, so a word split across messages is flagged on the one that completes it.
+- A suspended member is signed out everywhere and answered as for a wrong password (see [MODERATION.md](MODERATION.md)).
+
 ## Kept in the browser on purpose
 
 These don't need a backend at first (they're per-device conveniences), but could sync to the account later:
