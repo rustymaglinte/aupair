@@ -27,6 +27,11 @@ const Dashboard = lazy(() => import('./pages/Dashboard/Dashboard'));
 const Messages = lazy(() => import('./pages/Messages/Messages'));
 const Login = lazy(() => import('./pages/Auth/Login'));
 const Register = lazy(() => import('./pages/Auth/Register'));
+const CheckEmail = lazy(() => import('./pages/Auth/CheckEmail'));
+const VerifyEmail = lazy(() => import('./pages/Auth/VerifyEmail'));
+const ForgotPassword = lazy(() => import('./pages/Auth/ForgotPassword'));
+const ResetPassword = lazy(() => import('./pages/Auth/ResetPassword'));
+const ConfirmEmailChange = lazy(() => import('./pages/Auth/ConfirmEmailChange'));
 import NotFound from './components/NotFound';
 
 // Pages load on first visit (code splitting); Home and NotFound stay in the main bundle.
@@ -68,6 +73,11 @@ const App = () => {
             <Route path="messages/:id" element={<RequireAuth><Messages /></RequireAuth>} />
               <Route path="login" element={<Login />} />
               <Route path="register" element={<Register />} />
+              <Route path="check-email" element={<CheckEmail />} />
+              <Route path="verify-email" element={<VerifyEmail />} />
+              <Route path="forgot-password" element={<ForgotPassword />} />
+              <Route path="reset-password" element={<ResetPassword />} />
+              <Route path="confirm-email-change" element={<ConfirmEmailChange />} />
               {StyleGuide && (
                 <Route path="styleguide" element={<StyleGuide />} />
               )}

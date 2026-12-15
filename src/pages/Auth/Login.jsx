@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Button, Field, Input } from '../../ui';
 import { usePageMeta } from '../../hooks/usePageMeta';
@@ -14,6 +14,8 @@ const Login = () => {
 
   const { user, signIn } = useSession();
   const navigate = useNavigate();
+  // Set by the screens that end here (a new password): only keys this page knows.
+  const notice = useLocation().state?.notice === 'reset.done' ? 'reset.done' : null;
   const [params] = useSearchParams();
   const next = safeNext(params.get('next'));
   const [values, setValues] = useState({ email: '', password: '' });
@@ -50,6 +52,7 @@ const Login = () => {
   return (
     <AuthLayout heading={t('login.heading')} intro={t('login.intro')}>
       <p className={styles.demoNote}>{t('demoNote')}</p>
+      {notice && <p className={styles.notice} role="status">{t(notice)}</p>}
       <form noValidate onSubmit={handleSubmit} className={styles.form}>
         <Field label={t('login.email')} error={errorText('email')}>
           <Input type="email" name="email" autoComplete="email" value={values.email} onChange={handleChange} />

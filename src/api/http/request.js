@@ -43,5 +43,7 @@ export async function request(method, path, { body, userId, signal, keepalive } 
   const error = new ApiError(data?.error?.message ?? 'Request failed', response.ok ? 502 : response.status);
   error.code = data?.error?.code;
   error.fields = data?.error?.fields;
+  // Seconds to wait, on 429 and 503.
+  error.retryAfter = Number(response.headers.get('retry-after')) || undefined;
   throw error;
 }

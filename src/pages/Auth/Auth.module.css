@@ -180,6 +180,12 @@
         }
     }
 
+    .done {
+        margin: var(--space-2) 0 0;
+        font-size: var(--text-sm);
+        color: var(--color-success-text);
+    }
+
     .roleError {
         margin: var(--space-2) 0 0;
         font-size: var(--text-sm);

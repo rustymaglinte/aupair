@@ -10,6 +10,8 @@ const PUBLIC_PAGES = [
   'au-pairs', 'au-pairs/ap-001', 'families', 'families/fam-huber',
   'shortlist', 'stories', 'stories/ana-denmark',
   'login', 'register', 'no-such-page',
+  // The screens emailed links open, without their token (and check-email without an address).
+  'check-email', 'verify-email', 'forgot-password', 'reset-password', 'confirm-email-change',
 ];
 
 const ACCOUNT_PAGES = ['dashboard', 'profile/edit', 'messages', 'messages/c-maria'];
