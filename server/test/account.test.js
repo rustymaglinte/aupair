@@ -258,6 +258,26 @@ describe('changing the email', () => {
     expect((await changing).status).not.toBe(500);
   });
 
+  it('loses to a password reset that runs at the same time, with a 400, not a 500', async () => {
+    const maria = await member(app);
+    const newEmail = fresh();
+    await request(maria, maria.password, as(maria), newEmail);
+    const token = await app.tokenFor(newEmail);
+    await app.browser().post('/auth/forgot-password', { email: maria.email });
+    const resetToken = await app.tokenFor(maria.email);
+    // The reset ends the member's sessions first, then sets the password; hold it between the two.
+    const held = await database.owner.startTransaction().execute();
+    await sql`select 1 from session where "userId" = ${maria.user.id} for update`.execute(held);
+    const resetting = app.browser().post('/auth/reset-password', { token: resetToken, password: 'newpassword1' });
+    await later(500);
+    const confirming = confirm(token, maria.password);
+    await later(800);
+    await held.commit().execute();
+    expect((await resetting).status).toBe(204);
+    expect((await confirming).status).toBe(400);
+    expect(await emailOf(maria)).toBe(maria.email);
+  });
+
   it('can\'t deadlock with deleting the account', async () => {
     const maria = await member(app);
     await request(maria, maria.password);

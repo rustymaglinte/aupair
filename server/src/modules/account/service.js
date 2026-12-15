@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { sql } from 'kysely';
+import { retryingTransaction } from '../../db/retry.js';
 import { HttpError } from '../../middleware/errors.js';
 import { mailboxKey } from '../auth/limits.js';
 import { lockMember } from '../messages/queries.js';
@@ -79,7 +80,8 @@ export function createAccountService({ auth, db, mail, authService, limiter, log
      */
     async deleteAccount(user, hash) {
       const me = user.id;
-      const gone = await db.transaction().execute(async (trx) => {
+      // Retried after a deadlock with a reset or another deletion: see db/retry.js.
+      const gone = await retryingTransaction(db, async (trx) => {
         const row = await trx.selectFrom('user').select(['email', 'language']).where('id', '=', me).forUpdate().executeTakeFirst();
         if (!row) throw new HttpError(401, 'unauthorized', 'Not signed in');
         await lockPassword(trx, me, hash);
@@ -132,9 +134,10 @@ export function createAccountService({ auth, db, mail, authService, limiter, log
       }
       let changed;
       try {
-        changed = await db.transaction().execute(async (trx) => {
-          // The member, then the password, then the change: the order a password change and a
-          // reset take them in (theirs reaches the change through a trigger), so none can deadlock.
+        changed = await retryingTransaction(db, async (trx) => {
+          // The member, then the password, then the change: a password change's order (its trigger
+          // reaches the change last). A reset's isn't ours to choose and can still deadlock with
+          // this; the retry then finds the link void (400).
           const user = await trx.selectFrom('user').select(['email', 'language', 'suspendedAt'])
             .where('id', '=', change.user_id).forUpdate().executeTakeFirst();
           if (!user || user.suspendedAt) throw invalidToken();

@@ -165,7 +165,61 @@ describe('deleting the account', () => {
     expect((await deleting).status).toBe(204);
   });
 
-  it('answers 401 to a publish whose account is deleted right after it is saved', async () => {
+  it('answers without a 500 when a password reset runs at the same time', async () => {
+    const maria = await member(app);
+    await app.browser().post('/auth/forgot-password', { email: maria.email });
+    const resetToken = await app.tokenFor(maria.email);
+    const held = await database.owner.startTransaction().execute();
+    await sql`select 1 from session where "userId" = ${maria.user.id} for update`.execute(held);
+    const resetting = app.browser().post('/auth/reset-password', { token: resetToken, password: 'newpassword1' });
+    await new Promise((resolve) => { setTimeout(resolve, 500); });
+    const deleting = remove(maria);
+    await new Promise((resolve) => { setTimeout(resolve, 800); });
+    await held.commit().execute();
+    expect((await resetting).status).toBe(204);
+    expect([204, 401, 403]).toContain((await deleting).status);
+  });
+
+  it('lets two members who blocked each other delete at the same time, after their conversation is gone', async () => {
+    const maria = await publishedMember(app, 'aupair');
+    const family = await publishedMember(app, 'family');
+    const { id } = (await start(family, maria)).body;
+    await database.app.insertInto('block').values([
+      { blocker_id: maria.user.id, blocked_id: family.user.id },
+      { blocker_id: family.user.id, blocked_id: maria.user.id },
+    ]).execute();
+    await database.app.deleteFrom('conversation').where('id', '=', id).execute();
+    const held = await database.owner.startTransaction().execute();
+    await sql`select 1 from block where blocker_id in (${maria.user.id}, ${family.user.id}) for update`.execute(held);
+    const deleting = Promise.all([remove(maria), remove(family)]);
+    await new Promise((resolve) => { setTimeout(resolve, 800); });
+    await held.commit().execute();
+    expect((await deleting).map((response) => response.status)).toEqual([204, 204]);
+  });
+
+  it('publishes as saved when the profile is unpublished from another tab right after', async () => {
+    const maria = await publishedMember(app, 'aupair');
+    const user = await database.app.selectFrom('user').selectAll().where('id', '=', maria.user.id).executeTakeFirst();
+    const input = publishSchema('aupair', LISTS).parse((await maria.browser.get('/me/profile')).body.published);
+    const db = new Proxy(database.app, {
+      get(target, key) {
+        if (key === 'transaction') {
+          return () => ({
+            execute: async (work) => {
+              const result = await target.transaction().execute(work);
+              await database.owner.deleteFrom('au_pair_profile').where('user_id', '=', maria.user.id).execute();
+              return result;
+            },
+          });
+        }
+        const value = Reflect.get(target, key);
+        return typeof value === 'function' ? value.bind(target) : value;
+      },
+    });
+    expect(await createProfilesService({ db }).publish(user, input)).toMatchObject({ bio: input.bio });
+  });
+
+  it('publishes as saved when the account is deleted right after', async () => {
     const maria = await publishedMember(app, 'aupair');
     const user = await database.app.selectFrom('user').selectAll().where('id', '=', maria.user.id).executeTakeFirst();
     const input = publishSchema('aupair', LISTS).parse((await maria.browser.get('/me/profile')).body.published);
@@ -185,7 +239,7 @@ describe('deleting the account', () => {
         return typeof value === 'function' ? value.bind(target) : value;
       },
     });
-    await expect(createProfilesService({ db }).publish(user, input)).rejects.toMatchObject({ status: 401 });
+    expect(await createProfilesService({ db }).publish(user, input)).toMatchObject({ bio: input.bio });
   });
 
   it('leaves nothing of a member who used every feature, outside report evidence and the audit log', async () => {

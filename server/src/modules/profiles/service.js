@@ -185,16 +185,15 @@ export function createProfilesService({ db }) {
       const published = await ownProfile(db, role, user.id);
       checkRules(role, profile, published);
       const row = toRow(role, normalizeProfile(profile));
-      await db.transaction().execute(async (trx) => {
+      // Read back in the same transaction: an unpublish or a deletion just after can't empty it.
+      const saved = await db.transaction().execute(async (trx) => {
         await lockMember(trx, user.id);
         await trx.insertInto(TABLE[role])
           .values({ user_id: user.id, ...row })
           .onConflict((conflict) => conflict.column('user_id').doUpdateSet({ ...row, published_at: sql`now()` }))
           .execute();
+        return ownProfile(trx, role, user.id);
       });
-      // Deleted just after it was saved: as for any request without an account.
-      const saved = await ownProfile(db, role, user.id);
-      if (!saved) throw new HttpError(401, 'unauthorized', 'Not signed in');
       return ownOut(role, saved, user);
     },
 
