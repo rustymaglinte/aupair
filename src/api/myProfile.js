@@ -6,7 +6,7 @@
 import { mockRequest } from './client';
 import { requireUser, sessionUser } from './demoSession';
 import { readStored as read, writeStored as write } from '../utils/storage';
-import { localDay } from '../utils/dates';
+import { localDay } from '@aupair/shared/dates';
 
 const key = (kind, userId) => `apc-profile-${kind}-${userId}`;
 

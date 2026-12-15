@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkOffer, UNUSUALLY_HIGH_FACTOR } from './checkOffer';
+import { checkOffer, UNUSUALLY_HIGH_FACTOR } from './checkOffer.js';
 
 // Made-up rules: tests must not depend on real (changeable) figures.
 const country = {

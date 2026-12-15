@@ -12,7 +12,7 @@ import { usePageMeta } from '../../hooks/usePageMeta';
 import { useStoredState } from '../../hooks/useStoredState';
 import { useSession } from '../../features/session/sessionContext';
 import { useShortlist } from '../../features/shortlist/shortlistContext';
-import { completeness, normalizeProfile } from '../../features/profile/profileModel';
+import { completeness, normalizeProfile } from '@aupair/shared/profileModel';
 import { journeySteps } from '../../data/journey';
 import { auPairName } from '../../components/profiles/profileUtils';
 import OfferBadge from '../../components/profiles/OfferBadge';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { conversationRisks, detectRisks } from './safetyCheck';
+import { conversationRisks, detectRisks } from './safetyCheck.js';
 
 describe('detectRisks', () => {
   it.each([

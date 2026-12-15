@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { formatDate, formatMoney } from '../utils/currency';
+import { formatDate, formatMoney } from '@aupair/shared/currency';
 
 /** Explains each finding of the fair-offer check. Amounts are in `currency`. */
 const OfferIssues = ({ issues, currency, className }) => {

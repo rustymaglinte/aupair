@@ -81,19 +81,18 @@ src/
                    Countries (list, guide, offer checker), Journey, Safety,
                    Browse (au pairs, families, profiles), Shortlist, Stories,
                    Dashboard, ProfileBuilder, Messages, StyleGuide
-  features/        countries (regional and dated rules, verification),
-                   offer-check (fair-offer rules), safety (scam checker logic),
-                   browse (search, sort, suggestions), shortlist (saved profiles),
-                   session (demo sign-in, RequireAuth), profile (own-profile model),
-                   messages (scam keyword check)
+  features/        safety (scam checker logic), shortlist (saved profiles),
+                   session (demo sign-in, RequireAuth)
   i18n/            setup + en/ and fil/ strings
   api/             fake async API: countries, exchangeRates, profiles, auth, myProfile, messages
                    (demoSession is private to this folder)
   hooks/           useApi, useAutosave, useInView, usePageMeta, useStoredState, useUrlFilters
   data/            countries, journey steps, help contacts, exchange rates,
                    sample au pairs, families and stories
-  utils/           form validation, currency and date formatting, storage with fallback
+  utils/           storage with fallback
   config.js        site-wide settings
+shared/            @aupair/shared: rules used by browser and server (country rules, offer
+                   check, scam check, profile model, search, validation, money and dates)
 public/            favicon, touch icon, social preview image
 scripts/           sitemap.xml generator (runs during the build)
 tests/

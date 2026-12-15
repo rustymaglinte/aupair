@@ -4,8 +4,8 @@ import { getCountries } from '../../api/countries';
 import { useApi } from '../../hooks/useApi';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { upcomingMonths, useUrlFilters } from '../../hooks/useUrlFilters';
-import { FAMILY_SORTS, KID_GROUPS } from '../../features/browse/browse';
-import { formatMonth } from '../../utils/currency';
+import { FAMILY_SORTS, KID_GROUPS } from '@aupair/shared/browse';
+import { formatMonth } from '@aupair/shared/currency';
 import FamilyCard from '../../components/profiles/FamilyCard';
 import BrowseLayout from './BrowseLayout';
 

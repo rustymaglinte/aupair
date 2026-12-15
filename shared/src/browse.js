@@ -3,7 +3,7 @@
  * components) so a real backend can replace them with the same inputs/outputs.
  * Filters come from the URL, so every value is a string or empty.
  */
-import { toPhp } from '../../utils/currency';
+import { toPhp } from './currency.js';
 
 export const REGIONS = ['luzon', 'visayas', 'mindanao'];
 // Languages offered as a filter: Philippine languages first, then others au pairs list.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { completeness, emptyAuPair, emptyFamily, firstIncompleteStep, hasUnpublishedChanges, normalizeProfile, validateStep } from './profileModel';
+import { completeness, emptyAuPair, emptyFamily, firstIncompleteStep, hasUnpublishedChanges, normalizeProfile, validateStep } from './profileModel.js';
 
 const user = { firstName: 'Maria', lastName: 'santos' };
 const fullAuPair = {

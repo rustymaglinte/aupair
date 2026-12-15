@@ -92,7 +92,7 @@ Sources: CFO Citizen's Charter 6th ed. (27 Feb 2026), the CFO au pair seminar pa
 - [ ] **Accounts are a demo:** saved only in the browser, passwords are never stored and any password signs in to a registered email. A real backend must replace `src/api/auth.js`, `myProfile.js` and `messages.js` before launch. See [`docs/API_CONTRACT.md`](API_CONTRACT.md).
 - [ ] **New accounts get two sample conversations** (one deliberately suspicious, to show the safety warning). Remove `sampleConversations` once real messaging exists.
 - [ ] **Report and Block** only explain they're coming; they need a moderation process.
-- [ ] Review the **scam keywords** in `src/features/messages/safetyCheck.js` with someone familiar with current scam wording (English, Filipino and Taglish).
+- [ ] Review the **scam keywords** in `shared/src/safetyCheck.js` with someone familiar with current scam wording (English, Filipino and Taglish).
 
 ## 9. Translations
 

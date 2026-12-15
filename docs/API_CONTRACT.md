@@ -67,7 +67,7 @@ Country {
 | `available` | `YYYY-MM`: can start by then |
 | `sort` | `newest` (default) · `available` · `experience` |
 
-Empty or invalid values are ignored. Rules: [`src/features/browse/browse.js`](../src/features/browse/browse.js).
+Empty or invalid values are ignored. Rules: [`shared/src/browse.js`](../shared/src/browse.js).
 
 ```
 AuPair {
@@ -92,7 +92,7 @@ Family {
 }
 ```
 
-The fair-offer badge is computed in the frontend from the family and its country (`src/features/offer-check/checkOffer.js`). A backend may also compute it, but must use the same rules: never answer `ok` for an offer that is incomplete or can't be confirmed, and require `area` in countries with `regions`.
+The fair-offer badge is computed in the frontend from the family and its country (`shared/src/checkOffer.js`). A backend may also compute it, but must use the same rules: never answer `ok` for an offer that is incomplete or can't be confirmed, and require `area` in countries with `regions`.
 
 ### `getFamily(id)` → `Family` · `GET /families/:id` · 404
 
@@ -137,7 +137,7 @@ User { id, role: 'aupair' | 'family', firstName, lastName, email, createdAt }
 - Store passwords only as salted hashes (e.g. Argon2id/bcrypt); the demo stores no password at all and accepts any password.
 - Keep sessions in HttpOnly, Secure, SameSite cookies, not `localStorage`.
 - Rate-limit sign-in and sign-up, and verify email addresses.
-- Validate every field server-side (the rules in `src/utils/validation.js` and `src/features/profile/profileModel.js` are the minimum).
+- Validate every field server-side (the rules in `shared/src/validation.js` and `shared/src/profileModel.js` are the minimum).
 - After sign-in, only redirect to in-app paths (the frontend's `safeNext` already enforces this).
 
 ## The member's own profile
@@ -168,7 +168,7 @@ Message { id, from: 'me' | 'them', text, at }
 
 **A backend must also:**
 - Only let members read conversations they are part of.
-- Run the safety check (`src/features/messages/safetyCheck.js`) server-side too, and flag or hold messages that ask for money, documents or moving to another app.
+- Run the safety check (`shared/src/safetyCheck.js`) server-side too, and flag or hold messages that ask for money, documents or moving to another app.
 - Make **Report** and **Block** work (currently they only explain they're coming), with a moderation queue.
 - Never let a member message themselves or a deleted account.
 

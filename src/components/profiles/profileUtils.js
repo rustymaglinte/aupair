@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { checkOffer } from '../../features/offer-check/checkOffer';
+import { checkOffer } from '@aupair/shared/checkOffer';
 
 /** "Maria S." */
 export const auPairName = (p) => `${p.firstName} ${p.lastInitial}.`;

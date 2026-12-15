@@ -18,7 +18,7 @@
  *
  * `issues` lists every finding (an offer can be both too low and too long).
  */
-import { amountOn, findArea, minimumForStay, pocketMoneyRule } from '../countries/rules';
+import { amountOn, findArea, minimumForStay, pocketMoneyRule } from './countryRules.js';
 
 // Offers at or above this multiple of the legal minimum get a scam warning.
 export const UNUSUALLY_HIGH_FACTOR = 2;
