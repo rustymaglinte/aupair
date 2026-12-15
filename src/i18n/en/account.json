@@ -67,7 +67,8 @@
       "label": "Write a message",
       "placeholder": "Write a message…",
       "send": "Send",
-      "tooLong": "Messages can be up to {{max}} characters."
+      "tooLong": "Messages can be up to {{max}} characters.",
+      "failed": "Your message wasn't sent. Try again."
     },
     "unreadBadge_one": "{{count}} unread",
     "unreadBadge_other": "{{count}} unread",

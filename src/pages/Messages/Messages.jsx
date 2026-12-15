@@ -58,6 +58,9 @@ const Thread = ({ id, onChange }) => {
   const { data: convo, error, reload } = useApi((signal) => getConversation(id, { signal }), [id, sentCount]);
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  // State updates too late to stop a second Enter, and requestSubmit ignores a disabled button.
+  const sending = useRef(false);
   const endRef = useRef(null);
   const loaded = Boolean(convo);
 
@@ -77,13 +80,22 @@ const Thread = ({ id, onChange }) => {
   const handleSend = async (e) => {
     e.preventDefault();
     const text = draft.trim();
-    if (!text || text.length > MAX_LENGTH) return;
+    if (sending.current || !text || text.length > MAX_LENGTH) return;
+    sending.current = true;
     setBusy(true);
-    await sendMessage(id, text, { userId: user.id });
-    setDraft('');
-    setBusy(false);
-    setSentCount((n) => n + 1);
-    onChange();
+    setFailed(false);
+    try {
+      await sendMessage(id, text, { userId: user.id });
+      // Keep anything typed while it was sending.
+      setDraft((current) => (current === draft ? '' : current));
+      setSentCount((n) => n + 1);
+      onChange();
+    } catch {
+      setFailed(true);
+    } finally {
+      sending.current = false;
+      setBusy(false);
+    }
   };
 
   return (
@@ -126,6 +138,7 @@ const Thread = ({ id, onChange }) => {
 
       <form className={styles.composer} onSubmit={handleSend}>
         {draftRisks.length > 0 && <p className={styles.composeWarning} role="status">{t('messages.safety.composing')}</p>}
+        {failed && <p className={styles.composeWarning} role="alert">{t('messages.composer.failed')}</p>}
         {error && <LoadError onRetry={reload} />}
         {draft.length > MAX_LENGTH && <p className={styles.composeWarning} role="status">{t('messages.composer.tooLong', { max: MAX_LENGTH })}</p>}
         <div className={styles.composeRow}>

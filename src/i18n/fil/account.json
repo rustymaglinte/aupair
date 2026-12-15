@@ -67,7 +67,8 @@
       "label": "Sumulat ng mensahe",
       "placeholder": "Sumulat ng mensahe…",
       "send": "Ipadala",
-      "tooLong": "Hanggang {{max}} na character lang ang mensahe."
+      "tooLong": "Hanggang {{max}} na character lang ang mensahe.",
+      "failed": "Hindi naipadala ang iyong mensahe. Subukan ulit."
     },
     "unreadBadge_one": "{{count}} hindi pa nababasa",
     "unreadBadge_other": "{{count}} hindi pa nababasa",
