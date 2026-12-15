@@ -135,14 +135,14 @@ User { id, role: 'aupair' | 'family', firstName, lastName, email, createdAt }
 
 #### On the server (built in Backend Phase 1; the app switches in Phase 5)
 
-Client: [`src/api/http/auth.js`](../src/api/http/auth.js). Writes need this site's `Origin` and a JSON body. Errors are `{ error: { code, message, fields? } }`; `429` carries `Retry-After`.
+Client: [`src/api/http/auth.js`](../src/api/http/auth.js). Writes need this site's `Origin` and a JSON body. Errors are `{ error: { code, message, fields? } }`; `429` and `503 busy` carry `Retry-After`.
 
 | Function | Endpoint | Success | Errors |
 |---|---|---|---|
 | `register({ role, firstName, lastName, email, password, language?, isAdult: true })` | `POST /auth/register` | `202 { status: 'check_email' }`, also when the email is taken; no session | `400` |
 | `verifyEmail({ token, password })` | `POST /auth/verify-email` | `User`, signed in | `400 invalid_token`, `401 invalid_credentials` |
 | `resendVerification(email)` | `POST /auth/verify-email/resend` | `202`, whatever the email | `400` |
-| `login({ email, password })` | `POST /auth/login` | `User` | `401 invalid_credentials`, `403 email_not_verified` (only after the right password) |
+| `login({ email, password })` | `POST /auth/login` | `User` | `401 invalid_credentials`, also until the email is confirmed (a different answer would reveal members): show a resend link |
 | `logout()` | `POST /auth/logout` | `204` | |
 | `getCurrentUser()` | `GET /auth/me` | `User` or `null` | |
 | `forgotPassword(email)` | `POST /auth/forgot-password` | `202`, whatever the email | `400` |

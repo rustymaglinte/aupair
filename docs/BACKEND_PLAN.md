@@ -36,7 +36,7 @@ Railway can't own a path on another site's domain, and Cloudflare Origin Rules c
 
 - handles `/aupaircentral` and `/aupaircentral/*`. The route pattern `aupaircentral*` also matches `/aupaircentralX`, which it must pass through to the portfolio.
 - keeps the path, so nothing needs rewriting.
-- deletes any incoming `X-APC-*` headers, then sets `X-APC-Client-IP` from `CF-Connecting-IP` and `X-APC-Proxy-Secret` from a Worker secret.
+- overwrites two headers: `X-APC-Client-IP` from `CF-Connecting-IP` and `X-APC-Proxy-Secret` from a Worker secret. It must pass `X-APC-User` through: every account write needs it.
 - is set to **fail closed**.
 
 In production Express rejects requests without the secret (except Railway's health check), because the `*.up.railway.app` address is public and would allow a forged client IP.
@@ -50,7 +50,7 @@ Browsers treat everything on `rustymaglinte.com` as one site, so a script runnin
 - no tokens or personal data in `localStorage` after cutover
 - `HttpOnly`, `Secure` cookies with `Path=/aupaircentral/api`, so the portfolio's server never receives them
 - the password again to change email or password, export data or delete the account
-- short sessions
+- sessions that end after 7 days unused, and after 30 days regardless
 - a Content-Security-Policy on this app, and ideally on the portfolio, which has none today
 
 ## Better Auth: how it's used
@@ -74,6 +74,8 @@ Found by testing 1.7.30 against Postgres 18. Each becomes a test in Phase 1.
 | Sign-up reveals registered emails | `requireEmailVerification` |
 | A verification link activates whatever password was used at sign-up, so signing up with someone else's email can hijack their account | Confirming needs the password; signing up again replaces an unconfirmed sign-up |
 | Mail scanners that open the verification link confirm the account | Confirming is a POST, with the password |
+| Sign-in says "not confirmed" for the right password, which reveals members to anyone who signs up with their email | The same 401 as a wrong password |
+| A session made with the old password can survive a reset | Database trigger, and a check after signing in |
 | A reset works for an unconfirmed account | Such addresses are told to sign up again |
 | Its logs quote email addresses | Its log text is dropped |
 | Sign-out reports success when deleting the session failed | Delete first, and report failure |
@@ -124,7 +126,8 @@ Phases 1–4 each include their fetch client. Phase 5 also builds the screens th
 
 - Set `RAILPACK_NODE_VERSION=24`. Railpack reads `engines` before `.nvmrc`, and ours allows newer versions.
 - Pre-deploy: `npm run db:migrate`. Start: `node server/src/index.js`. Health check: `/health`.
-- Also set `AUTH_SECRET` and `PROXY_SECRET` (different, random, 32+ characters; `openssl rand -base64 48`), `RESEND_API_KEY` and `EMAIL_FROM` (an address on a domain verified in Resend). Changing `AUTH_SECRET` signs everyone out and breaks links already emailed.
+- Also set `AUTH_SECRET` and `PROXY_SECRET` (different, random, 32+ characters; `openssl rand -base64 48`), `RESEND_API_KEY` and `EMAIL_FROM` (an address on a domain verified in Resend). Changing `AUTH_SECRET` signs everyone out and breaks confirmation links, but **not** reset links: in an incident also run `delete from verification`.
+- Alert on the log message `Unusually many emails this hour`.
 - `DATABASE_URL` is the restricted login and `MIGRATION_DATABASE_URL` the owner; the server refuses to start in production as the owner. Create the login once, after the first migration:
   ```sql
   create role aupair_api login password '<generated>' in role aupair_app;
