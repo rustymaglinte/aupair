@@ -33,6 +33,15 @@ export function messagesRouter({ auth, service }) {
     res.status(204).end();
   });
 
+  for (const [method, blocked] of [['put', true], ['delete', false]]) {
+    router[method]('/me/conversations/:id/block', async (req, res) => {
+      parse(schemas.noQuery, req.query);
+      parse(schemas.empty, req.body ?? {});
+      await service.setBlock(req.user.id, req.params.id, blocked);
+      res.status(204).end();
+    });
+  }
+
   router.post('/me/conversations/:id/messages', async (req, res) => {
     parse(schemas.noQuery, req.query);
     const message = parse(schemas.send, req.body);
@@ -42,6 +51,11 @@ export function messagesRouter({ auth, service }) {
   router.get('/me/conversations/:id', async (req, res) => {
     const { before } = parse(schemas.thread, req.query);
     res.json(await service.get(req.user.id, req.params.id, { before }));
+  });
+
+  router.get('/me/blocks', requireUser(auth), async (req, res) => {
+    parse(schemas.noQuery, req.query);
+    res.json(await service.blocks(req.user.id));
   });
 
   return router;

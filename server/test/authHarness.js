@@ -62,6 +62,7 @@ export async function startAuthApp(database, { minResponseMs = 0, send, db = dat
       postOnly: (path, body = {}, headers) => request('POST', path, body, headers),
       patch: (path, body, headers) => request('PATCH', path, body, headers),
       put: (path, body, headers) => request('PUT', path, body, headers),
+      delete: (path, body, headers) => request('DELETE', path, body, headers),
     };
   }
 

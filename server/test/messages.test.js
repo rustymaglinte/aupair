@@ -319,3 +319,123 @@ describe('unread messages', () => {
     expect((await maria.browser.post(`/me/conversations/${id}/read`, { upTo }, as(maria))).status).toBe(400);
   });
 });
+
+describe('blocking', () => {
+  const block = (who, id, headers = as(who)) => who.browser.put(`/me/conversations/${id}/block`, {}, headers);
+  const unblock = (who, id, headers = as(who)) => who.browser.delete(`/me/conversations/${id}/block`, {}, headers);
+  const pause = () => new Promise((resolve) => { setTimeout(resolve, 300); });
+
+  /** Holds the pair's lock while `queue` lines requests up behind it, then lets them go in order. */
+  async function behindPairLock(a, b, queue) {
+    const lock = await database.owner.startTransaction().execute();
+    await sql`select pg_advisory_xact_lock(hashtextextended(least(${a}::text, ${b}::text) || ':' || greatest(${a}::text, ${b}::text), 0))`.execute(lock);
+    const waiting = [];
+    for (const request of queue) {
+      waiting.push(request());
+      await pause();
+    }
+    await lock.rollback().execute();
+    return Promise.all(waiting);
+  }
+
+  it('stops both members sending, in the old thread too, and unblocking restores it', async () => {
+    const { maria, family, id } = await pair();
+    await send(family, id, 'Hello');
+    expect((await block(maria, id)).status).toBe(204);
+    expect((await block(maria, id)).status).toBe(204);
+    expect((await send(family, id, 'Still there?')).body.error.code).toBe('cannot_message');
+    expect((await send(maria, id, 'Bye')).body.error.code).toBe('cannot_message');
+    expect((await maria.browser.get(`/me/conversations/${id}`)).body).toMatchObject({ blockedByMe: true, canSend: false });
+    // The blocked member isn't told why.
+    const theirs = (await family.browser.get(`/me/conversations/${id}`)).body;
+    expect(theirs).toMatchObject({ blockedByMe: false, canSend: false });
+
+    expect((await unblock(maria, id)).status).toBe(204);
+    expect((await unblock(maria, id)).status).toBe(204);
+    expect((await send(family, id, 'Hello again')).status).toBe(200);
+  });
+
+  it('stops a new conversation, and an old one opens without letting them send', async () => {
+    const maria = await publishedMember(app, 'aupair');
+    const family = await publishedMember(app, 'family');
+    const ana = await publishedMember(app, 'aupair');
+    const { id } = (await start(maria, family)).body;
+    await send(maria, id, 'Hi');
+    await block(family, id);
+    expect((await start(maria, family)).body).toMatchObject({ id, canSend: false });
+    // A member blocked in one conversation can still be written to by others.
+    expect((await start(ana, family)).status).toBe(200);
+  });
+
+  it('commits a send that got there first, and refuses one that came after', async () => {
+    const { maria, family, id } = await pair();
+    await send(family, id, 'Hi');
+    const [sent, blocked] = await behindPairLock(maria.user.id, family.user.id, [() => send(family, id, 'first'), () => block(maria, id)]);
+    expect([sent.status, blocked.status]).toEqual([200, 204]);
+
+    await unblock(maria, id);
+    const [blocked2, refused] = await behindPairLock(maria.user.id, family.user.id, [() => block(maria, id), () => send(family, id, 'after')]);
+    expect([blocked2.status, refused.status]).toEqual([204, 403]);
+    const texts = (await database.app.selectFrom('message').select('body').where('conversation_id', '=', id).execute()).map((m) => m.body);
+    expect(texts.sort()).toEqual(['Hi', 'first']);
+  }, 20000);
+
+  it('answers the same for a blocked, suspended or deleted recipient', async () => {
+    const answers = [];
+    for (const end of ['block', 'suspend', 'delete']) {
+      const { maria, family, id } = await pair();
+      await send(family, id, 'Hi');
+      if (end === 'block') await block(maria, id);
+      if (end === 'suspend') await database.app.updateTable('user').set({ suspendedAt: new Date() }).where('id', '=', maria.user.id).execute();
+      if (end === 'delete') await database.app.deleteFrom('user').where('id', '=', maria.user.id).execute();
+      const response = await send(family, id, 'Are you there?');
+      answers.push({ status: response.status, body: response.body });
+      expect((await family.browser.get(`/me/conversations/${id}`)).body.canSend).toBe(false);
+    }
+    expect(answers[1]).toEqual(answers[0]);
+    expect(answers[2]).toEqual(answers[0]);
+  });
+
+  it('shows a deleted member as a former member, without an id', async () => {
+    const { maria, family, id } = await pair();
+    await send(family, id, 'Hi');
+    await send(maria, id, 'Hello');
+    await database.app.deleteFrom('user').where('id', '=', maria.user.id).execute();
+    const seen = (await family.browser.get(`/me/conversations/${id}`)).body;
+    expect(seen.with).toEqual({ id: null, name: null, role: null });
+    expect(seen.messages.map((m) => [m.from, m.text])).toEqual([['me', 'Hi'], ['them', 'Hello']]);
+  });
+
+  it('lists whom the member blocked, by name', async () => {
+    const maria = await publishedMember(app, 'aupair', { firstName: 'Maria', lastName: 'Cruz' });
+    const family = await publishedMember(app, 'family');
+    const { id } = (await start(family, maria)).body;
+    await block(family, id);
+    expect((await family.browser.get('/me/blocks')).body).toEqual([{ conversationId: id, name: 'Maria C.', at: expect.any(String) }]);
+    expect((await maria.browser.get('/me/blocks')).body).toEqual([]);
+  });
+
+  it("can't be set by anyone else, who gets a 404 like for nothing", async () => {
+    const { family, id } = await pair();
+    const stranger = await member(app);
+    const before = await snapshot(database);
+    for (const change of [block, unblock]) {
+      const theirs = await change(stranger, id);
+      expect(theirs.status).toBe(404);
+      expect(theirs.body).toEqual((await change(stranger, randomUUID())).body);
+    }
+    expect(await snapshot(database)).toBe(before);
+    expect((await block(family, id, {})).status).toBe(400);
+    expect((await app.browser().put(`/me/conversations/${id}/block`, {})).status).toBe(401);
+    expect((await app.browser().get('/me/blocks')).status).toBe(401);
+    expect((await family.browser.put(`/me/conversations/${id}/block`, { userId: 'x' }, as(family))).status).toBe(400);
+  });
+
+  it('limits block changes to 60 an hour', async () => {
+    const { family, id } = await pair();
+    const statuses = [];
+    for (let i = 0; i < 61; i += 1) statuses.push((await (i % 2 ? unblock : block)(family, id)).status);
+    expect(statuses.at(-1)).toBe(429);
+    expect(statuses.slice(0, 60).every((s) => s === 204)).toBe(true);
+  }, 30000);
+});

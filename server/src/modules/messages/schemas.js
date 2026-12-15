@@ -9,6 +9,7 @@ export const isMessageId = (value) => typeof value === 'string' && MESSAGE_ID.te
 
 export const schemas = {
   noQuery: z.strictObject({}),
+  empty: z.strictObject({}),
   list: z.strictObject({
     page: z.string().regex(/^\d{1,3}$/).transform(Number).pipe(z.number().int().min(1).max(200)).optional(),
   }),

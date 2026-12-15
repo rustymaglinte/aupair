@@ -47,6 +47,34 @@ export function createMessagesService({ db, limiter, logger }) {
   return {
     get,
 
+    /**
+     * Blocks or unblocks the other member of a conversation. Idempotent. Under the pair lock,
+     * so a send that started before it either committed already or will find the block.
+     */
+    async setBlock(me, conversationId, blocked) {
+      const row = await find(me, conversationId);
+      if (!row.other_id) return;
+      await limiter.consume(['blockUser', me], LIMITS.blockUser);
+      await db.transaction().execute(async (trx) => {
+        await lockPair(trx, me, row.other_id);
+        if (blocked) {
+          await trx.insertInto('block').values({ blocker_id: me, blocked_id: row.other_id })
+            .onConflict((conflict) => conflict.doNothing()).execute();
+        } else {
+          await trx.deleteFrom('block').where('blocker_id', '=', me).where('blocked_id', '=', row.other_id).execute();
+        }
+      });
+    },
+
+    /** Whom the member has blocked, by conversation and public name. */
+    async blocks(me) {
+      const rows = await conversations(db, me)
+        .innerJoin('block as mine', (join) => join.on('mine.blocker_id', '=', me).onRef('mine.blocked_id', '=', 'o.id'))
+        .select('mine.created_at as blocked_at')
+        .orderBy('blocked_at', 'desc').execute();
+      return rows.map((row) => ({ conversationId: row.id, name: conversationOut(row, [], me).with.name, at: new Date(row.blocked_at).toISOString() }));
+    },
+
     /** Messages from others the member hasn't read, in all their conversations. */
     async unreadCount(me) {
       const { rows: [{ unread }] } = await sql`
