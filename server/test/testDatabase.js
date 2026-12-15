@@ -29,6 +29,7 @@ export async function createTestDatabase(adminUrl) {
   return {
     owner,
     app,
+    appUrl: url.href,
     async drop() {
       await app.destroy();
       await owner.destroy();

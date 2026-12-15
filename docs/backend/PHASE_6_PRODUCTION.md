@@ -87,7 +87,7 @@ One project, EU West (Amsterdam, `europe-west4-drams3a`) for both services.
 | Pre-deploy | `npm run db:migrate` |
 | Start | `node server/src/index.js` (not through npm, so it gets SIGTERM) |
 | Health check | `/health` (Railway calls it as `healthcheck.railway.app`, without the proxy secret) |
-| Draining | 15 seconds or more (the app takes up to 10) |
+| Draining | 30 seconds or more (the app takes up to 25, to send the emails it accepted) |
 | Replicas | 1 to start |
 
 | Variable | Value |
