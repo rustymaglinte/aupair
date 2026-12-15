@@ -46,6 +46,8 @@ export async function startAuthApp(database, { minResponseMs = 0, send, db = dat
       jar,
       get: (path, headers) => request('GET', path, undefined, headers),
       post: (path, body = {}, headers) => request('POST', path, body, headers),
+      // As a client sees it: just the response.
+      postOnly: (path, body = {}, headers) => request('POST', path, body, headers),
       patch: (path, body, headers) => request('PATCH', path, body, headers),
     };
   }

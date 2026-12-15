@@ -4,16 +4,25 @@ import { HttpError } from '../../middleware/errors.js';
 import { toUser } from './session.js';
 
 const invalidToken = () => new HttpError(400, 'invalid_token', 'This link is invalid or has expired');
+const wrongLogin = () => new HttpError(401, 'invalid_credentials', 'Wrong email or password, or the email is not confirmed yet');
+const DEADLOCK = '40P01';
 const hasCode = (error, ...codes) => isAPIError(error) && codes.includes(error.body?.code);
 
 export function createAuthService({ auth, db, mail, secret }) {
   const findByEmail = (email) =>
     db.selectFrom('user').selectAll().where('email', '=', email).executeTakeFirst();
 
+  const passwordHash = (email) => db.selectFrom('account')
+    .innerJoin('user', 'user.id', 'account.userId')
+    .select('account.password')
+    .where('user.email', '=', email)
+    .where('account.providerId', '=', 'credential');
+
   async function signIn({ email, password }, headers) {
+    const before = await passwordHash(email).executeTakeFirst();
+    let result;
     try {
-      const result = await auth.api.signInEmail({ body: { email, password }, headers, returnHeaders: true });
-      return { user: toUser(result.response.user), headers: result.headers };
+      result = await auth.api.signInEmail({ body: { email, password }, headers, returnHeaders: true });
     } catch (error) {
       if (hasCode(error, 'INVALID_EMAIL_OR_PASSWORD')) {
         throw new HttpError(401, 'invalid_credentials', 'Wrong email or password');
@@ -24,6 +33,15 @@ export function createAuthService({ auth, db, mail, secret }) {
       }
       throw error;
     }
+
+    // A reset may have committed while the old password was being hashed. The share lock waits
+    // for one that is committing; one that comes later deletes this session itself.
+    const after = await passwordHash(email).forShare('account').executeTakeFirst();
+    if (!after || after.password !== before?.password) {
+      await db.deleteFrom('session').where('token', '=', result.response.token).execute();
+      throw wrongLogin();
+    }
+    return { user: toUser(result.response.user), headers: result.headers };
   }
 
   return {
@@ -100,8 +118,15 @@ export function createAuthService({ auth, db, mail, secret }) {
     },
 
     async resetPassword({ token, password }, headers) {
+      const reset = () => auth.api.resetPassword({ body: { token, newPassword: password }, headers });
       try {
-        await auth.api.resetPassword({ body: { token, newPassword: password }, headers });
+        try {
+          await reset();
+        } catch (error) {
+          // Two of a member's links used at once: Postgres rolls one back, whose link is then void.
+          if ((error?.code ?? error?.cause?.code) !== DEADLOCK) throw error;
+          await reset();
+        }
       } catch (error) {
         if (hasCode(error, 'INVALID_TOKEN', 'USER_NOT_FOUND')) throw invalidToken();
         throw error;

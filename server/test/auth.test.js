@@ -458,6 +458,17 @@ describe('password reset', () => {
     expect((await app.browser().post('/auth/reset-password', { token: first, password: 'attacker-password' })).status).toBe(400);
   });
 
+  it('lets one of two different links used together win', async () => {
+    for (let round = 0; round < 3; round += 1) {
+      const { maria, token: first } = await requested();
+      await app.browser().post('/auth/forgot-password', { email: maria.email });
+      const second = await app.tokenFor(maria.email);
+      const results = await Promise.all([first, second].map((token, i) =>
+        app.browser().postOnly('/auth/reset-password', { token, password: `new-password-${i}` })));
+      expect(results.map((result) => result.status).sort()).toEqual([204, 400]);
+    }
+  }, 20000);
+
   it('refuses an expired link', async () => {
     const { maria, token } = await requested();
     await database.app.updateTable('verification').set({ expiresAt: new Date(Date.now() - 1000) }).where('value', '=', maria.user.id).execute();

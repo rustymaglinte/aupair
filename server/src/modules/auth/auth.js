@@ -41,9 +41,8 @@ export function authOptions({ db, secret, origin, production, mail, logger }) {
       // None of these waits for the email: how long sending takes would reveal who has an account.
       sendResetPassword: async ({ user, token }) => { mail?.resetPassword(user, token); },
       onExistingUserSignUp: async ({ user }) => { mail?.alreadyRegistered(user); },
+      // The database has already ended their sessions and links (migration 0003).
       onPasswordReset: async ({ user }) => {
-        // Other reset links that were sent stop working too.
-        await db.deleteFrom('verification').where('value', '=', user.id).execute();
         mail?.passwordChanged(user);
       },
     },
