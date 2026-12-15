@@ -18,7 +18,7 @@ const wrongPassword = Object.assign(new Error('Wrong password'), { status: 403, 
 let session;
 
 function renderSettings() {
-  session = { user, loading: false, refresh: vi.fn(), updateUser: vi.fn(async (changes) => ({ ...user, ...changes })) };
+  session = { user, loading: false, refresh: vi.fn(), endSession: vi.fn(), updateUser: vi.fn(async (changes) => ({ ...user, ...changes })) };
   return render(
     <ToastProvider closeLabel="Dismiss">
       <SessionContext.Provider value={session}>
@@ -142,6 +142,6 @@ describe('Settings', () => {
     await actor.click(within(form).getByRole('button', { name: 'Delete my account' }));
     expect(await screen.findByText('home page')).toBeInTheDocument();
     expect(account.deleteAccount).toHaveBeenCalledWith({ password: 'kalamansi8' }, { userId: 'u1' });
-    expect(session.refresh).toHaveBeenCalled();
+    expect(session.endSession).toHaveBeenCalled();
   });
 });

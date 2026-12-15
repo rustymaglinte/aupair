@@ -8,14 +8,15 @@ const SIGN_OUT_SAVE_MS = 2000;
 
 /** Holds the signed-in user, from the server's session cookie, checked at start-up and when it may have changed. */
 const SessionProvider = ({ children }) => {
-  const [session, setSession] = useState({ user: null, loading: true, error: undefined });
+  // `ended`: signed out or deleted here, on purpose. Account pages then go home, not to sign in.
+  const [session, setSession] = useState({ user: null, loading: true, error: undefined, ended: false });
   // Counts changes, so a slow session check can't undo a newer sign-in or sign-out.
   const version = useRef(0);
   const signOutTasks = useRef(new Set());
 
-  const setUser = useCallback((user) => {
+  const setUser = useCallback((user, { ended = false } = {}) => {
     version.current += 1;
-    setSession({ user, loading: false, error: undefined });
+    setSession((current) => ({ user, loading: false, error: undefined, ended: user ? false : ended || current.ended }));
   }, []);
 
   const refresh = useCallback(() => {
@@ -70,8 +71,11 @@ const SessionProvider = ({ children }) => {
 
   const signOut = useCallback(async () => {
     await logout();
-    setUser(null);
+    setUser(null, { ended: true });
   }, [setUser]);
+
+  /** The account is gone (deleted from settings): signed out here, on purpose. */
+  const endSession = useCallback(() => setUser(null, { ended: true }), [setUser]);
 
   const userId = session.user?.id;
   const updateUser = useCallback(async (changes) => {
@@ -87,8 +91,8 @@ const SessionProvider = ({ children }) => {
   }, [setUser, refresh, userId]);
 
   const value = useMemo(
-    () => ({ ...session, refresh, signIn, signUp, confirmEmail, signOut, updateUser, beforeSignOut, saveBeforeSignOut }),
-    [session, refresh, signIn, signUp, confirmEmail, signOut, updateUser, beforeSignOut, saveBeforeSignOut],
+    () => ({ ...session, refresh, signIn, signUp, confirmEmail, signOut, endSession, updateUser, beforeSignOut, saveBeforeSignOut }),
+    [session, refresh, signIn, signUp, confirmEmail, signOut, endSession, updateUser, beforeSignOut, saveBeforeSignOut],
   );
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 };

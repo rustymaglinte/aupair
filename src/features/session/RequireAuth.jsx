@@ -6,11 +6,13 @@ import { useSession } from './sessionContext';
 
 /** Shows its children only when signed in; otherwise sends people to sign in and back. */
 const RequireAuth = ({ children }) => {
-  const { user, loading, error, refresh } = useSession();
+  const { user, loading, error, ended, refresh } = useSession();
   const location = useLocation();
   if (!user) {
     if (loading) return <PageLoading />;
     if (error) return <LoadError onRetry={refresh} />;
+    // Signed out or deleted on purpose: home, not "sign in to see this".
+    if (ended) return <Navigate to="/" replace />;
     const next = `${location.pathname}${location.search}`;
     return <Navigate to={`/login?next=${encodeURIComponent(next)}`} replace />;
   }

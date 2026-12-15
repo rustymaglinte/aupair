@@ -4,7 +4,7 @@ export const SessionContext = createContext(null);
 
 /**
  * { user, loading, error, refresh(), signIn(values), signUp(values), confirmEmail({ token, password }),
- *   signOut(), updateUser(changes),
+ *   signOut(), endSession(), updateUser(changes), ended,
  *   beforeSignOut(task), saveBeforeSignOut() } — user is null when signed out, and while `loading`.
  */
 export const useSession = () => {

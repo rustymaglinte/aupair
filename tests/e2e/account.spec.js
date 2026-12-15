@@ -168,3 +168,37 @@ test('two members find each other, message, see unread counts and warnings, then
   expect(sent.status()).toBe(403);
   await family.dispose();
 });
+
+test('settings: download the data, then delete the account; the other member sees "Former member"', async ({ page, playwright }) => {
+  const maria = await createMember(page.request, { firstName: unique('Mar') });
+  const profile = await publishProfile(page.request, maria);
+  const family = await newApi(playwright);
+  const lars = await createMember(family, { role: 'family', lastName: unique('Fam') });
+  await publishProfile(family, lars);
+  const asFamily = { origin: ORIGIN, 'x-apc-user': lars.user.id };
+  const { id } = await (await family.post('./api/me/conversations', { data: { id: profile.id, role: 'aupair' }, headers: asFamily })).json();
+  await family.post(`./api/me/conversations/${id}/messages`, { data: { text: 'Hello Maria', clientId: crypto.randomUUID() }, headers: asFamily });
+
+  await page.goto('./settings');
+  const exportForm = page.getByRole('region', { name: 'Download your data' });
+  await exportForm.getByLabel('Your current password').fill(maria.password);
+  const download = page.waitForEvent('download');
+  await exportForm.getByRole('button', { name: 'Download' }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('aupair-central-data.json');
+  const data = JSON.parse(await (await file.createReadStream()).toArray().then((chunks) => Buffer.concat(chunks).toString()));
+  expect(data.account).toMatchObject({ email: maria.email });
+  expect(JSON.stringify(data)).not.toContain(lars.email);
+
+  const remove = page.getByRole('region', { name: 'Delete your account' });
+  await remove.getByLabel('Type your email address to confirm').fill(maria.email);
+  await remove.getByLabel('Your current password').fill(maria.password);
+  await remove.getByRole('button', { name: 'Delete my account' }).click();
+  await expect(page).toHaveURL(/\/aupaircentral\/$/);
+  expect(await (await page.request.get('./api/auth/me')).json()).toBeNull();
+
+  const thread = await (await family.get(`./api/me/conversations/${id}`)).json();
+  expect(thread.with).toEqual({ id: null, name: null, role: null });
+  expect(thread.canSend).toBe(false);
+  await family.dispose();
+});

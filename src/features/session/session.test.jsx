@@ -116,6 +116,27 @@ describe('RequireAuth', () => {
     expect(await screen.findByText(/login page/)).toHaveTextContent('?next=%2Fdashboard%3Ftab%3Dmessages');
   });
 
+  it('sends account pages home, not to sign in, after signing out on purpose', async () => {
+    server.current = lars;
+    let session;
+    const Grab = () => { session = useSession(); return null; };
+    render(
+      <SessionProvider>
+        <Grab />
+        <MemoryRouter initialEntries={['/dashboard']}>
+          <Routes>
+            <Route path="/" element={<p>home page</p>} />
+            <Route path="/login" element={<ShowLogin />} />
+            <Route path="/dashboard" element={<RequireAuth><p>secret dashboard</p></RequireAuth>} />
+          </Routes>
+        </MemoryRouter>
+      </SessionProvider>,
+    );
+    expect(await screen.findByText('secret dashboard')).toBeInTheDocument();
+    await act(() => session.signOut());
+    expect(await screen.findByText('home page')).toBeInTheDocument();
+  });
+
   it('shows the page when signed in', async () => {
     server.current = lars;
     app('/dashboard');

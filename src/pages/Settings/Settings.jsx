@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { MIN_PASSWORD_LENGTH } from '@aupair/shared/validation';
 import { changePassword, deleteAccount, exportData, requestEmailChange } from '../../api/account';
+import { announce } from '../../api/auth';
 import { getMyProfile, unpublishProfile } from '../../api/myProfile';
 import { getBlocks, unblockConversation } from '../../api/safety';
 import PageHeader from '../../components/PageHeader';
@@ -316,7 +317,7 @@ const Unpublish = () => {
 
 const Delete = () => {
   const { t } = useTranslation(['settings', 'auth']);
-  const { user, refresh } = useSession();
+  const { user, refresh, endSession } = useSession();
   const navigate = useNavigate();
   const toast = useToast();
   const form = useForm({ confirmEmail: '', password: '' }, async (values, { setErrors }) => {
@@ -327,10 +328,11 @@ const Delete = () => {
     } catch (error) {
       return setErrors(passwordOrForm(error, refresh));
     }
-    // Leave the account pages before the session is gone, so nothing sends you to sign in.
     navigate('/', { replace: true });
     toast({ title: t('delete.done'), tone: 'success' });
-    refresh();
+    // Ended on purpose: account pages still on screen go home, not to sign in.
+    endSession();
+    announce();
     return null;
   });
   return (
