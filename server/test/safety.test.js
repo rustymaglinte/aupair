@@ -117,6 +117,18 @@ describe('reporting', () => {
     expect(saved.evidence.messages[0].text).toContain('placement fee');
   });
 
+  it("keeps a deleted member's flagged messages, however much came after", async () => {
+    const { maria, scammer, id } = await scam();
+    for (let i = 0; i < 60; i += 1) {
+      await database.app.insertInto('message').values({ conversation_id: id, sender_id: scammer.user.id, client_id: randomUUID(), body: `ok ${i}` }).execute();
+    }
+    await database.app.deleteFrom('user').where('id', '=', scammer.user.id).execute();
+    await report(maria, id);
+    const saved = (await reports()).find((r) => r.conversation_id === id);
+    expect(saved.evidence.messages[0]).toMatchObject({ from: 'reported', risks: ['money'] });
+    expect(saved.evidence.messages[0].text).toContain('placement fee');
+  });
+
   it('stores nothing for a conversation the reported member never wrote in', async () => {
     const troll = await member(app);
     const family = await publishedMember(app, 'family');

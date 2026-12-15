@@ -31,10 +31,12 @@ export function createSafetyService({ db, limiter }) {
       if (!wrote) return;
 
       const { refund } = await consumeAll(limiter, [[['reportUser', me], LIMITS.reportUser], [['reportIp', ipKey], LIMITS.reportIp]]);
-      const flaggedFromThem = row.other_id ? db.selectFrom('message')
+      // From whoever isn't the reporter: after the reported member deletes their account, their
+      // messages have no sender left, and they are still the evidence.
+      const flaggedFromThem = db.selectFrom('message')
         .select(['id', 'sender_id', 'body', 'erased_at', 'created_at', 'risks'])
-        .where('conversation_id', '=', row.id).where('sender_id', '=', row.other_id).where(sql`risks <> '{}'`)
-        .orderBy('id').limit(FLAGGED_MESSAGES).execute() : [];
+        .where('conversation_id', '=', row.id).where('sender_id', 'is distinct from', me).where(sql`risks <> '{}'`)
+        .orderBy('id').limit(FLAGGED_MESSAGES).execute();
       const [recent, flagged, reporter, profile] = await Promise.all([
         messages(db, row.id, { limit: EVIDENCE_MESSAGES }),
         flaggedFromThem,
