@@ -33,6 +33,20 @@ export function deviceCookies({ db, secret, production, limiter }) {
     .where('account.providerId', '=', 'credential')
     .executeTakeFirst())?.password;
 
+  /** The id of this browser's cookie if it was made for `email` and its current password. */
+  async function validId(req, email) {
+    const cookie = read(req);
+    if (!cookie) return null;
+    const hash = await hashOf(email);
+    if (!hash) return null;
+    const expected = Buffer.from(mac(email, cookie.id, hash));
+    const actual = Buffer.from(cookie.given);
+    return actual.length === expected.length && timingSafeEqual(actual, expected) ? cookie.id : null;
+  }
+
+  // Only for a cookie that checked out, so nobody can write rows with made-up ones.
+  const revoke = (id) => limiter.exhaust(['deviceFailures', id], { max: FAILURES.max, seconds: YEAR });
+
   return {
     /**
      * If this browser's cookie is good for `email`, counts the attempt against it before the
@@ -40,31 +54,32 @@ export function deviceCookies({ db, secret, production, limiter }) {
      * `{ key, window }`, which the caller refunds unless the password was wrong. Otherwise null.
      */
     async recognize(req, email) {
-      const cookie = read(req);
-      if (!cookie) return null;
-      const hash = await hashOf(email);
-      if (!hash) return null;
-      const expected = Buffer.from(mac(email, cookie.id, hash));
-      const actual = Buffer.from(cookie.given);
-      if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) return null;
-      const key = ['deviceFailures', cookie.id];
+      const id = await validId(req, email);
+      if (!id) return null;
+      const key = ['deviceFailures', id];
       const { count, window } = await limiter.tally(key, FAILURES);
       if (count <= FAILURES.max) return { key, window };
       await limiter.refund(key, window);
       return null;
     },
 
-    async remember(res, email) {
+    /** Gives the browser a new cookie, voiding the one it had, so no older copy outlives it. */
+    async remember(req, res, email) {
+      const previous = await validId(req, email);
+      if (previous) await revoke(previous);
       const hash = await hashOf(email);
       if (!hash) return;
       const id = randomBytes(16).toString('base64url');
       res.cookie(name, `${id}.${mac(email, id, hash)}`, { ...options, maxAge: YEAR * 1000 });
     },
 
-    /** On a shared computer, signing out should leave nothing behind, nor a copy that works. */
-    async forget(req, res) {
-      const cookie = read(req);
-      if (cookie) await limiter.exhaust(['deviceFailures', cookie.id], { max: FAILURES.max, seconds: YEAR });
+    /**
+     * On a shared computer, signing out should leave nothing behind, nor a copy that works.
+     * `email` is the signed-in member's, if any.
+     */
+    async forget(req, res, email) {
+      const id = email && await validId(req, email);
+      if (id) await revoke(id);
       res.clearCookie(name, options);
     },
   };

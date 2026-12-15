@@ -169,7 +169,7 @@ export function createAuthService({ auth, db, mail, secret, limiter }) {
       const session = await auth.api.getSession({ headers, query: { disableRefresh: true } });
       if (session) await db.deleteFrom('session').where('token', '=', session.session.token).execute();
       const result = await auth.api.signOut({ headers, returnHeaders: true });
-      return result.headers;
+      return { email: session?.user.email, headers: result.headers };
     },
 
     async updateAccount(user, changes) {

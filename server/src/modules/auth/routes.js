@@ -71,7 +71,7 @@ export function authRouter({ auth, service, limiter, work, devices, minResponseM
       return place.run(() => service.verifyEmail(claim, password, anonymous(req)));
     });
     passOnCookies(res, headers);
-    await devices.remember(res, user.email);
+    await devices.remember(req, res, user.email);
     res.json(user);
   });
 
@@ -120,14 +120,15 @@ export function authRouter({ auth, service, limiter, work, devices, minResponseM
       }
     });
     passOnCookies(res, headers);
-    await devices.remember(res, input.email);
+    await devices.remember(req, res, input.email);
     res.json(user);
   });
 
   router.post('/auth/logout', async (req, res) => {
     parse(schemas.logout, req.body);
-    passOnCookies(res, await service.signOut(authHeaders(req)));
-    await devices.forget(req, res);
+    const { email, headers } = await service.signOut(authHeaders(req));
+    passOnCookies(res, headers);
+    await devices.forget(req, res, email);
     res.status(204).end();
   });
 

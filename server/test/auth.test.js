@@ -755,6 +755,32 @@ describe('rate limits', () => {
       }
     }, 60000);
 
+    it("can't be made to store rows by signing out with made-up cookies", async () => {
+      const rows = async () => Number((await sql`select count(*)::int as n from rate_limit`.execute(database.app)).rows[0].n);
+      const maria = await member(app);
+      const before = await rows();
+      await Promise.all(Array.from({ length: 50 }, (_, i) => app.browser({ headers: { cookie: `__Secure-apc.device=id${i}.x` } }).postOnly('/auth/logout')));
+      // A signed-in member with a made-up cookie writes nothing either.
+      maria.browser.jar.set('__Secure-apc.device', 'made-up-id.x');
+      await maria.browser.post('/auth/logout');
+      expect(await rows()).toBe(before);
+    });
+
+    it('void the cookie a browser had when it signs in again', async () => {
+      const paced = await startAuthApp(database, { limits: { loginPace: { every: 30 } } });
+      try {
+        const maria = await member(paced);
+        const cookie = `__Secure-apc.device=${maria.browser.jar.get('__Secure-apc.device')}`;
+        await maria.browser.post('/auth/login', { email: maria.email, password: maria.password });
+        await maria.browser.post('/auth/logout');
+        for (let n = 0; n < 12; n += 1) await guess(paced, maria.email, 4600 + n);
+        const copy = paced.browser({ headers: { cookie } });
+        expect((await copy.post('/auth/login', { email: maria.email, password: maria.password })).status).toBe(429);
+      } finally {
+        await paced.close();
+      }
+    }, 60000);
+
     it('remember a browser that confirmed the email, and forget it at sign-out', async () => {
       const paced = await startAuthApp(database, { limits: { loginPace: { every: 30 } } });
       try {
