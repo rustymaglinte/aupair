@@ -13,6 +13,7 @@ import NotFound from '../../components/NotFound';
 import SaveButton from '../../components/profiles/SaveButton';
 import MessageButton from '../../components/profiles/MessageButton';
 import OfferIssues from '../../components/OfferIssues';
+import { findArea } from '../../features/countries/rules';
 import OfferBadge from '../../components/profiles/OfferBadge';
 import { familyOfferResult, useChildrenAges } from '../../components/profiles/profileUtils';
 import ProfileLayout, { Fact } from './ProfileLayout';
@@ -34,6 +35,7 @@ const FamilyProfile = () => {
 
   const country = f && countries?.find((c) => c.slug === f.country);
   const countryName = country ? (country.name[lang] ?? country.name.en) : '';
+  const area = f ? findArea(country, f.area) : null;
   const offer = f && country ? familyOfferResult(f, country) : null;
   const money = (amount) => formatMoney(amount, f.pocketMoney.currency, lang);
   const php = f ? toPhp(f.pocketMoney.amount, f.pocketMoney.currency, rates?.rates) : null;
@@ -90,7 +92,7 @@ const FamilyProfile = () => {
           <section aria-labelledby="facts-heading">
             <h2 id="facts-heading" className={styles.heading}>{t('profile.facts')}</h2>
             <dl className={styles.facts}>
-              <Fact icon={faLocationDot} label={t('profile.location')}>{f.city}, {countryName}</Fact>
+              <Fact icon={faLocationDot} label={t('profile.location')}>{f.city}, {area && <>{area.name[lang] ?? area.name.en}, </>}{countryName}</Fact>
               <Fact icon={faChildren} label={t('profile.children')}>{childrenAges(f.childrenAges)}</Fact>
               <Fact icon={faLanguage} label={t('profile.languages')}>{f.languages.map((l) => t(`profile:languages.${l}`)).join(', ')}</Fact>
               <Fact icon={faHandSparkles} label={t('profile.lookingFor')}>{f.lookingFor.map((s) => t(`profile:skills.${s}`)).join(', ')}</Fact>

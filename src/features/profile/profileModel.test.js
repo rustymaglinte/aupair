@@ -39,4 +39,12 @@ describe('profile model', () => {
     const family = normalizeProfile({ ...emptyFamily(user), hoursPerWeek: '25', pocketMoney: { amount: '450', currency: 'EUR', period: 'month' } });
     expect(family).toMatchObject({ hoursPerWeek: 25, pocketMoney: { amount: 450 } });
   });
+
+  it('requires a region only in countries that have them', () => {
+    const family = { ...emptyFamily(user), country: 'x', city: 'Namur' };
+    const country = { regions: [{ id: 'wallonia' }] };
+    expect(validateStep(family, 'basics')).toEqual({});
+    expect(validateStep(family, 'basics', country)).toEqual({ area: 'errors.area' });
+    expect(validateStep({ ...family, area: 'wallonia' }, 'basics', country)).toEqual({});
+  });
 });

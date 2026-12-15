@@ -70,7 +70,10 @@
     "pocketMoney": "Pocket money ({{currency}} kada {{period}})",
     "hours": "Oras kada linggo",
     "startDate": "Buwan ng pagsisimula",
-    "offerCheck": "Sinuri batay sa patakaran ng {{country}}"
+    "offerCheck": "Sinuri batay sa patakaran ng {{country}}",
+    "area": "Rehiyon",
+    "areaHint": "Nakadepende sa rehiyon ang minimum na pocket money.",
+    "chooseArea": "Pumili ng rehiyon"
   },
   "review": {
     "title": "Handa nang i-publish?",
@@ -97,7 +100,9 @@
     "children": "Magdagdag ng kahit isang bata.",
     "pocketMoney": "Ilagay ang pocket money na ibabayad ninyo.",
     "hours": "Ilagay ang oras kada linggo.",
-    "startDate": "Pumili ng buwan ng pagsisimula."
+    "startDate": "Pumili ng buwan ng pagsisimula.",
+    "area": "Piliin ang iyong rehiyon.",
+    "duration": "Maglagay ng buong bilang ng buwan na hindi lalampas sa pinapayagan ng bansa."
   },
   "publishFailed": "Hindi nai-publish ang iyong profile. Subukan ulit."
 }

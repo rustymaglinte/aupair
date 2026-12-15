@@ -3,6 +3,8 @@
  * Shapes match the sample data so the same cards and search rules work for both.
  * Validators return translation keys (namespace "builder").
  */
+import { findArea } from '../countries/rules';
+
 export const MIN_BIO_LENGTH = 50;
 
 export const emptyAuPair = (user) => ({
@@ -29,6 +31,7 @@ export const emptyFamily = (user) => ({
   role: 'family',
   name: user?.lastName ? `The ${user.lastName} family` : '',
   country: '',
+  area: '',
   city: '',
   childrenAges: [],
   languages: ['en'],
@@ -43,6 +46,11 @@ export const emptyFamily = (user) => ({
 });
 
 const blank = (v) => v === '' || v == null;
+// The longest au pair stay in any destination (Denmark).
+const MAX_STAY_MONTHS = 24;
+const validStay = (value, max = MAX_STAY_MONTHS) =>
+  !blank(value) && Number.isInteger(Number(value)) && Number(value) >= 1 && Number(value) <= max;
+
 
 /** Steps and what each one checks. */
 export const STEPS = {
@@ -50,7 +58,8 @@ export const STEPS = {
   family: ['basics', 'children', 'offer', 'about', 'review'],
 };
 
-export function validateStep(profile, step) {
+/** `country` is the family's country record: its regions make `area` required. */
+export function validateStep(profile, step, country) {
   const e = {};
   if (profile.role === 'aupair') {
     if (step === 'basics') {
@@ -68,11 +77,13 @@ export function validateStep(profile, step) {
     if (step === 'preferences') {
       if (profile.preferredCountries.length === 0) e.preferredCountries = 'errors.preferredCountries';
       if (!profile.availableFrom) e.availableFrom = 'errors.availableFrom';
+      if (!validStay(profile.durationMonths)) e.durationMonths = 'errors.duration';
     }
   } else {
     if (step === 'basics') {
       if (!profile.name.trim()) e.name = 'errors.familyName';
       if (!profile.country) e.country = 'errors.country';
+      if (country?.regions?.length && !findArea(country, profile.area)) e.area = 'errors.area';
       if (!profile.city.trim()) e.city = 'errors.city';
     }
     if (step === 'children') {
@@ -83,6 +94,7 @@ export function validateStep(profile, step) {
       if (blank(profile.pocketMoney.amount) || Number(profile.pocketMoney.amount) <= 0) e.pocketMoney = 'errors.pocketMoney';
       if (blank(profile.hoursPerWeek) || Number(profile.hoursPerWeek) <= 0) e.hoursPerWeek = 'errors.hours';
       if (!profile.startDate) e.startDate = 'errors.startDate';
+      if (!validStay(profile.durationMonths, country?.contractDuration?.maxMonths)) e.durationMonths = 'errors.duration';
     }
   }
   if (step === 'about' && profile.bio.trim().length < MIN_BIO_LENGTH) e.bio = 'errors.bio';
@@ -90,16 +102,16 @@ export function validateStep(profile, step) {
 }
 
 /** Share of steps (excluding review) that pass validation, 0–100. */
-export function completeness(profile) {
+export function completeness(profile, country) {
   if (!profile) return 0;
   const steps = STEPS[profile.role].filter((s) => s !== 'review');
-  const done = steps.filter((s) => Object.keys(validateStep(profile, s)).length === 0).length;
+  const done = steps.filter((s) => Object.keys(validateStep(profile, s, country)).length === 0).length;
   return Math.round((done / steps.length) * 100);
 }
 
 /** First step that still has problems, or 'review' when everything passes. */
-export const firstIncompleteStep = (profile) =>
-  STEPS[profile.role].find((s) => s !== 'review' && Object.keys(validateStep(profile, s)).length) ?? 'review';
+export const firstIncompleteStep = (profile, country) =>
+  STEPS[profile.role].find((s) => s !== 'review' && Object.keys(validateStep(profile, s, country)).length) ?? 'review';
 
 /** Converts form strings to the numbers that search and the fair-offer check expect. */
 export function normalizeProfile(profile) {

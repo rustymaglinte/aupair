@@ -97,7 +97,7 @@ const Builder = ({ user, initial, wasPublished, countries }) => {
 
   const handleNext = (e) => {
     e.preventDefault();
-    const found = validateStep(values, step);
+    const found = validateStep(values, step, selectedCountry);
     setErrors(found);
     if (Object.keys(found).length) {
       setFocusRequest((n) => n + 1);
@@ -107,7 +107,7 @@ const Builder = ({ user, initial, wasPublished, countries }) => {
   };
 
   const handlePublish = async () => {
-    const incomplete = firstIncompleteStep(values);
+    const incomplete = firstIncompleteStep(values, selectedCountry);
     if (incomplete !== 'review') { goTo(incomplete); return; }
     setBusy(true);
     let saved;
@@ -135,10 +135,11 @@ const Builder = ({ user, initial, wasPublished, countries }) => {
     setValues((v) => ({
       ...v,
       country: slug,
+      area: '',
       // The offer is in the country's currency and period.
       pocketMoney: { ...v.pocketMoney, currency: country?.pocketMoney?.currency ?? 'EUR', period: country?.pocketMoney?.period ?? 'month' },
     }));
-    setErrors((e) => ({ ...e, country: undefined }));
+    setErrors((e) => ({ ...e, country: undefined, area: undefined }));
     setSaveState('saving');
   };
 
@@ -189,6 +190,14 @@ const Builder = ({ user, initial, wasPublished, countries }) => {
             <Input value={values.city} onChange={(e) => set('city', e.target.value)} autoComplete="address-level2" />
           </Field>
         </div>
+        {selectedCountry?.regions && (
+          <Field label={t('fields.area')} hint={t('fields.areaHint')} error={err('area')}>
+            <Select value={values.area} onChange={(e) => set('area', e.target.value)}>
+              <option value="">{t('fields.chooseArea')}</option>
+              {selectedCountry.regions.map((r) => <option key={r.id} value={r.id}>{countryName(r)}</option>)}
+            </Select>
+          </Field>
+        )}
       </>
     )),
     experience: () => (
@@ -228,7 +237,7 @@ const Builder = ({ user, initial, wasPublished, countries }) => {
               {MONTHS.map((m) => <option key={m} value={m}>{formatMonth(m, lang)}</option>)}
             </Select>
           </Field>
-          <Field label={t('fields.duration')}>
+          <Field label={t('fields.duration')} error={err('durationMonths')}>
             <Input type="number" inputMode="numeric" min="3" max="24" value={values.durationMonths} onChange={(e) => set('durationMonths', e.target.value)} />
           </Field>
         </div>
@@ -290,7 +299,7 @@ const Builder = ({ user, initial, wasPublished, countries }) => {
               {MONTHS.map((m) => <option key={m} value={m}>{formatMonth(m, lang)}</option>)}
             </Select>
           </Field>
-          <Field label={t('fields.duration')}>
+          <Field label={t('fields.duration')} error={err('durationMonths')}>
             <Input type="number" inputMode="numeric" min="3" max="24" value={values.durationMonths} onChange={(e) => set('durationMonths', e.target.value)} />
           </Field>
         </div>
@@ -336,7 +345,7 @@ const Builder = ({ user, initial, wasPublished, countries }) => {
       <>
         <ul className={styles.checklist}>
           {steps.filter((s) => s !== 'review').map((s) => {
-            const ok = Object.keys(validateStep(values, s)).length === 0;
+            const ok = Object.keys(validateStep(values, s, selectedCountry)).length === 0;
             return (
               <li key={s} className={ok ? styles.ok : styles.todo}>
                 <FontAwesomeIcon icon={ok ? faCircleCheck : faCircleExclamation} aria-hidden="true" />

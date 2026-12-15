@@ -51,7 +51,9 @@ const Dashboard = () => {
   const suggestions = useApi((signal) => getSuggestions(normalized, { signal }), [normalized]);
   const unread = useApi((signal) => getUnreadCount({ signal }), [user.id]);
   const isAuPair = user.role === 'aupair';
-  const percent = completeness(profile ? { ...profile, role: user.role } : null);
+  const profileCountry = !isAuPair && profile ? countries?.find((c) => c.slug === profile.country) : undefined;
+  // Drafts saved before `area` existed don't have it.
+  const percent = completeness(profile ? { area: '', ...profile, role: user.role } : null, profileCountry);
   const nameOf = (slug) => {
     const c = countries?.find((x) => x.slug === slug);
     return c ? (c.name[lang] ?? c.name.en) : '';

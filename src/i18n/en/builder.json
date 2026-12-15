@@ -70,7 +70,10 @@
     "pocketMoney": "Pocket money ({{currency}} per {{period}})",
     "hours": "Hours per week",
     "startDate": "Start month",
-    "offerCheck": "Checked against {{country}}'s rules"
+    "offerCheck": "Checked against {{country}}'s rules",
+    "area": "Region",
+    "areaHint": "The minimum pocket money depends on your region.",
+    "chooseArea": "Choose a region"
   },
   "review": {
     "title": "Ready to publish?",
@@ -97,7 +100,9 @@
     "children": "Add at least one child.",
     "pocketMoney": "Enter the pocket money you'll pay.",
     "hours": "Enter the weekly hours.",
-    "startDate": "Choose a start month."
+    "startDate": "Choose a start month.",
+    "area": "Choose your region.",
+    "duration": "Enter whole months, no longer than the country allows."
   },
   "publishFailed": "Your profile couldn't be published. Try again."
 }
