@@ -51,6 +51,14 @@ test('account pages have no detectable accessibility issues', async ({ page }) =
   }
 });
 
+test('a shortlist with saved profiles has no detectable accessibility issues', async ({ page }) => {
+  await page.goto('./favicon.svg');
+  await page.evaluate(() => localStorage.setItem('apc-shortlist', JSON.stringify({ aupairs: ['ap-001', 'gone'], families: ['fam-huber'] })));
+  await page.goto('./shortlist');
+  await expect(page.getByRole('main').getByRole('article')).toHaveCount(2);
+  await expectNoViolations(page);
+});
+
 test('the skip link is the first tab stop and jumps to the content', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Keyboard navigation is a desktop concern');
   await page.goto('./faq');

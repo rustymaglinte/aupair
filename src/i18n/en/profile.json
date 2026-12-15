@@ -50,5 +50,5 @@
   "save": "Save",
   "saved": "Saved",
   "saveLabel": "Save {{name}} to your shortlist",
-  "removeLabel": "Remove {{name}} from your shortlist"
+  "removeLabel": "Saved: remove {{name}} from your shortlist"
 }

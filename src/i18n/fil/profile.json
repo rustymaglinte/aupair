@@ -50,5 +50,5 @@
   "save": "I-save",
   "saved": "Naka-save",
   "saveLabel": "I-save si {{name}} sa iyong shortlist",
-  "removeLabel": "Alisin si {{name}} sa iyong shortlist"
+  "removeLabel": "Naka-save: alisin si {{name}} sa iyong shortlist"
 }
