@@ -1,6 +1,6 @@
 /**
  * Profile queries. Who may be seen is decided in one place, `visibleProfiles`, which list,
- * detail, lookup and suggestions all start from. Phase 3 adds suspensions and blocks here.
+ * detail, lookup and suggestions all start from.
  *
  * Filters and sorts are those of shared/src/browse.js, in SQL, with the same results (a test
  * compares them). Text is compared byte by byte (`collate "C"`), as JavaScript does.
@@ -13,11 +13,12 @@ export const TABLE = { aupair: 'au_pair_profile', family: 'family_profile' };
 
 export const NAMES = ['u.firstName as first_name', 'u.lastName as last_name'];
 
-/** Published profiles of the role whose owners may be seen. Select what you need. */
+/** Published profiles of the role whose owners may be seen: confirmed, not suspended. */
 export function visibleProfiles(db, role) {
   return db.selectFrom(`${TABLE[role]} as p`)
     .innerJoin('user as u', 'u.id', 'p.user_id')
-    .where('u.emailVerified', '=', true);
+    .where('u.emailVerified', '=', true)
+    .where('u.suspendedAt', 'is', null);
 }
 
 /** Every column of a visible profile, with the account's names. */

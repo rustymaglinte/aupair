@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
+import { sql } from 'kysely';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest';
-import { member, startAuthApp } from './authHarness.js';
+import { member, person, startAuthApp } from './authHarness.js';
 import { as, publishedMember, snapshot, start } from './messagesHarness.js';
 import { createTestDatabase } from './testDatabase.js';
 
@@ -111,4 +112,87 @@ describe('reporting', () => {
     }
     expect(statuses).toEqual([...Array(10).fill(202), 429]);
   }, 60000);
+});
+
+describe('suspension', () => {
+  const suspend = (who) => database.app.transaction().execute(async (trx) => {
+    await trx.updateTable('user').set({ suspendedAt: new Date() }).where('id', '=', who.user.id).execute();
+    await trx.deleteFrom('session').where('userId', '=', who.user.id).execute();
+  });
+  const sessionsOf = (who) => database.app.selectFrom('session').select('id').where('userId', '=', who.user.id).execute();
+
+  it('signs the member out everywhere, even with a session that somehow survived', async () => {
+    const maria = await publishedMember(app);
+    await database.app.updateTable('user').set({ suspendedAt: new Date() }).where('id', '=', maria.user.id).execute();
+    expect((await maria.browser.get('/auth/me')).body).toBeNull();
+    expect((await maria.browser.get('/me/profile')).status).toBe(401);
+    expect((await maria.browser.get('/me/conversations')).status).toBe(401);
+    expect((await maria.browser.get('/me/blocks')).status).toBe(401);
+    expect((await maria.browser.patch('/me', { firstName: 'X' }, as(maria))).status).toBe(401);
+  });
+
+  it('answers sign-in exactly as for a wrong password', async () => {
+    const maria = await member(app);
+    await suspend(maria);
+    const suspended = await app.browser().post('/auth/login', { email: maria.email, password: maria.password });
+    const wrong = await app.browser().post('/auth/login', { email: maria.email, password: 'wrong-password' });
+    expect(suspended.status).toBe(401);
+    expect(suspended.body).toEqual(wrong.body);
+    expect(await sessionsOf(maria)).toEqual([]);
+  });
+
+  it('leaves no session when it happens during sign-in', async () => {
+    const maria = await member(app);
+    await maria.browser.post('/auth/logout');
+    const held = await database.owner.startTransaction().execute();
+    await sql`update "user" set "suspendedAt" = now() where id = ${maria.user.id}`.execute(held);
+    const signingIn = app.browser().post('/auth/login', { email: maria.email, password: maria.password });
+    await new Promise((resolve) => { setTimeout(resolve, 400); });
+    await sql`delete from session where "userId" = ${maria.user.id}`.execute(held);
+    await held.commit().execute();
+    expect((await signingIn).status).toBe(401);
+    expect(await sessionsOf(maria)).toEqual([]);
+  });
+
+  it('sends no reset email, answering the same', async () => {
+    const maria = await member(app);
+    await suspend(maria);
+    const before = (await app.emailsTo(maria.email)).length;
+    expect((await app.browser().post('/auth/forgot-password', { email: maria.email })).status).toBe(202);
+    expect(await app.emailsTo(maria.email)).toHaveLength(before);
+  });
+
+  it('changes nothing when someone signs up with the email', async () => {
+    const maria = await member(app);
+    await suspend(maria);
+    const response = await app.browser().post('/auth/register', person({ email: maria.email, password: 'a-new-password' }));
+    expect(response.status).toBe(202);
+    const row = await database.app.selectFrom('user').select(['suspendedAt', 'emailVerified']).where('id', '=', maria.user.id).executeTakeFirst();
+    expect(row.suspendedAt).toBeInstanceOf(Date);
+    expect((await app.browser().post('/auth/login', { email: maria.email, password: 'a-new-password' })).status).toBe(401);
+  });
+
+  it("can't be set at sign-up", async () => {
+    const details = person();
+    expect((await app.browser().post('/auth/register', { ...details, suspendedAt: null })).status).toBe(400);
+    await app.auth.api.signUpEmail({ body: { ...details, name: 'Maria Santos', accountType: 'aupair', suspendedAt: new Date('2020-01-01') } }).catch(() => {});
+    const row = await database.app.selectFrom('user').select('suspendedAt').where('email', '=', details.email).executeTakeFirst();
+    expect(row?.suspendedAt ?? null).toBeNull();
+  });
+
+  it("removes the member's profile from lists, details, lookup and suggestions", async () => {
+    const family = await publishedMember(app, 'family');
+    const viewer = await member(app);
+    await viewer.browser.put('/me/profile/draft', { draft: { preferredCountries: ['denmark'] }, editor: { id: randomUUID(), seq: 1 } }, as(viewer));
+    const seen = async () => [
+      (await viewer.browser.get('/families?pageSize=48')).body.items.some((f) => f.id === family.profileId),
+      (await viewer.browser.get(`/families/${family.profileId}`)).status === 200,
+      (await viewer.browser.post('/profiles/lookup', { families: [family.profileId] })).body.families.length === 1,
+      (await viewer.browser.get('/me/suggestions')).body.some((f) => f.id === family.profileId),
+    ];
+    expect(await seen()).toEqual([true, true, true, true]);
+    await suspend(family);
+    expect(await seen()).toEqual([false, false, false, false]);
+    expect((await start(viewer, family)).status).toBe(404);
+  });
 });
