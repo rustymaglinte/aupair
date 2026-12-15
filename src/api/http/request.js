@@ -7,7 +7,7 @@ import { ApiError } from '../client.js';
 export const API_BASE = '/aupaircentral/api';
 
 /**
- * Sends JSON and resolves with the reply's JSON (undefined for 204).
+ * Sends JSON and resolves with the reply's JSON (undefined for 204, or an empty success).
  * Rejects with ApiError: `status`, plus `code` and `fields` from the server.
  * `userId` names whose a write is (409 if someone else has signed in since).
  */
@@ -31,7 +31,10 @@ export async function request(method, path, { body, userId, signal, keepalive } 
   let data;
   let readable = true;
   try {
-    data = await response.json();
+    const text = await response.text();
+    // A success with nothing to say (202 for a report).
+    if (response.ok && text === '') return undefined;
+    data = JSON.parse(text);
   } catch {
     readable = false; // Not from our server: a proxy's error page, say.
   }
