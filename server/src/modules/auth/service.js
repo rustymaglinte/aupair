@@ -1,6 +1,7 @@
-import { isAPIError } from 'better-auth/api';
+import { createEmailVerificationToken, isAPIError } from 'better-auth/api';
 import { verifyJWT } from 'better-auth/crypto';
 import { HttpError } from '../../middleware/errors.js';
+import { VERIFY_SECONDS } from './auth.js';
 import { LIMITS, mailboxKey } from './limits.js';
 import { toUser } from './session.js';
 
@@ -99,8 +100,15 @@ export function createAuthService({ auth, db, mail, secret, limiter }) {
       return signIn({ email, password }, headers);
     },
 
-    async resendVerification(email, headers) {
-      await auth.api.sendVerificationEmail({ body: { email }, headers });
+    /**
+     * Ours, not Better Auth's: its version sleeps out a 500 ms floor while holding a work slot.
+     * This runs after the answer went out, so its timing shows nothing anyway.
+     */
+    async resendVerification(email) {
+      const user = await findByEmail(email);
+      if (!user || user.emailVerified) return;
+      const token = await createEmailVerificationToken(secret, email, undefined, VERIFY_SECONDS, { userId: user.id });
+      mail.verifyEmail(user, token);
     },
 
     async forgotPassword(email, headers) {

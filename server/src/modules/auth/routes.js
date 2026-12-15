@@ -60,8 +60,7 @@ export function authRouter({ auth, service, limiter, work, minResponseMs }) {
     const { email } = parse(schemas.emailOnly, req.body);
     await limit('resendIp', ipKey(req.clientIp));
     await limit('resendMailbox', mailboxKey(email));
-    const headers = anonymous(req);
-    await acceptThenDo(res, 'resend', () => service.resendVerification(email, headers));
+    await acceptThenDo(res, 'resend', () => service.resendVerification(email));
   });
 
   router.post('/auth/login', async (req, res) => {

@@ -192,6 +192,33 @@ describe('confirmation links', () => {
     expect((await app.browser().get(`/auth/verify-email?token=${token}`)).status).toBe(404);
     expect((await row(details.email)).emailVerified).toBe(false);
   });
+
+  it('can be sent again, and the new one works', async () => {
+    const { details } = await claimsFor();
+    await app.browser().post('/auth/verify-email/resend', { email: details.email });
+    const links = (await app.emailsTo(details.email)).filter((mail) => mail.text.includes('#token='));
+    expect(links).toHaveLength(2);
+    const confirmed = await app.browser().post('/auth/verify-email', { token: await app.tokenFor(details.email), password: details.password });
+    expect(confirmed.status).toBe(200);
+  });
+
+  it('are not sent again to a confirmed member or an unknown address', async () => {
+    const taken = await member(app);
+    const before = (await app.emailsTo(taken.email)).length;
+    const nobody = person().email;
+    for (const email of [taken.email, nobody]) await app.browser().post('/auth/verify-email/resend', { email });
+    expect(await app.emailsTo(taken.email)).toHaveLength(before);
+    expect(await app.emailsTo(nobody)).toEqual([]);
+  });
+
+  it('are sent again without the work waiting out a delay', async () => {
+    const { details } = await claimsFor();
+    const started = performance.now();
+    await app.browser().post('/auth/verify-email/resend', { email: details.email });
+    await app.browser().post('/auth/verify-email/resend', { email: person().email });
+    // Better Auth's own resend holds a work slot for at least 500 ms each time.
+    expect(performance.now() - started).toBeLessThan(500);
+  });
 });
 
 describe('who has an account stays private', () => {
