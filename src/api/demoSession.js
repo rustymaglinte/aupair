@@ -20,9 +20,11 @@ export function sessionUser() {
   return readAccounts().find((a) => a.id === session.userId) ?? null;
 }
 
-export function requireUser() {
+/** `expectedId`: who a write is for. Rejects with 409 if someone else has signed in since. */
+export function requireUser(expectedId) {
   const user = sessionUser();
   if (!user) throw new ApiError('Not signed in', 401);
+  if (expectedId && expectedId !== user.id) throw new ApiError('A different account is signed in', 409);
   return user;
 }
 

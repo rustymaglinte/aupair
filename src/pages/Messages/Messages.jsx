@@ -10,6 +10,7 @@ import { usePageMeta } from '../../hooks/usePageMeta';
 import { conversationRisks, detectRisks } from '../../features/messages/safetyCheck';
 import { cx } from '../../ui/cx';
 import { formatTimestampDate } from '../../utils/currency';
+import { useSession } from '../../features/session/sessionContext';
 import LoadError from '../../components/LoadError';
 import PageHeader from '../../components/PageHeader';
 import styles from './Messages.module.css';
@@ -52,6 +53,7 @@ const Thread = ({ id, onSent }) => {
   const { t, i18n } = useTranslation(['account', 'common']);
   const lang = i18n.resolvedLanguage;
   const toast = useToast();
+  const { user } = useSession();
   const [sentCount, setSentCount] = useState(0);
   const { data: convo, error, reload } = useApi((signal) => getConversation(id, { signal }), [id, sentCount]);
   const [draft, setDraft] = useState('');
@@ -74,7 +76,7 @@ const Thread = ({ id, onSent }) => {
     const text = draft.trim();
     if (!text || text.length > MAX_LENGTH) return;
     setBusy(true);
-    await sendMessage(id, text);
+    await sendMessage(id, text, { userId: user.id });
     setDraft('');
     setBusy(false);
     setSentCount((n) => n + 1);

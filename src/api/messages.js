@@ -53,8 +53,8 @@ export function sampleConversations(role) {
   ];
 }
 
-const load = () => {
-  const user = requireUser();
+const load = (expectedId) => {
+  const user = requireUser(expectedId);
   let list = read(key(user.id));
   if (!Array.isArray(list)) {
     list = sampleConversations(user.role);
@@ -78,8 +78,8 @@ export const getConversation = (id, options) => mockRequest(() => {
   return { ...conversation, unread: 0 };
 }, options);
 
-export const sendMessage = (id, text, options) => mockRequest(() => {
-  const { user, list } = load();
+export const sendMessage = (id, text, { userId, ...options } = {}) => mockRequest(() => {
+  const { user, list } = load(userId);
   const conversation = list.find((c) => c.id === id);
   if (!conversation) throw new ApiError('Not found', 404);
   const message = { id: `m${Date.now()}`, from: 'me', text: text.trim(), at: new Date().toISOString() };

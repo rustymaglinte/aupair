@@ -30,6 +30,12 @@ describe('messages', () => {
     expect((await getConversations())[0].id).toBe('c-jasmine');
   });
 
+  it("never sends from another member's account", async () => {
+    const first = await signUp('family');
+    await signUp('aupair');
+    await expect(sendMessage('c-jensen', 'private', { userId: first.id })).rejects.toMatchObject({ status: 409 });
+  });
+
   it('404s for unknown conversations', async () => {
     await signUp('family');
     expect(await getConversation('nope').catch((e) => e.status)).toBe(404);

@@ -72,12 +72,12 @@ const Builder = ({ user, initial, wasPublished, countries }) => {
     const snapshot = JSON.stringify(values);
     if (snapshot === lastSaved.current) return undefined;
     const timer = setTimeout(() => {
-      saveDraft(values).catch(() => {});
+      saveDraft(values, { userId: user.id }).catch(() => {});
       lastSaved.current = snapshot;
       setSaveState('saved');
     }, 500);
     return () => clearTimeout(timer);
-  }, [values]);
+  }, [values, user.id]);
 
   const set = (field, value) => {
     setValues((v) => ({ ...v, [field]: value }));
@@ -109,7 +109,7 @@ const Builder = ({ user, initial, wasPublished, countries }) => {
     setBusy(true);
     let saved;
     try {
-      saved = await publishProfile(normalizeProfile(values));
+      saved = await publishProfile(normalizeProfile(values), { userId: user.id });
     } catch {
       setBusy(false);
       toast({ title: t('publishFailed'), tone: 'danger' });

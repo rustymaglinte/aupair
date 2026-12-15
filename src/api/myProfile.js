@@ -19,15 +19,16 @@ export const getMyProfile = (options) => mockRequest(() => {
 /**
  * Saves the draft (autosave). Also called while leaving the page, so the write must be
  * started before the first await (a real client: `fetch` with `keepalive: true`).
+ * `userId` is whose draft it is: rejects with 409 if someone else has signed in since.
  */
-export async function saveDraft(draft) {
-  const user = requireUser();
+export async function saveDraft(draft, { userId } = {}) {
+  const user = requireUser(userId);
   write(key('draft', user.id), { ...draft, updatedAt: new Date().toISOString() });
 }
 
 /** Publishes the draft as the member's public profile. */
-export const publishProfile = (profile, options) => mockRequest(() => {
-  const user = requireUser();
+export const publishProfile = (profile, { userId, ...options } = {}) => mockRequest(() => {
+  const user = requireUser(userId);
   const published = {
     ...profile,
     id: `me-${user.id}`,
