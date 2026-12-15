@@ -16,6 +16,7 @@ afterAll(async () => {
   await app?.close();
   await database?.drop();
 });
+const base64url = (text) => Buffer.from(text).toString('base64url');
 beforeEach(() => database.app.deleteFrom('rate_limit').execute());
 
 const row = (email) => database.app.selectFrom('user').selectAll().where('email', '=', email.toLowerCase()).executeTakeFirst();
@@ -72,7 +73,9 @@ describe('sign-up and confirmation', () => {
     ['a blank name', { firstName: '  ' }, 'firstName'],
     ['a newline in a name', { firstName: 'Maria\nSantos' }, 'firstName'],
     ['a NUL in a name', { firstName: 'Ma\u0000ria' }, 'firstName'],
-    ['reversed text in a name', { firstName: 'Maria‮evil' }, 'firstName'],
+    ['reversed text in a name', { firstName: 'Maria\u202Eevil' }, 'firstName'],
+    ['an invisible name', { firstName: '\u200B\u200B' }, 'firstName'],
+    ['a password too long in UTF-16', { password: '😀'.repeat(65) }, 'password'],
     ['a short password', { password: 'short' }, 'password'],
     ['a 129-character password', { password: 'x'.repeat(129) }, 'password'],
     ['a look-alike email', { email: 'mariа@example.com' }, 'email'],
@@ -82,6 +85,23 @@ describe('sign-up and confirmation', () => {
     const response = await app.browser().post('/auth/register', person(change));
     expect(response.status).toBe(400);
     expect(response.body.error).toMatchObject({ code: 'invalid', fields: [field] });
+  });
+
+  it('bad input leaves a waiting sign-up alone', async () => {
+    const details = person();
+    await app.browser().post('/auth/register', details);
+    const { id } = await row(details.email);
+    await app.browser().post('/auth/register', { ...details, password: '😀'.repeat(100) });
+    expect((await row(details.email)).id).toBe(id);
+  });
+
+  it.each([
+    ['/auth/login', { email: 'a@example.com', password: '😀'.repeat(100) }],
+    ['/auth/reset-password', { token: 'abc\u0000def', password: 'a-new-password' }],
+    ['/auth/reset-password', { token: 'abcdef', password: '😀'.repeat(100) }],
+    ['/auth/verify-email', { token: 'abc\u0000def', password: 'a-password' }],
+  ])('%s turns hostile input into a 400', async (path, body) => {
+    expect((await app.browser().post(path, body)).status).toBe(400);
   });
 
   it('survives two sign-ups at the same moment', async () => {
@@ -155,7 +175,7 @@ describe('confirmation links', () => {
     ['for an email change', (claims) => signJWT({ ...claims, updateTo: 'evil@example.com' }, SECRET, 3600)],
     ['of another kind', (claims) => signJWT({ ...claims, requestType: 'change-email-verification' }, SECRET, 3600)],
     ['without a user', ({ email }) => signJWT({ email }, SECRET, 3600)],
-    ['unsigned', (claims) => `${btoa('{"alg":"none"}')}.${btoa(JSON.stringify(claims))}.`],
+    ['unsigned', (claims) => `${base64url('{"alg":"none"}')}.${base64url(JSON.stringify(claims))}.`],
     ['not a token', () => 'garbage'],
   ])('refuses a link %s', async (_name, forge) => {
     const { details, claims } = await claimsFor();
