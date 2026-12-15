@@ -44,7 +44,7 @@ const StoryDetail = () => {
                   {t(story.role === 'aupair' ? 'stories.auPairIn' : 'stories.familyIn', { country: countryName })} · {story.year}
                 </p>
               </div>
-              <Badge>{t('profile:sample')}</Badge>
+              {story.isSample !== false && <Badge>{t('profile:sample')}</Badge>}
             </div>
             <div className={styles.body} lang={story.lang}>
               {story.body.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}

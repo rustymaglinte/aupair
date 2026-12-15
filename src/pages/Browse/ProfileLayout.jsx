@@ -7,7 +7,7 @@ import PageHeader from '../../components/PageHeader';
 import styles from './Profile.module.css';
 
 /** Shared frame for au pair and family profile pages. */
-const ProfileLayout = ({ eyebrow, name, avatarName, subtitle, backTo, loading, actions, children }) => {
+const ProfileLayout = ({ eyebrow, name, avatarName, subtitle, backTo, loading, isSample, actions, children }) => {
   const { t } = useTranslation(['browse', 'profile']);
   // Cards pass the list they came from (including filters); fall back to the plain list.
   const { state } = useLocation();
@@ -31,9 +31,9 @@ const ProfileLayout = ({ eyebrow, name, avatarName, subtitle, backTo, loading, a
               <Card className={styles.actionsCard}>
                 <Avatar name={avatarName} size="xl" className={styles.avatar} />
                 <p className={styles.asideName}>{name}</p>
-                <Badge>{t('profile:sample')}</Badge>
+                {isSample && <Badge>{t('profile:sample')}</Badge>}
                 <div className={styles.actions}>{actions}</div>
-                <p className={styles.sampleNote}>{t('sampleNotice')}</p>
+                {isSample && <p className={styles.sampleNote}>{t('profileSampleNotice')}</p>}
               </Card>
             </aside>
           </div>

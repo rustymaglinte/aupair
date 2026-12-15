@@ -41,6 +41,7 @@ const AuPairProfile = () => {
       subtitle={p ? t('card.from', { place: `${p.province}, ${t(`profile:regions.${p.region}`)}` }) : undefined}
       backTo="/au-pairs"
       loading={!p}
+      isSample={p?.isSample !== false}
       actions={p && (
         <>
           <SaveButton type="aupairs" id={p.id} name={name} size="lg" />

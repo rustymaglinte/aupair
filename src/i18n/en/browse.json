@@ -13,7 +13,7 @@
     "heading": "Meet host families",
     "intro": "Every family's offer is checked against its country's rules. These are sample profiles while accounts are being built."
   },
-  "sampleNotice": "All profiles here are fictional samples that show how the site will work.",
+  "sampleNotice": "Profiles marked Sample are fictional and show how the site will work.",
   "filters": {
     "title": "Filters",
     "country": "Destination",
@@ -151,5 +151,6 @@
     "back": "All stories",
     "notFound": "We couldn't find that story.",
     "more": "Read more stories"
-  }
+  },
+  "profileSampleNotice": "This profile is a fictional sample that shows how the site will work."
 }

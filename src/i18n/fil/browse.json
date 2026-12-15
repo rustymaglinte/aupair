@@ -13,7 +13,7 @@
     "heading": "Kilalanin ang mga host family",
     "intro": "Sinusuri ang alok ng bawat pamilya batay sa patakaran ng kanilang bansa. Mga halimbawang profile ang mga ito habang ginagawa pa ang mga account."
   },
-  "sampleNotice": "Kathang-isip na halimbawa ang lahat ng profile dito para ipakita kung paano gagana ang site.",
+  "sampleNotice": "Kathang-isip ang mga profile na may markang Sample at ipinapakita kung paano gagana ang site.",
   "filters": {
     "title": "Mga filter",
     "country": "Destinasyon",
@@ -151,5 +151,6 @@
     "back": "Lahat ng kuwento",
     "notFound": "Hindi namin mahanap ang kuwentong iyan.",
     "more": "Magbasa pa ng mga kuwento"
-  }
+  },
+  "profileSampleNotice": "Kathang-isip na halimbawa ang profile na ito para ipakita kung paano gagana ang site."
 }

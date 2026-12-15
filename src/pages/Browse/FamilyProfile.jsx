@@ -45,6 +45,7 @@ const FamilyProfile = () => {
       subtitle={f && countryName ? `${f.city}, ${countryName}` : undefined}
       backTo="/families"
       loading={!f || !countries}
+      isSample={f?.isSample !== false}
       actions={f && (
         <>
           <SaveButton type="families" id={f.id} name={f.name} size="lg" />

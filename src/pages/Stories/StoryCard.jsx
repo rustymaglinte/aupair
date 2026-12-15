@@ -24,7 +24,7 @@ const StoryCard = ({ story, countryName, headingLevel = 2 }) => {
           <strong>{story.author}</strong>
           <span>{story.from ? `${t('stories.fromPlace', { place: story.from })} · ` : ''}{where}</span>
         </span>
-        <Badge>{t('profile:sample')}</Badge>
+        {story.isSample !== false && <Badge>{t('profile:sample')}</Badge>}
       </div>
     </Card>
   );
