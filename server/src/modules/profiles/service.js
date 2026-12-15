@@ -192,7 +192,10 @@ export function createProfilesService({ db }) {
           .onConflict((conflict) => conflict.column('user_id').doUpdateSet({ ...row, published_at: sql`now()` }))
           .execute();
       });
-      return ownOut(role, await ownProfile(db, role, user.id), user);
+      // Deleted just after it was saved: as for any request without an account.
+      const saved = await ownProfile(db, role, user.id);
+      if (!saved) throw new HttpError(401, 'unauthorized', 'Not signed in');
+      return ownOut(role, saved, user);
     },
 
     /** Takes the published profile down. The draft stays, so it can be published again. */

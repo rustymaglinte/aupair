@@ -242,6 +242,22 @@ describe('changing the email', () => {
     expect(await emailOf(ana)).toBe(ana.email);
   });
 
+  it('can\'t deadlock with a password change while it is being confirmed', async () => {
+    const maria = await member(app);
+    const newEmail = fresh();
+    await request(maria, maria.password, as(maria), newEmail);
+    const token = await app.tokenFor(newEmail);
+    const held = await database.owner.startTransaction().execute();
+    await sql`select 1 from email_change where user_id = ${maria.user.id} for update`.execute(held);
+    const confirming = confirm(token, maria.password);
+    await later(700);
+    const changing = maria.browser.post('/me/password', { password: maria.password, newPassword: 'tamarind77' }, as(maria));
+    await later(700);
+    await held.commit().execute();
+    expect((await confirming).status).toBe(204);
+    expect((await changing).status).not.toBe(500);
+  });
+
   it('can\'t deadlock with deleting the account', async () => {
     const maria = await member(app);
     await request(maria, maria.password);

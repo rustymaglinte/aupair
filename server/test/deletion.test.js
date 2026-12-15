@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { sql } from 'kysely';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest';
 import { deleteExpired } from '../src/db/cleanup.js';
+import { publishSchema } from '../src/modules/profiles/schemas.js';
+import { createProfilesService, LISTS } from '../src/modules/profiles/service.js';
 import { member, startAuthApp } from './authHarness.js';
 import { as, publishedMember, start } from './messagesHarness.js';
 import { createTestDatabase } from './testDatabase.js';
@@ -144,6 +146,46 @@ describe('deleting the account', () => {
     await new Promise((resolve) => { setTimeout(resolve, 400); });
     await held.commit().execute();
     expect((await racing).map((response) => response.status)).toEqual([401, 401, 401]);
+  });
+
+  it('lets both members of a conversation delete their accounts at the same time', async () => {
+    const maria = await publishedMember(app, 'aupair');
+    const family = await publishedMember(app, 'family');
+    await start(family, maria);
+    // Maria's deletion, held open: her row locked, and then her side of the conversation cleared.
+    const held = await database.app.startTransaction().execute();
+    await sql`select id from "user" where id = ${maria.user.id} for update`.execute(held);
+    const deleting = remove(family);
+    await new Promise((resolve) => { setTimeout(resolve, 400); });
+    await sql`
+      update conversation set member_low = nullif(member_low, ${maria.user.id}), member_high = nullif(member_high, ${maria.user.id})
+      where ${maria.user.id} in (member_low, member_high)
+    `.execute(held);
+    await held.commit().execute();
+    expect((await deleting).status).toBe(204);
+  });
+
+  it('answers 401 to a publish whose account is deleted right after it is saved', async () => {
+    const maria = await publishedMember(app, 'aupair');
+    const user = await database.app.selectFrom('user').selectAll().where('id', '=', maria.user.id).executeTakeFirst();
+    const input = publishSchema('aupair', LISTS).parse((await maria.browser.get('/me/profile')).body.published);
+    // The publish's transaction commits, then the account goes before the profile is read back.
+    const db = new Proxy(database.app, {
+      get(target, key) {
+        if (key === 'transaction') {
+          return () => ({
+            execute: async (work) => {
+              const result = await target.transaction().execute(work);
+              await database.owner.deleteFrom('user').where('id', '=', maria.user.id).execute();
+              return result;
+            },
+          });
+        }
+        const value = Reflect.get(target, key);
+        return typeof value === 'function' ? value.bind(target) : value;
+      },
+    });
+    await expect(createProfilesService({ db }).publish(user, input)).rejects.toMatchObject({ status: 401 });
   });
 
   it('leaves nothing of a member who used every feature, outside report evidence and the audit log', async () => {

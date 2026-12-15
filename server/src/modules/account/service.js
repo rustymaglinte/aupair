@@ -87,6 +87,15 @@ export function createAccountService({ auth, db, mail, authService, limiter, log
           .map((participant) => participant.conversation_id);
         await trx.updateTable('message').set({ body: null, erased_at: sql`coalesce(erased_at, now())`, risks: sql`'{}'` })
           .where('sender_id', '=', me).execute();
+        // Their side of each conversation cleared in one statement, before the cascade would do it
+        // column by column: as the starter of a conversation they are in two of its columns, and
+        // the second set-null checks the other member's key, which deadlocks with that member
+        // deleting their own account at the same moment.
+        await sql`
+          update conversation set member_low = nullif(member_low, ${me}), member_high = nullif(member_high, ${me}),
+            created_by = nullif(created_by, ${me})
+          where ${me} in (member_low, member_high, created_by)
+        `.execute(trx);
         // Reset links hold the user id with no foreign key.
         await trx.deleteFrom('verification').where('value', '=', me).execute();
         await trx.deleteFrom('user').where('id', '=', me).execute();
@@ -124,12 +133,18 @@ export function createAccountService({ auth, db, mail, authService, limiter, log
       let changed;
       try {
         changed = await db.transaction().execute(async (trx) => {
+          // The member, then the password, then the change: the order a password change and a
+          // reset take them in (theirs reaches the change through a trigger), so none can deadlock.
           const user = await trx.selectFrom('user').select(['email', 'language', 'suspendedAt'])
             .where('id', '=', change.user_id).forUpdate().executeTakeFirst();
+          if (!user || user.suspendedAt) throw invalidToken();
+          await lockPassword(trx, change.user_id, account.password).catch((error) => {
+            if (error.status === 401 || error.code === 'wrong_password') throw invalidToken();
+            throw error;
+          });
           const pending = await trx.selectFrom('email_change').select('new_email')
             .where('token_hash', '=', change.token_hash).where('expires_at', '>', sql`now()`).forUpdate().executeTakeFirst();
-          if (!user || user.suspendedAt || !pending) throw invalidToken();
-          await lockPassword(trx, change.user_id, account.password).catch(() => { throw invalidToken(); });
+          if (!pending) throw invalidToken();
           await trx.deleteFrom('user').where('email', '=', pending.new_email).where('emailVerified', '=', false).execute();
           // The trigger from migration 0007 ends every session and link, and this change.
           await trx.updateTable('user').set({ email: pending.new_email, updatedAt: new Date() }).where('id', '=', change.user_id).execute();
