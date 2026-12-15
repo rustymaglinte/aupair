@@ -79,5 +79,14 @@ export function profilesRouter({ auth, service, limiter }) {
     res.json(await service.publish(req.user, profile));
   });
 
+  // Idempotent. Its public id goes with it: a new publish gets a new one.
+  router.delete('/me/profile', signedIn, async (req, res) => {
+    parse(schemas.noQuery, req.query);
+    parse(schemas.noQuery, req.body ?? {});
+    await limit('publishUser', req.user.id);
+    await service.unpublish(req.user);
+    res.status(204).end();
+  });
+
   return router;
 }

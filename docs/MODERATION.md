@@ -36,7 +36,7 @@ A snapshot taken when the report was made. It survives the messages being erased
 - Stops anyone messaging them, and them messaging anyone. Their conversations stay, marked so nobody can reply.
 - Sends them no password-reset email.
 
-It doesn't delete the account or its data. Deleting is the member's own choice (Backend Phase 4).
+It doesn't delete the account or its data. Deleting is the member's own choice (Backend Phase 4), but a suspended member can't sign in to do it. If one asks you to delete their account (through the contact form, say), check the request comes from the account's email address, then delete it by hand in one transaction, as `deleteAccount` in `server/src/modules/account/service.js` does: erase their sent messages, delete their `verification` rows and the user, delete conversations left with no participant, and add `account.deleted` with their id to `audit_log`. Reports about them keep their evidence until retention ends.
 
 ## Deciding
 
@@ -63,4 +63,4 @@ The server logs `A member's messages were flagged in several conversations today
 ## Still to decide (owner)
 
 - Who reads reports, and how often. Until someone is named, a report can wait unread, so check `list` at least daily once the site has real members.
-- How long reports and the audit log are kept (D10, Backend Phase 4).
+- How long reports and the audit log are kept. Built as 12 months after a report is closed, and 12 months for the audit log (D10): confirm with a lawyer. Open reports are never deleted.

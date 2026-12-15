@@ -118,7 +118,7 @@ Other functions in [API_CONTRACT.md](API_CONTRACT.md) keep their shapes.
 | 1 — Auth ✅ | sign-up, verification, reset, sessions, rate limits, proxy check | L | Every row of the Better Auth table is a passing test |
 | [2 — Profiles](backend/PHASE_2_PROFILES.md) ✅ | drafts, publish, browse, suggestions, content | L | Invalid profiles rejected; no private field in a public response |
 | [3 — Messages](backend/PHASE_3_MESSAGES.md) ✅ | conversations, scam flags, report, block | L | Every endpoint has a "someone else's data" test |
-| [4 — Account and privacy](backend/PHASE_4_ACCOUNT.md) | export, deletion, contact form | M | Deletion verified across all tables |
+| [4 — Account and privacy](backend/PHASE_4_ACCOUNT.md) ✅ | export, deletion, contact form | M | Deletion verified across all tables |
 | [5 — Cutover](backend/PHASE_5_CUTOVER.md) | switch `src/api`, remove demo code | L | All e2e runs against Express and Postgres, including two members messaging |
 | [6 — Production](backend/PHASE_6_PRODUCTION.md) | Railway, Worker, backups, monitoring | M | A backup restore has been rehearsed |
 

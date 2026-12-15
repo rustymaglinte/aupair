@@ -4,6 +4,7 @@
  * seen by whoever started it until the first message, so opening threads can't fill inboxes.
  */
 import { sql } from 'kysely';
+import { HttpError } from '../../middleware/errors.js';
 
 export const PAGE_SIZE = 20;
 export const THREAD_SIZE = 50;
@@ -43,6 +44,26 @@ export const messages = (db, conversationId, { before, limit }) => db.selectFrom
   .orderBy('id', 'desc')
   .limit(limit)
   .execute();
+
+/**
+ * First in a transaction that writes for the member: their own row, locked so an account
+ * deletion either finished already (401, as for any request without an account) or waits for
+ * this. Without it, a write racing the deletion fails on a foreign key with a 500.
+ */
+export async function lockMember(trx, me) {
+  const row = await trx.selectFrom('user').select('id').where('id', '=', me).forShare().executeTakeFirst();
+  if (!row) throw new HttpError(401, 'unauthorized', 'Not signed in');
+}
+
+/**
+ * Whether the other member still exists, keeping them so until the transaction ends: a row
+ * written about them (a block, a participant) would otherwise fail on its foreign key when their
+ * account is deleted meanwhile.
+ */
+export async function keepMember(trx, id) {
+  if (!id) return false;
+  return Boolean(await trx.selectFrom('user').select('id').where('id', '=', id).forKeyShare().executeTakeFirst());
+}
 
 /** Serializes sending, starting, blocking and unblocking for a pair, for the transaction. */
 export const lockPair = (trx, a, b) => sql`

@@ -2,7 +2,9 @@ import { randomInt } from 'node:crypto';
 import { createMailer } from '../src/email/mailer.js';
 import { createLogger } from '../src/logger.js';
 import { API_PATH } from '../src/config.js';
+import { createAccountModule } from '../src/modules/account/index.js';
 import { createAuthModule } from '../src/modules/auth/index.js';
+import { createContactModule } from '../src/modules/contact/index.js';
 import { createContentModule } from '../src/modules/content/index.js';
 import { createMessagesModule } from '../src/modules/messages/index.js';
 import { createProfilesModule } from '../src/modules/profiles/index.js';
@@ -12,6 +14,7 @@ import { ORIGIN, startApp } from './helpers.js';
 
 export const SECRET = 'auth-test-secret-Zq8vW3nR6tY1uI4oP7aS0dF2';
 export const PROXY_SECRET = 'proxy-test-secret-Lk5jH8gF1dS4aP7oI0uY3tR6';
+export const CONTACT_EMAIL = 'owner@example.com';
 
 /** The real app as in production (proxy, secure cookies, restricted database role), with email captured. */
 export async function startAuthApp(database, { minResponseMs = 0, send, db = database.app, workOptions, limits } = {}) {
@@ -19,11 +22,14 @@ export async function startAuthApp(database, { minResponseMs = 0, send, db = dat
   const logs = [];
   const logger = createLogger('info', { write: (line) => logs.push(line) });
   const mail = createMailer({ origin: ORIGIN, logger, send: send ?? (async (email) => { inbox.push(email); }) });
-  const { auth, router, settled } = createAuthModule({ db, secret: SECRET, origin: ORIGIN, production: true, mail, logger, minResponseMs, workOptions, limits });
+  const authModule = createAuthModule({ db, secret: SECRET, origin: ORIGIN, production: true, mail, logger, minResponseMs, workOptions, limits });
+  const { auth, router, settled } = authModule;
   const profiles = createProfilesModule({ db, auth, secret: SECRET });
   const content = createContentModule({ production: true });
   const messages = createMessagesModule({ db, auth, secret: SECRET, logger });
-  const app = await startApp({ proxySecret: PROXY_SECRET, routers: [router, profiles.router, content.router, messages.router, createSafetyModule({ db, auth, secret: SECRET }).router] });
+  const app = await startApp({ proxySecret: PROXY_SECRET, routers: [router, profiles.router, content.router, messages.router, createSafetyModule({ db, auth, secret: SECRET }).router,
+    createAccountModule({ db, authModule, secret: SECRET, mail, logger }).router,
+    createContactModule({ db, secret: SECRET, mail, contactEmail: CONTACT_EMAIL, logger }).router] });
 
   /** One browser: an address and a cookie jar. */
   function browser({ ip = `10.${randomInt(256)}.${randomInt(256)}.${randomInt(256)}`, headers: extra = {} } = {}) {

@@ -103,6 +103,78 @@ const TEMPLATES = {
       ],
     }),
   },
+  confirmEmailChange: {
+    en: (link) => ({
+      subject: 'Confirm your new email for Au Pair Central',
+      body: [
+        "Open this link and enter your password to make this your account's email. It works for 1 hour.",
+        link,
+        "If you didn't ask for this, ignore this email. Nothing changes unless the password is entered.",
+      ],
+    }),
+    fil: (link) => ({
+      subject: 'Kumpirmahin ang iyong bagong email para sa Au Pair Central',
+      body: [
+        'Buksan ang link na ito at ilagay ang iyong password para gawin itong email ng iyong account. Gagana ito nang 1 oras.',
+        link,
+        'Kung hindi ikaw ang humiling nito, balewalain ang email na ito. Walang magbabago hangga’t hindi inilalagay ang password.',
+      ],
+    }),
+  },
+  emailChangeRequested: {
+    en: (link) => ({
+      subject: 'A change of email was requested for your Au Pair Central account',
+      body: [
+        'Someone signed in to your account asked to change its email. It changes only if the link sent to the new address is opened with your password.',
+        "If this wasn't you, reset your password now: that cancels the change.",
+        link,
+      ],
+    }),
+    fil: (link) => ({
+      subject: 'May humiling na palitan ang email ng iyong Au Pair Central account',
+      body: [
+        'May naka-sign in sa iyong account na humiling na palitan ang email nito. Mapapalitan lang ito kapag binuksan ang link na ipinadala sa bagong address at inilagay ang iyong password.',
+        'Kung hindi ikaw ito, i-reset agad ang iyong password: makakansela nito ang pagpapalit.',
+        link,
+      ],
+    }),
+  },
+  emailChanged: {
+    en: (link) => ({
+      subject: 'Your Au Pair Central email was changed',
+      body: [
+        'The email of your Au Pair Central account was changed, and every device was signed out.',
+        "If this wasn't you, tell us at once through the contact form:",
+        link,
+      ],
+    }),
+    fil: (link) => ({
+      subject: 'Napalitan ang email ng iyong Au Pair Central account',
+      body: [
+        'Napalitan ang email ng iyong Au Pair Central account, at na-sign out ang lahat ng device.',
+        'Kung hindi ikaw ito, sabihan agad kami sa contact form:',
+        link,
+      ],
+    }),
+  },
+  accountDeleted: {
+    en: (link) => ({
+      subject: 'Your Au Pair Central account was deleted',
+      body: [
+        'Your account and profile were deleted, and the messages you sent were erased. A copy of a conversation someone reported is kept for safety until 12 months after the report is closed.',
+        "If this wasn't you, tell us at once through the contact form:",
+        link,
+      ],
+    }),
+    fil: (link) => ({
+      subject: 'Nabura na ang iyong Au Pair Central account',
+      body: [
+        'Nabura na ang iyong account at profile, at binura ang mga mensaheng ipinadala mo. Ang kopya ng usapang ini-report ng iba ay itinatago para sa kaligtasan hanggang 12 buwan matapos isara ang report.',
+        'Kung hindi ikaw ito, sabihan agad kami sa contact form:',
+        link,
+      ],
+    }),
+  },
 };
 
 export const EMAIL_KINDS = Object.keys(TEMPLATES);

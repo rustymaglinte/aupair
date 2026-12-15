@@ -164,6 +164,23 @@ While someone is guessing an email's password from many addresses, sign-ins to t
 
 Links in emails open `/verify-email#token=…`, `/reset-password#token=…`, `/forgot-password` and `/register`: screens to build in Phase 5. Take the token from the fragment, then clear it from the address bar. Confirming needs the password as well as the link, and sign-up needs a box to confirm being 18 or older.
 
+#### Account and privacy on the server (built in Backend Phase 4; the app switches in Phase 5)
+
+Client: [`src/api/http/account.js`](../src/api/http/account.js). The session alone is never enough for these, as the app shares an origin with the portfolio: each takes the password again. A wrong one is **`403 wrong_password`**, not `401`, so don't treat it as a lost session. After 5 wrong ones in 10 minutes, `429`. Only wrong passwords count; a password reset that commits meanwhile wins, and the operation answers `403`.
+
+| Function | Endpoint | Success | Errors |
+|---|---|---|---|
+| `changePassword({ password, newPassword }, { userId })` | `POST /me/password` | `User`; every other device signed out, this one signed in again | `400` (same rules as sign-up; must differ), `403 wrong_password` |
+| `requestEmailChange({ password, newEmail }, { userId })` | `POST /me/email` | `202 { status: 'check_email' }`, also when the address is taken | `400` (also the current address), `403`, `429` (5 an hour) |
+| `confirmEmailChange({ token, password })` | `POST /auth/confirm-email-change` | `204`, every device signed out; sign in with the new email | `400 invalid_token` (bad, used, expired, replaced, cancelled by a new password, or the address taken meanwhile), `401 invalid_credentials` |
+| `exportData({ password }, { userId })` | `POST /me/export` | the member's data as JSON, sent as `aupair-central-data.json`, `no-store` | `403`, `429` (5 a day) |
+| `deleteAccount({ password }, { userId })` | `DELETE /me` | `204`, cookies cleared | `403` |
+
+- Changing the email: the link (`/confirm-email-change#token=…`, valid 1 hour) goes to the new address, and the old one is told a change was requested, without the new address. Confirming needs no session (the link may open elsewhere) but needs the password. Both addresses are told once it changed. A new request replaces the last; a new password cancels it.
+- Export holds the account, the draft and published profile, every conversation with the member's messages and those received under the sender's public name, their blocks, the reports they made (reason, details, date, status) and their sessions (times, IP, browser). Never another member's email, ids or private fields, who blocked them, report evidence, moderators' notes or reports about them.
+- Deletion erases the text of the messages the member sent; the other member keeps the conversation with "Former member" (D9). Reports and their evidence stay until 12 months after they are closed (D10): say so on the confirmation screen. A confirmation email goes to the old address. The same email can sign up again, to a new, empty account.
+- Screens to build in Phase 5: confirm email change, and the password prompts for these actions.
+
 **What the demo does not do (a backend must):**
 - Store passwords only as salted hashes (e.g. Argon2id/bcrypt); the demo stores no password at all and accepts any password.
 - Keep sessions in HttpOnly, Secure, SameSite cookies, not `localStorage`.
@@ -186,6 +203,14 @@ Resolves `{ persisted }`. Saves are sent one at a time, except on leaving; if tw
 `POST /me/profile/publish`. The server must re-validate every step (`validateStep`) and convert form strings to numbers (`normalizeProfile`). Publishing must not change the draft. Published profiles get `isSample: false` and appear in the public lists.
 
 On the server: the role is the account's. Codes must come from the shared lists, without repeats; countries must exist and be open; `area` must belong to the country (and be empty where it has no regions); pocket money must be in the rule's currency and period (`EUR`/`month` where there is no rule); a new or changed month can't be in the past, and none can be more than two years ahead; names, cities and provinces need a visible letter or digit, and no text may hold invisible characters (zero-width joiners and variation selectors excepted). Errors are `400 invalid` with `fields`. An offer that breaks the rules still publishes, with its badge (decision D1, pending). At most 10 publishes an hour. `getMyProfile().published` includes the family's private fields.
+
+### `unpublishProfile({ userId })` · `DELETE /me/profile`
+`204`, also when nothing was published. Takes the profile out of every list and stops new conversations; the draft stays. Publishing again gives the profile a new public id. Shares the 10-an-hour limit with publishing.
+
+## Contact form
+
+### `sendContact({ name, email, topic, message })` · `POST /contact`
+[`src/api/http/contact.js`](../src/api/http/contact.js). No session needed. Emailed to the site's address with the sender as Reply-To, and stored nowhere (D11); nothing is sent to the typed address. `202` once sent; `502 not_sent` when sending failed: show the site's address instead. `400 invalid` with `fields` for the rules of `validateContact`, plus at most 80 characters for the name and 4,000 for the message. `429` after 5 an hour from one network, or 100 a day in all.
 
 ## Messages
 

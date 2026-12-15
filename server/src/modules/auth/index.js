@@ -29,5 +29,16 @@ export function createAuthModule({ db, secret, origin, production, mail, logger,
   const mailer = { ...mail, verifyEmail: capped('verifyEmail'), alreadyRegistered: capped('alreadyRegistered') };
   const auth = createAuth({ db, secret, origin, production, mail: mailer, logger, afterPasswordReset });
   const service = createAuthService({ auth, db, mail: mailer, secret, limiter });
-  return { auth, settled: work.settled, stop: work.stop, router: authRouter({ auth, service, limiter, work, devices: deviceCookies({ db, secret, production, limiter }), minResponseMs, limits: { ...LIMITS, ...limits } }) };
+  const devices = deviceCookies({ db, secret, production, limiter });
+  return {
+    auth,
+    // For the account module: the same work queue, sign-in and device cookies.
+    work,
+    service,
+    devices,
+    minResponseMs,
+    settled: work.settled,
+    stop: work.stop,
+    router: authRouter({ auth, service, limiter, work, devices, minResponseMs, limits: { ...LIMITS, ...limits } }),
+  };
 }

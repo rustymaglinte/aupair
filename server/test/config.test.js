@@ -4,7 +4,7 @@ import { loadConfig } from '../src/config.js';
 const DATABASE_URL = 'postgres://app:hunter2@localhost:5432/aupair';
 const PROXY_SECRET = 'hunter2-proxy-secret-hunter2-proxy-secret';
 const AUTH_SECRET = 'hunter2-auth-secret-hunter2-auth-secret-01';
-const base = { DATABASE_URL, PROXY_SECRET, AUTH_SECRET, RESEND_API_KEY: 'hunter2-key', EMAIL_FROM: 'hello@example.com' };
+const base = { DATABASE_URL, PROXY_SECRET, AUTH_SECRET, RESEND_API_KEY: 'hunter2-key', EMAIL_FROM: 'hello@example.com', CONTACT_EMAIL: 'owner@example.com' };
 
 describe('loadConfig', () => {
   it('defaults to production, the safe mode', () => {
@@ -23,7 +23,7 @@ describe('loadConfig', () => {
     ['NODE_ENV', 'test'], ['PORT', 'abc'], ['DATABASE_URL', 'mysql://app:hunter2@localhost/db'], ['DATABASE_URL', undefined],
     ['PROXY_SECRET', undefined], ['PROXY_SECRET', 'hunter2'],
     ['AUTH_SECRET', undefined], ['AUTH_SECRET', 'hunter2'], ['PROXY_SECRET', AUTH_SECRET],
-    ['RESEND_API_KEY', undefined], ['EMAIL_FROM', undefined],
+    ['RESEND_API_KEY', undefined], ['EMAIL_FROM', undefined], ['CONTACT_EMAIL', undefined], ['CONTACT_EMAIL', 'not an email'],
     ['APP_ORIGIN', 'http://rustymaglinte.com'], ['APP_ORIGIN', 'https://rustymaglinte.com/aupaircentral'],
   ])('rejects %s=%s without echoing secrets', (name, value) => {
     const load = () => loadConfig({ ...base, [name]: value });

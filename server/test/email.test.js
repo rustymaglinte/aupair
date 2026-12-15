@@ -78,6 +78,12 @@ describe('Resend', () => {
     expect(JSON.parse(init.body)).toEqual({ from: 'APC <hello@example.com>', to: [user.email], subject: 'Hi', text: 'Body' });
   });
 
+  it('passes a reply-to address when there is one', async () => {
+    const { fetch, send } = transport(200);
+    await send({ ...email, replyTo: 'lorna@example.com' });
+    expect(JSON.parse(fetch.mock.calls[0][1].body)).toMatchObject({ reply_to: 'lorna@example.com' });
+  });
+
   it('retries what may pass, under the same key', async () => {
     const { fetch, send } = transport(0, 503, 200);
     await send(email);

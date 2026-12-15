@@ -21,3 +21,6 @@ export function saveDraft(draft, { userId, keepalive = false } = {}) {
 /** Publishes the member's profile. 400 with `fields` naming what is wrong. Never touches the draft. */
 export const publishProfile = (profile, { userId, signal } = {}) =>
   request('POST', '/me/profile/publish', { body: profile, userId, signal });
+
+/** Takes the published profile down; the draft stays. Publishing again gives it a new public id. */
+export const unpublishProfile = ({ userId, signal } = {}) => request('DELETE', '/me/profile', { userId, signal });

@@ -7,6 +7,7 @@ import {
 } from '@aupair/shared/profileModel';
 import { sql } from 'kysely';
 import { HttpError } from '../../middleware/errors.js';
+import { lockMember } from '../messages/queries.js';
 import { auPairOut, draftOut, familyOut, ownOut } from './present.js';
 import { filtersFor, NAMES, orderFor, ownProfile, TABLE, visibleProfiles, visibleRows } from './queries.js';
 
@@ -157,14 +158,18 @@ export function createProfilesService({ db }) {
      * with a lower or equal `seq` is ignored. Another editor (tab or device) wins by arriving last.
      */
     async saveDraft(user, data, editor) {
-      await sql`
-        insert into profile_draft as d (user_id, data, editor_id, editor_seq)
-        values (${user.id}, ${JSON.stringify(data)}::jsonb, ${editor.id}, ${editor.seq})
-        on conflict (user_id) do update
-          set data = excluded.data, editor_id = excluded.editor_id,
-              editor_seq = excluded.editor_seq, updated_at = now()
-          where d.editor_id is distinct from excluded.editor_id or d.editor_seq < excluded.editor_seq
-      `.execute(db);
+      // After the member's row, so a save racing their account's deletion answers 401, not 500.
+      await db.transaction().execute(async (trx) => {
+        await lockMember(trx, user.id);
+        await sql`
+          insert into profile_draft as d (user_id, data, editor_id, editor_seq)
+          values (${user.id}, ${JSON.stringify(data)}::jsonb, ${editor.id}, ${editor.seq})
+          on conflict (user_id) do update
+            set data = excluded.data, editor_id = excluded.editor_id,
+                editor_seq = excluded.editor_seq, updated_at = now()
+            where d.editor_id is distinct from excluded.editor_id or d.editor_seq < excluded.editor_seq
+        `.execute(trx);
+      });
     },
 
     /**
@@ -180,11 +185,21 @@ export function createProfilesService({ db }) {
       const published = await ownProfile(db, role, user.id);
       checkRules(role, profile, published);
       const row = toRow(role, normalizeProfile(profile));
-      await db.insertInto(TABLE[role])
-        .values({ user_id: user.id, ...row })
-        .onConflict((conflict) => conflict.column('user_id').doUpdateSet({ ...row, published_at: sql`now()` }))
-        .execute();
-      return ownOut(role, await ownProfile(db, role, user.id), user);
+      // Read back in the same transaction: an unpublish or a deletion just after can't empty it.
+      const saved = await db.transaction().execute(async (trx) => {
+        await lockMember(trx, user.id);
+        await trx.insertInto(TABLE[role])
+          .values({ user_id: user.id, ...row })
+          .onConflict((conflict) => conflict.column('user_id').doUpdateSet({ ...row, published_at: sql`now()` }))
+          .execute();
+        return ownProfile(trx, role, user.id);
+      });
+      return ownOut(role, saved, user);
+    },
+
+    /** Takes the published profile down. The draft stays, so it can be published again. */
+    async unpublish(user) {
+      await db.deleteFrom(TABLE[user.accountType]).where('user_id', '=', user.id).execute();
     },
   };
 }

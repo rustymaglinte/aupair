@@ -166,7 +166,11 @@ const COMMANDS = {
   async suspend(db, write, [reportId, text]) {
     const resolution = note(text);
     const suspended = await db.transaction().execute(async (trx) => {
-      const report = await openReport(trx, id(reportId, 'report'));
+      // The member's row before the report's, in the order an account deletion takes them
+      // (its cascade reaches the report): the two can't deadlock.
+      const named = await trx.selectFrom('report').select('reported_id').where('id', '=', id(reportId, 'report')).executeTakeFirst();
+      if (named?.reported_id) await trx.selectFrom('user').select('id').where('id', '=', named.reported_id).forUpdate().execute();
+      const report = await openReport(trx, reportId);
       if (report.reported_id) {
         // In one transaction with ending the sessions: sign-in checks again after making one.
         await trx.updateTable('user').set({ suspendedAt: sql`coalesce("suspendedAt", now())` }).where('id', '=', report.reported_id).execute();

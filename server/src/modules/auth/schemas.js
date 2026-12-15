@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from './auth.js';
 
 // ASCII only, so look-alike letters can't make a second account for the same inbox.
-const email = z.string().max(254).trim().toLowerCase().pipe(z.email().max(254));
+export const email = z.string().max(254).trim().toLowerCase().pipe(z.email().max(254));
 
 // Control, text-direction, line-breaking and invisible characters can disguise a name; NUL
 // can't be stored. Some invisible ones stay, as real names need them: the zero-width
@@ -19,15 +19,15 @@ const NAME = new RegExp([
   String.raw`(?=.*[\p{L}--\p{Default_Ignorable_Code_Point}])`,
   String.raw`[^\p{Cc}\p{Cs}\p{Zl}\p{Zp}[\p{Default_Ignorable_Code_Point}--[\u200C\u200D${SELECTORS}]]]+$`,
 ].join(''), 'v');
-const name = z.string().max(200).transform((value) => value.normalize('NFC').trim())
+export const name = z.string().max(200).transform((value) => value.normalize('NFC').trim())
   .pipe(z.string().min(1).max(80).regex(NAME));
 
 // Better Auth measures UTF-16 units, Zod characters: an emoji is two and one.
 const fits = (value) => value.length <= MAX_PASSWORD_LENGTH;
-const newPassword = z.string().min(MIN_PASSWORD_LENGTH).refine(fits);
+export const newPassword = z.string().min(MIN_PASSWORD_LENGTH).refine(fits);
 // Signing in doesn't apply the minimum, so raising it later locks nobody out.
-const password = z.string().min(1).refine(fits);
-const token = z.string().min(1).max(1024).regex(/^[\w.-]+$/);
+export const password = z.string().min(1).refine(fits);
+export const token = z.string().min(1).max(1024).regex(/^[\w.-]+$/);
 
 // Strict: an unknown field (accountType, emailVerified…) is an error, not ignored.
 export const schemas = {

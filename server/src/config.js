@@ -17,11 +17,13 @@ const schema = z.object({
   AUTH_SECRET: z.string().min(32),
   RESEND_API_KEY: z.string().min(1).optional(),
   EMAIL_FROM: z.string().min(3).optional(),
+  // Where the contact form is delivered (the site shows aupaircentral@gmail.com, src/config.js).
+  CONTACT_EMAIL: z.email().optional(),
 }).superRefine((env, ctx) => {
   const require = (name, message = 'required in production') => ctx.addIssue({ code: 'custom', path: [name], message });
   if (env.APP_ORIGIN && env.APP_ORIGIN !== new URL(env.APP_ORIGIN).origin) require('APP_ORIGIN', 'an origin only, without a path');
   if (env.NODE_ENV !== 'production') return;
-  for (const name of ['PROXY_SECRET', 'RESEND_API_KEY', 'EMAIL_FROM']) if (!env[name]) require(name);
+  for (const name of ['PROXY_SECRET', 'RESEND_API_KEY', 'EMAIL_FROM', 'CONTACT_EMAIL']) if (!env[name]) require(name);
   if (env.PROXY_SECRET && env.PROXY_SECRET === env.AUTH_SECRET) require('PROXY_SECRET', 'must differ from AUTH_SECRET');
   if (env.APP_ORIGIN && !env.APP_ORIGIN.startsWith('https://')) require('APP_ORIGIN', 'https in production');
 });
@@ -35,7 +37,7 @@ export function loadConfig(env = process.env) {
     const problems = result.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`);
     throw new Error(`Invalid configuration: ${problems.join('; ')}`);
   }
-  const { NODE_ENV, PORT, HOST, DATABASE_URL, LOG_LEVEL, APP_ORIGIN, PROXY_SECRET, AUTH_SECRET, RESEND_API_KEY, EMAIL_FROM } = result.data;
+  const { NODE_ENV, PORT, HOST, DATABASE_URL, LOG_LEVEL, APP_ORIGIN, PROXY_SECRET, AUTH_SECRET, RESEND_API_KEY, EMAIL_FROM, CONTACT_EMAIL } = result.data;
   return Object.freeze({
     production: NODE_ENV === 'production',
     port: PORT,
@@ -48,5 +50,7 @@ export function loadConfig(env = process.env) {
     proxySecret: PROXY_SECRET,
     authSecret: AUTH_SECRET,
     email: { apiKey: RESEND_API_KEY, from: EMAIL_FROM },
+    // Development prints emails instead of sending them, so any address will do there.
+    contactEmail: CONTACT_EMAIL ?? 'contact@localhost.invalid',
   });
 }

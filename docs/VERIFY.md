@@ -100,7 +100,7 @@ Sources: CFO Citizen's Charter 6th ed. (27 Feb 2026), the CFO au pair seminar pa
 
 ## 9. Translations
 
-- [ ] Native-speaker review of every file in [`src/i18n/fil/`](../src/i18n/fil/) and the Filipino text in `shared/src/countries.js` and `src/data/helpContacts.js`. `npm test` checks every English string has a Filipino counterpart with the same placeholders; it cannot check that the wording is natural.
+- [ ] Native-speaker review of every file in [`src/i18n/fil/`](../src/i18n/fil/) and the Filipino text in `shared/src/countries.js`, `src/data/helpContacts.js` and the account emails in `server/src/email/templates.js` (Backend Phase 4 added `confirmEmailChange`, `emailChangeRequested`, `emailChanged` and `accountDeleted`). `npm test` checks every English string has a Filipino counterpart with the same placeholders; it cannot check that the wording is natural.
 
 ## 10. Going live (see [DEPLOY.md](DEPLOY.md))
 
