@@ -3,6 +3,7 @@ import { assertRestrictedRole, checkDatabase, createDatabase } from './db/databa
 import { deleteExpired } from './db/cleanup.js';
 import { createMailer } from './email/mailer.js';
 import { consoleTransport, resendTransport } from './email/transports.js';
+import { createAccountModule } from './modules/account/index.js';
 import { createAuthModule } from './modules/auth/index.js';
 import { createContentModule } from './modules/content/index.js';
 import { createMessagesModule } from './modules/messages/index.js';
@@ -60,6 +61,7 @@ export async function startServer({ config, logger, send, exit = (code) => proce
       createProfilesModule({ db, auth: auth.auth, secret: config.authSecret }).router,
       createMessagesModule({ db, auth: auth.auth, secret: config.authSecret, logger }).router,
       createSafetyModule({ db, auth: auth.auth, secret: config.authSecret }).router,
+      createAccountModule({ db, authModule: auth, secret: config.authSecret, mail }).router,
     ],
   });
 
