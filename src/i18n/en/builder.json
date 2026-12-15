@@ -75,7 +75,8 @@
     "offerCheck": "Checked against {{country}}'s rules",
     "area": "Region",
     "areaHint": "The minimum pocket money depends on your region.",
-    "chooseArea": "Choose a region"
+    "chooseArea": "Choose a region",
+    "amountCleared": "We cleared the pocket money amount because the currency or pay period changed. Enter it again under The offer."
   },
   "review": {
     "title": "Ready to publish?",

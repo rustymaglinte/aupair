@@ -12,7 +12,7 @@ import { usePageMeta } from '../../hooks/usePageMeta';
 import { upcomingMonths } from '../../hooks/useUrlFilters';
 import { useSession } from '../../features/session/sessionContext';
 import {
-  emptyAuPair, emptyFamily, firstIncompleteStep, MIN_BIO_LENGTH, normalizeProfile, STEPS, validateStep,
+  emptyAuPair, emptyFamily, firstIncompleteStep, hasUnpublishedChanges, MIN_BIO_LENGTH, normalizeProfile, STEPS, validateStep,
 } from '../../features/profile/profileModel';
 import { AU_PAIR_LANGUAGES, KID_GROUPS, REGIONS } from '../../features/browse/browse';
 import { familyOfferResult } from '../../components/profiles/profileUtils';
@@ -43,7 +43,7 @@ const MultiCheck = ({ legend, hint, error, options, values, onChange, inline = t
   </FieldGroup>
 );
 
-const Builder = ({ user, initial, wasPublished, countries }) => {
+const Builder = ({ user, initial, initialPublished, countries }) => {
   // 'countries' is loaded up front: suspending mid-edit would hide the form.
   const { t, i18n } = useTranslation(['builder', 'profile', 'browse', 'countries']);
   const lang = i18n.resolvedLanguage;
@@ -56,7 +56,8 @@ const Builder = ({ user, initial, wasPublished, countries }) => {
 
   const [values, setValues] = useState(initial);
   const [errors, setErrors] = useState({});
-  const [published, setPublished] = useState(wasPublished);
+  const [published, setPublished] = useState(initialPublished);
+  const [amountCleared, setAmountCleared] = useState(false);
   const { beforeSignOut } = useSession();
   // Is the form still on screen, and what does it hold? For work that finishes later.
   const live = useRef({ mounted: true, values, step });
@@ -88,7 +89,6 @@ const Builder = ({ user, initial, wasPublished, countries }) => {
   const set = (field, value) => {
     setValues((v) => ({ ...v, [field]: value }));
     setErrors((e) => ({ ...e, [field]: undefined }));
-    setPublished((p) => (p ? 'changed' : p));
   };
 
   const goTo = (next) => {
@@ -122,7 +122,7 @@ const Builder = ({ user, initial, wasPublished, countries }) => {
       return;
     }
     setBusy(false);
-    setPublished(true);
+    setPublished(saved);
     toast({ title: t('published'), tone: 'success' });
     // Don't pull people away from a page they went to, or from edits they went on making.
     if (!live.current.mounted || live.current.values !== values || live.current.step !== step) return;
@@ -133,17 +133,25 @@ const Builder = ({ user, initial, wasPublished, countries }) => {
   const open = countries.filter((c) => c.statusForFilipinos === 'open');
   const countryName = (c) => c.name[lang] ?? c.name.en;
   const selectedCountry = countries.find((c) => c.slug === values.country);
+  const hasChanges = published ? hasUnpublishedChanges(values, published) : false;
   const previewProfile = useMemo(() => ({ id: 'preview', isSample: false, joined: '', ...normalizeProfile(values) }), [values]);
 
   const setCountry = (slug) => {
-    const country = countries.find((c) => c.slug === slug);
+    const rule = countries.find((c) => c.slug === slug)?.pocketMoney;
+    const currency = rule?.currency ?? '';
+    const period = rule?.period ?? 'month';
+    const { pocketMoney } = values;
+    // An amount means something else in another currency or period, so it isn't carried over.
+    const unitChanged = currency !== pocketMoney.currency || period !== pocketMoney.period;
+    const clear = unitChanged && pocketMoney.amount !== '' && pocketMoney.amount != null;
+
     setValues((v) => ({
       ...v,
       country: slug,
       area: '',
-      // The offer is in the country's currency and period.
-      pocketMoney: { ...v.pocketMoney, currency: country?.pocketMoney?.currency ?? 'EUR', period: country?.pocketMoney?.period ?? 'month' },
+      pocketMoney: { amount: clear ? '' : v.pocketMoney.amount, currency, period },
     }));
+    setAmountCleared((was) => was || clear);
     setErrors((e) => ({ ...e, country: undefined, area: undefined }));
   };
 
@@ -183,6 +191,7 @@ const Builder = ({ user, initial, wasPublished, countries }) => {
         <Field label={t('fields.familyName')} error={err('name')}>
           <Input value={values.name} onChange={(e) => set('name', e.target.value)} />
         </Field>
+        {amountCleared && <p className={styles.muted} role="status">{t('fields.amountCleared')}</p>}
         <div className={styles.row}>
           <Field label={t('fields.country')} hint={t('fields.countryHint')} error={err('country')}>
             <Select value={values.country} onChange={(e) => setCountry(e.target.value)}>
@@ -282,6 +291,7 @@ const Builder = ({ user, initial, wasPublished, countries }) => {
     ),
     offer: () => (
       <>
+        {amountCleared && <p className={styles.muted} role="status">{t('fields.amountCleared')}</p>}
         <div className={styles.row}>
           <Field
             label={t('fields.pocketMoney', {
@@ -290,7 +300,7 @@ const Builder = ({ user, initial, wasPublished, countries }) => {
             })}
             error={err('pocketMoney')}
           >
-            <Input type="number" inputMode="decimal" min="0" value={values.pocketMoney.amount} onChange={(e) => set('pocketMoney', { ...values.pocketMoney, amount: e.target.value })} />
+            <Input type="number" inputMode="decimal" min="0" value={values.pocketMoney.amount} onChange={(e) => { set('pocketMoney', { ...values.pocketMoney, amount: e.target.value }); setAmountCleared(false); }} />
           </Field>
           <Field label={t('fields.hours')} error={err('hoursPerWeek')}>
             <Input type="number" inputMode="decimal" min="0" max="60" value={values.hoursPerWeek} onChange={(e) => set('hoursPerWeek', e.target.value)} />
@@ -405,7 +415,7 @@ const Builder = ({ user, initial, wasPublished, countries }) => {
           : <FamilyCard family={previewProfile} country={selectedCountry} preview />}
         {published && (
           <p className={styles.publishedState}>
-            {published === 'changed' ? t('status.unpublished') : t('status.published')}{' · '}
+            {hasChanges ? t('status.unpublished') : t('status.published')}{' · '}
             <Link to={`/${values.role === 'aupair' ? 'au-pairs' : 'families'}/me-${user.id}`}>{t('actions.view')}</Link>
           </p>
         )}
@@ -436,7 +446,7 @@ const ProfileBuilder = () => {
           <Builder
             user={user}
             initial={{ ...empty, ...(mine.data.draft ?? mine.data.published ?? {}), role: user.role }}
-            wasPublished={Boolean(mine.data.published)}
+            initialPublished={mine.data.published}
             countries={countries}
           />
         )}

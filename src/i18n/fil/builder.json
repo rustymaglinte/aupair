@@ -75,7 +75,8 @@
     "offerCheck": "Sinuri batay sa patakaran ng {{country}}",
     "area": "Rehiyon",
     "areaHint": "Nakadepende sa rehiyon ang minimum na pocket money.",
-    "chooseArea": "Pumili ng rehiyon"
+    "chooseArea": "Pumili ng rehiyon",
+    "amountCleared": "Binura namin ang halaga ng pocket money dahil nagbago ang currency o dalas ng bayad. Ilagay ito ulit sa hakbang ng alok."
   },
   "review": {
     "title": "Handa nang i-publish?",

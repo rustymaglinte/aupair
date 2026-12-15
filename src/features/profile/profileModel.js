@@ -51,6 +51,20 @@ const MAX_STAY_MONTHS = 24;
 const validStay = (value, max = MAX_STAY_MONTHS) =>
   !blank(value) && Number.isInteger(Number(value)) && Number(value) >= 1 && Number(value) <= max;
 
+/** Whether the form differs from what is published (numbers may be strings while editing). */
+export function hasUnpublishedChanges(profile, published) {
+  const empty = profile.role === 'family' ? emptyFamily() : emptyAuPair();
+  const fields = Object.keys(empty);
+  const comparable = (source) => {
+    const clean = normalizeProfile({ ...empty, ...source, role: profile.role });
+    return JSON.stringify(fields.map((field) => {
+      const value = clean[field];
+      if (field === 'pocketMoney') return [value.amount, value.currency, value.period];
+      return value;
+    }));
+  };
+  return comparable(profile) !== comparable(published);
+}
 
 /** Steps and what each one checks. */
 export const STEPS = {

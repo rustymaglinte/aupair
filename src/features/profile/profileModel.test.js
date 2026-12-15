@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { completeness, emptyAuPair, emptyFamily, firstIncompleteStep, normalizeProfile, validateStep } from './profileModel';
+import { completeness, emptyAuPair, emptyFamily, firstIncompleteStep, hasUnpublishedChanges, normalizeProfile, validateStep } from './profileModel';
 
 const user = { firstName: 'Maria', lastName: 'santos' };
 const fullAuPair = {
@@ -46,5 +46,11 @@ describe('profile model', () => {
     expect(validateStep(family, 'basics')).toEqual({});
     expect(validateStep(family, 'basics', country)).toEqual({ area: 'errors.area' });
     expect(validateStep({ ...family, area: 'wallonia' }, 'basics', country)).toEqual({});
+  });
+
+  it('compares the form with what is published, whatever the number types', () => {
+    const published = { ...normalizeProfile(fullAuPair), id: 'me-1', publishedAt: 'x' };
+    expect(hasUnpublishedChanges(fullAuPair, published)).toBe(false);
+    expect(hasUnpublishedChanges({ ...fullAuPair, province: 'Cebu' }, published)).toBe(true);
   });
 });
