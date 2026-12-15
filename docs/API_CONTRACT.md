@@ -12,6 +12,7 @@ This document describes each function as the HTTP endpoint it should become. Pat
   - `404` record not found (pages show the 404 page)
   - `409` conflict (email already registered)
   Network or unexpected errors may reject with anything else; pages show a retry state.
+- **Writes name their account:** they take `userId`, and must answer `409` if a different member is signed in (another tab signed in meanwhile).
 - **Text:** user-written text (bios, stories, messages) is stored as written, with a `bioLang`/`lang` code. Interface text is translated in the frontend; the API never returns translated UI strings.
 - **Dates:** ISO strings. Months are `YYYY-MM`.
 - **Money:** `{ amount: number, currency: ISO 4217 code, period: 'month' | 'week' }`.
@@ -26,7 +27,14 @@ Country {
   slug, name: { en, fil },
   statusForFilipinos: 'open' | 'restricted' | 'suspended' | 'not_available',
   statusNote: { en, fil },
-  pocketMoney: { amount, currency, period, asOf, note?: { en, fil } } | null,  // legal minimum
+  pocketMoney: {                                                              // legal minimum
+    amount, currency, period, asOf, note?: { en, fil },
+    changes?: [{ from: 'YYYY-MM-DD', amount: number | null }],  // oldest first; null = not published yet
+    knownUntil?: 'YYYY-MM-DD',                                  // later starts can't be confirmed
+    announced?: { amount },                                     // decided, no start date yet
+    mayBeHigher?: boolean,                                      // local law can require more
+  } | null,
+  regions?: [{ id, name: { en, fil }, pocketMoney?: Partial<pocketMoney> }],  // only what differs
   ageRange: { min, max } | null,
   maxHoursPerWeek: { hours, perDay? } | null,
   contractDuration: { maxMonths, minMonths? } | null,
@@ -34,7 +42,7 @@ Country {
   embassy: { name: { en, fil }, url, auPairPage | null },
   sources: [{ label, url }],
   lastVerified: 'YYYY-MM-DD' | null,
-  needsVerification: boolean,
+  needsVerification: boolean,   // shown as verified only when false AND lastVerified is set
 }
 ```
 
@@ -79,12 +87,12 @@ Only first name and last initial are public. Never expose email, full name or co
 
 ```
 Family {
-  id, isSample, name, country: slug, city, childrenAges: number[], languages, lookingFor: skill[],
+  id, isSample, name, country: slug, area?: region id, city, childrenAges: number[], languages, lookingFor: skill[],
   pocketMoney: Money, hoursPerWeek, startDate: 'YYYY-MM', durationMonths, pets, joined, bio, bioLang,
 }
 ```
 
-The fair-offer badge is computed in the frontend from the family and its country (`src/features/offer-check/checkOffer.js`). A backend may also compute it, but must use the same rules.
+The fair-offer badge is computed in the frontend from the family and its country (`src/features/offer-check/checkOffer.js`). A backend may also compute it, but must use the same rules: never answer `ok` for an offer that is incomplete or can't be confirmed, and require `area` in countries with `regions`.
 
 ### `getFamily(id)` → `Family` · `GET /families/:id` · 404
 
@@ -113,7 +121,10 @@ Stories must only be published with the author's consent.
 
 ### `logout()` · `POST /auth/logout`
 ### `getCurrentUser()` → `User | null` · `GET /auth/me`
-Synchronous in the demo so pages render immediately; a real client should load it once at start-up and keep it in the session context.
+Called once at start-up by `SessionProvider`, which shows a loading state until it resolves.
+
+### `onSessionChange(listener)` → `unsubscribe`
+Client-side only: calls `listener` when the session may have changed in another tab. A cookie-based client can use `BroadcastChannel` or check again on window focus.
 
 ### `updateAccount(changes)` → `User` · `PATCH /me`
 Cannot change `id` or `email` (email changes need verification).
@@ -134,21 +145,24 @@ User { id, role: 'aupair' | 'family', firstName, lastName, email, createdAt }
 ### `getMyProfile()` → `{ draft: Profile | null, published: Profile | null }`
 `GET /me/profile` · 401 if signed out.
 
-### `saveDraftNow(draft)` · `PUT /me/profile/draft`
-Called about half a second after typing stops (autosave). Fire-and-forget in the demo; a real client should debounce and retry quietly.
+### `saveDraft(draft, { userId })` · `PUT /me/profile/draft` · 409 if `userId` isn't the signed-in member
+Called by `useAutosave` about half a second after typing stops, and immediately when leaving the page or signing out.
+The request must start before the function's first `await` and use `fetch(…, { keepalive: true })`, so it completes while the page closes.
+Resolves `{ persisted }`. Saves are sent one at a time, except on leaving; if two overlap, the client re-sends the newest.
 
-### `publishProfile(profile)` → published `AuPair` or `Family`
-`POST /me/profile/publish`. The server must re-validate every step (`validateStep`) and convert form strings to numbers (`normalizeProfile`). Published profiles get `isSample: false` and appear in the public lists.
+### `publishProfile(profile, { userId })` → published `AuPair` or `Family`
+`POST /me/profile/publish`. The server must re-validate every step (`validateStep`) and convert form strings to numbers (`normalizeProfile`). Publishing must not change the draft. Published profiles get `isSample: false` and appear in the public lists.
 
 ## Messages
 
 ### `getConversations()` → `Conversation[]` · `GET /me/conversations` (most recent first)
 ### `getConversation(id)` → `Conversation` · `GET /me/conversations/:id` · marks it read · 404
-### `sendMessage(id, text)` → `Message` · `POST /me/conversations/:id/messages` · text trimmed, max 2,000 characters
-### `unreadCount()` → `number` · `GET /me/conversations/unread-count`
+### `sendMessage(id, text, { userId })` → `Message` · `POST /me/conversations/:id/messages` · text trimmed, max 2,000 characters
+### `startConversation({ id, role }, { userId })` → `Conversation` · `POST /me/conversations` · returns the existing one if there is one · 400 for yourself · 404 for unknown members
+### `getUnreadCount()` → `number` · `GET /me/conversations/unread-count`
 
 ```
-Conversation { id, isSample, with: { id | null, name, role }, unread: number, messages: Message[] }
+Conversation { id, isSample, with: { id | null, name, role }, unread: number, createdAt?, messages: Message[] }
 Message { id, from: 'me' | 'them', text, at }
 ```
 
@@ -165,7 +179,11 @@ These don't need a backend at first (they're per-device conveniences), but could
 | Data | Key | Used by |
 |---|---|---|
 | Language choice | `apc-language` | language switch |
-| Journey tracker progress | `apc-journey` | `/journey`, dashboard |
-| Shortlist | `apc-shortlist` | save buttons, `/shortlist` |
+| Journey tracker progress | `apc-journey-<userId>` (`apc-journey` signed out) | `/journey`, dashboard |
+| Shortlist | `apc-shortlist-<userId>` (`apc-shortlist` signed out) | save buttons, `/shortlist` |
+
+Signed-out data moves into a new account at sign-up. A backend should delete `src/api/demoSession.js`; no file outside `src/api/` reads the demo session.
+
+Static content is imported directly, not served by the API: journey step ids (`src/data/journey.js`) and emergency contacts (`src/data/helpContacts.js`, so they show even if the API is down).
 
 Demo-only keys that disappear with a real backend: `apc-accounts`, `apc-session`, `apc-profile-draft-*`, `apc-profile-published-*`, `apc-messages-*`.

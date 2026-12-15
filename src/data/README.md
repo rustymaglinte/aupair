@@ -1,7 +1,7 @@
 # Sample data
 
-Data used until a backend exists. Pages never import these files directly:
-they call functions in `src/api/`, which wrap this data with `mockRequest`.
+Data used until a backend exists. Pages don't import these files directly (except the static `journey.js` and
+`helpContacts.js`): they call functions in `src/api/`, which wrap this data with `mockRequest`.
 
 ## Conventions
 
@@ -14,6 +14,10 @@ they call functions in `src/api/`, which wrap this data with `mockRequest`.
   - `sources`: `[{ label, url }]` pointing to official pages (CFO, DFA, DMW, embassies)
   - `lastVerified`: ISO date (`'2026-12-14'`) of the last check against those sources
   - `needsVerification: true` until the owner has confirmed it
+
+- **Rules that vary:** use `regions` for areas, `changes` for dated rates, `announced` for a rise
+  without a date and `mayBeHigher` when local law can require more (shapes in `countries.js`).
+  Never guess an amount: the checker then says it can't confirm the offer.
 
   The UI shows the source and date next to each fact, and flags anything still
   needing verification.

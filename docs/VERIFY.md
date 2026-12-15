@@ -17,15 +17,32 @@ Read directly = the official page was opened and read. Extract = only seen throu
 | France | **Suspended** | €320/month, 18–30, 25 h/week, 3–24 months | French rules read directly; suspension from a 2019 FOI reply (extract) and news | Embassy in Paris: is the suspension still in force? |
 | Germany | **Suspended** | €280/month, 18–26, 30 h/week, 6–12 months | Suspension notice read directly on philippine-embassy.de | Whether authentication has resumed |
 | Iceland | Open | ISK 15,000/**week**, 18–25, 30 h/week, 12 months | Extract only | island.is; that the Embassy in Oslo still authenticates Iceland contracts now Norway's scheme has closed |
-| Luxembourg | Open | €554.27/month (1/5 of minimum wage, June 2026), 18–30, 25 h/week | Rules read directly; amount from a non-official site | **Likely rises 1 January 2027** with the minimum wage |
+| Luxembourg | Open | €554.27/month (1/5 of minimum wage, June 2026), 18–30, 25 h/week | Rules read directly; amount from a non-official site | Rises to €575.32 on 1 January 2027 (in the data) |
 | Netherlands | **Suspended** | No minimum (only a maximum), 18–25, 30 h/week | Dutch rules read directly; suspension from news only | Embassy in The Hague: is the 1 July 2026 suspension still in force? |
 | Norway | **Not available** | none (scheme closed) | Read directly (UDI) | — |
-| Sweden | Open | SEK 5,920/month (10% of 2026 price base amount), 18–30, 25 h/week, 12 months | Read directly (Migrationsverket, SCB) | **Rises to about SEK 5,960 on 1 January 2027**; Embassy in Stockholm page (extract) |
+| Sweden | Open | SEK 5,920/month (10% of 2026 price base amount), 18–30, 25 h/week, 12 months | Read directly (Migrationsverket, SCB) | Rises to SEK 5,960 on 1 January 2027 (in the data); Embassy in Stockholm page (extract) |
 | Switzerland | **Suspended** | CHF 700/month (Basel-Stadt only; set per canton), 18–25 | Swiss rules partly read; suspension advisory known by title (extract) | Embassy in Bern: is the 2017 suspension still in force? |
 | United Kingdom | **Not available** | none | Read directly (gov.uk) | — |
 | United States | Open | $195.75/week federal minimum (derived from minimum wage), 18–26, 45 h/week | Federal regulation read (Cornell mirror); stipend figure from a 2019 State Department brief | State Department au pair page (blocked); CFO steps for US J-1 au pairs |
 
 Also check every embassy URL in the data loads (most `*.dfa.gov.ph` links could not be opened during research).
+
+### Researched 15 December 2026
+
+| Item | What the site does | Evidence | Still to confirm |
+|---|---|---|---|
+| Sweden, 1 Jan 2027 | SEK 5,960 | regeringen.se read: base amount SEK 59,600; Migrationsverket read: 10% a month | That permits already granted move to the new amount |
+| Luxembourg, 1 Jan 2027 | €575.32 | Two news reports read of the 8 Dec vote: €2,876.60 minimum wage; Guichet.lu read: one fifth | Publication in the Mémorial; a further indexation is expected in spring 2027 |
+| Denmark, 1 Jan 2027 | "Can't confirm" | 2027 rate not found; nyidanmark.dk refused connections. Application-date rule seen in an extract | **Enter the amount in `changes` once published** |
+| Flanders | €450; "can't confirm" under €1,000 | VRT read: government decided €1,000 on or before 17 Nov | **Start date**, then move `announced` to `changes`; whether current au pairs are covered |
+| Wallonia | €750 | wallonie.be read (updated 2 Dec 2026) | None known |
+| German-speaking Community | at least €450; "can't confirm" | Official form seen only in an extract (download returned 403) | Amount and age limits with the Community's employment department |
+| Austria, 2027 | unchanged €551.10 | Search extracts: threshold frozen for 2027 | That au pair pay follows it |
+| United States | federal floor; always "can't confirm" | Massachusetts applies state wage law to au pairs (Capron v. Attorney General, 2019; extract) | **Per-state minimums**; the sample Boston family's $250/week is probably too low |
+
+Figures with a `knownUntil` date (Austria, Sweden: end of 2027; Luxembourg: end of March 2027) stop being
+confirmed for stays starting later. Update them before then. A stay that starts earlier and runs past that
+date is still confirmed against today's figures.
 
 ## 2. Journey tracker (`src/i18n/*/journey.json`, `src/data/journey.js`)
 
