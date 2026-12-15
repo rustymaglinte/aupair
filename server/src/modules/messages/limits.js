@@ -12,5 +12,7 @@ export const LIMITS = {
   messageUserMinute: { max: 30, seconds: MINUTE },
   messageUserDay: { max: 500, seconds: DAY },
   reportUser: { max: 10, seconds: DAY },
+  // Against one person reporting through many accounts to flood the owner.
+  reportIp: { max: 30, seconds: DAY },
   blockUser: { max: 60, seconds: HOUR },
 };

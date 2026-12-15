@@ -108,6 +108,43 @@ describe('reporting', () => {
     expect((await report(maria, id, body)).status).toBe(400);
   });
 
+  it('still takes a report on a member who deleted their account after writing', async () => {
+    const { maria, scammer, id } = await scam();
+    await database.app.deleteFrom('user').where('id', '=', scammer.user.id).execute();
+    expect((await report(maria, id)).status).toBe(202);
+    const saved = (await reports()).find((r) => r.conversation_id === id);
+    expect(saved).toMatchObject({ reported_id: null });
+    expect(saved.evidence.messages[0].text).toContain('placement fee');
+  });
+
+  it('stores nothing for a conversation the reported member never wrote in', async () => {
+    const troll = await member(app);
+    const family = await publishedMember(app, 'family');
+    const { id } = (await start(troll, family)).body;
+    const before = await snapshot(database);
+    expect((await report(troll, id, { reason: 'fake' })).status).toBe(202);
+    expect(await snapshot(database)).toBe(before);
+  });
+
+  it('limits reports to 30 a day from one address, across accounts', async () => {
+    const ip = '198.51.100.77';
+    const statuses = [];
+    for (let r = 0; r < 4; r += 1) {
+      const reporter = await publishedMember(app, 'aupair');
+      const browser = app.browser({ ip });
+      browser.jar.clear();
+      for (const [name, value] of reporter.browser.jar) browser.jar.set(name, value);
+      for (let i = 0; i < 8; i += 1) {
+        const family = await publishedMember(app, 'family');
+        const { id } = (await start(family, reporter)).body;
+        await send(family, id, 'Hi');
+        statuses.push((await browser.post(`/me/conversations/${id}/report`, { reason: 'other' }, as(reporter))).status);
+      }
+    }
+    expect(statuses.filter((s) => s === 202)).toHaveLength(30);
+    expect(statuses.slice(30)).toEqual([429, 429]);
+  }, 120000);
+
   it("doesn't block: the reporter chooses that separately", async () => {
     const { maria, scammer, id } = await scam();
     await report(maria, id);

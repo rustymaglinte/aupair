@@ -17,14 +17,23 @@ export function createSafetyService({ db, limiter }) {
      * so erasing messages or deleting an account can't destroy it. One open report per
      * conversation and reporter: another changes nothing. The reporter never sees it again.
      */
-    async report(me, conversationId, { reason, details }) {
+    async report(me, conversationId, { reason, details }, { ipKey }) {
       const row = isUuid(conversationId) ? await conversations(db, me).where('c.id', '=', conversationId).executeTakeFirst() : null;
       if (!row) throw notFound();
       const open = await db.selectFrom('report').select('id')
         .where('reporter_id', '=', me).where('conversation_id', '=', row.id).where('status', '=', 'open').executeTakeFirst();
       if (open) return;
+      // Only someone who wrote can be reported: an empty thread holds nothing to act on. A
+      // member who deleted their account after writing still can: their messages remain.
+      const wrote = await db.selectFrom('message').select('id').where('conversation_id', '=', row.id)
+        .where('sender_id', 'is distinct from', me).limit(1).executeTakeFirst();
+      if (!wrote) return;
 
       const window = await limiter.consume(['reportUser', me], LIMITS.reportUser);
+      const ipWindow = await limiter.consume(['reportIp', ipKey], LIMITS.reportIp).catch(async (error) => {
+        await limiter.refund(['reportUser', me], window);
+        throw error;
+      });
       const flaggedFromThem = row.other_id ? db.selectFrom('message')
         .select(['id', 'sender_id', 'body', 'erased_at', 'created_at', 'risks'])
         .where('conversation_id', '=', row.id).where('sender_id', '=', row.other_id).where(sql`risks <> '{}'`)
@@ -55,7 +64,7 @@ export function createSafetyService({ db, limiter }) {
         on conflict (reporter_id, conversation_id) where status = 'open' do nothing
         returning id
       `.execute(db);
-      if (!rows.length) await limiter.refund(['reportUser', me], window);
+      if (!rows.length) await Promise.all([limiter.refund(['reportUser', me], window), limiter.refund(['reportIp', ipKey], ipWindow)]);
     },
   };
 }
