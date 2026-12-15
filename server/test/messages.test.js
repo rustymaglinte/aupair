@@ -370,7 +370,9 @@ describe('blocking', () => {
     const { id } = (await start(maria, family)).body;
     await send(maria, id, 'Hi');
     await block(family, id);
-    expect((await start(maria, family)).body).toMatchObject({ id, canSend: false });
+    // To Maria, the family now looks suspended: no profile, nothing to start.
+    expect((await start(maria, family)).status).toBe(404);
+    expect((await family.browser.post('/me/conversations', { id: maria.profileId, role: 'aupair' }, as(family))).body).toMatchObject({ id, canSend: false });
     // A member blocked in one conversation can still be written to by others.
     expect((await start(ana, family)).status).toBe(200);
   });
@@ -402,6 +404,28 @@ describe('blocking', () => {
     }
     expect(answers[1]).toEqual(answers[0]);
     expect(answers[2]).toEqual(answers[0]);
+  });
+
+  it("doesn't tell a blocked member: the blocker looks suspended to them", async () => {
+    const seenBy = async (blockedOrSuspended) => {
+      const { maria, family, id } = await pair();
+      await send(family, id, 'Hi');
+      if (blockedOrSuspended === 'block') await block(family, id);
+      else await database.app.updateTable('user').set({ suspendedAt: new Date() }).where('id', '=', family.user.id).execute();
+      const conversation = (await maria.browser.get(`/me/conversations/${id}`)).body;
+      return {
+        with: { ...conversation.with, name: typeof conversation.with.name },
+        canSend: conversation.canSend,
+        blockedByMe: conversation.blockedByMe,
+        profile: (await maria.browser.get(`/families/${family.profileId}`)).status,
+        listed: (await maria.browser.get('/families?pageSize=48')).body.items.some((f) => f.id === family.profileId),
+        lookup: (await maria.browser.post('/profiles/lookup', { families: [family.profileId] })).body.families.length,
+        start: (await start(maria, family)).status,
+      };
+    };
+    const blocked = await seenBy('block');
+    expect(blocked).toEqual({ with: { id: null, name: 'string', role: 'family' }, canSend: false, blockedByMe: false, profile: 404, listed: false, lookup: 0, start: 404 });
+    expect(await seenBy('suspend')).toEqual(blocked);
   });
 
   it('shows a deleted member as a former member, without an id', async () => {

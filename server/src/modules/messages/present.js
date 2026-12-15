@@ -11,7 +11,8 @@ export const publicName = ({ firstName, lastName, role, familyName }) =>
 /** Who the conversation is with, as the profile rules name them. Deleted: no name at all. */
 function withWhom(row) {
   if (!row.other_id) return { id: null, name: null, role: null };
-  const visible = row.other_verified && !row.other_suspended_at;
+  // Blocked by them: shown as if they were suspended, so the block isn't announced.
+  const visible = row.other_verified && !row.other_suspended_at && !row.blocked_me;
   const profileId = row.other_role === 'family' ? row.other_family_id : row.other_aupair_id;
   const name = publicName({
     firstName: row.other_first_name, lastName: row.other_last_name, role: row.other_role, familyName: row.other_family_name,

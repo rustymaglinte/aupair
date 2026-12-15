@@ -158,7 +158,7 @@ export function createMessagesService({ db, limiter, logger }) {
      * limits only when one is created.
      */
     async start(me, { id, role }, { ipKey }) {
-      const recipient = isUuid(id) ? await visibleRows(db, role).where('p.id', '=', id).executeTakeFirst() : null;
+      const recipient = isUuid(id) ? await visibleRows(db, role, me).where('p.id', '=', id).executeTakeFirst() : null;
       if (!recipient) throw notFound();
       const them = recipient.user_id;
       if (them === me) throw new HttpError(400, 'self', 'You can\'t message yourself');
@@ -181,7 +181,7 @@ export function createMessagesService({ db, limiter, logger }) {
       ];
       const created = await db.transaction().execute(async (trx) => {
         await lockPair(trx, me, them);
-        const stillVisible = await visibleRows(trx, role).where('p.id', '=', id).executeTakeFirst();
+        const stillVisible = await visibleRows(trx, role, me).where('p.id', '=', id).executeTakeFirst();
         if (!stillVisible || !(await mayMessage(trx, me, them))) throw cannotMessage();
         const { rows } = await sql`
           insert into conversation (member_low, member_high, created_by) values (${pair}, ${me})

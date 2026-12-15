@@ -13,16 +13,21 @@ export const TABLE = { aupair: 'au_pair_profile', family: 'family_profile' };
 
 export const NAMES = ['u.firstName as first_name', 'u.lastName as last_name'];
 
-/** Published profiles of the role whose owners may be seen: confirmed, not suspended. */
-export function visibleProfiles(db, role) {
+/**
+ * Published profiles of the role whose owners may be seen by `viewerId` (a member, or
+ * null): confirmed, not suspended, and not someone who blocked the viewer. To the blocked
+ * member, a blocker looks exactly like a suspended member, so the block isn't announced.
+ */
+export function visibleProfiles(db, role, viewerId = null) {
   return db.selectFrom(`${TABLE[role]} as p`)
     .innerJoin('user as u', 'u.id', 'p.user_id')
     .where('u.emailVerified', '=', true)
-    .where('u.suspendedAt', 'is', null);
+    .where('u.suspendedAt', 'is', null)
+    .$if(Boolean(viewerId), (query) => query.where(sql`not exists (select 1 from block b where b.blocker_id = p.user_id and b.blocked_id = ${viewerId})`));
 }
 
 /** Every column of a visible profile, with the account's names. */
-export const visibleRows = (db, role) => visibleProfiles(db, role).selectAll('p').select(NAMES);
+export const visibleRows = (db, role, viewerId) => visibleProfiles(db, role, viewerId).selectAll('p').select(NAMES);
 
 /** A member's own published profile, visible or not. */
 export const ownProfile = (db, role, userId) => db.selectFrom(`${TABLE[role]} as p`)
