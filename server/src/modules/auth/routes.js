@@ -10,20 +10,28 @@ const ACCEPTED = { status: 'check_email' };
 /**
  * Every auth endpoint there is.
  *
- * Those that could reveal whether an email has an account take at least `minResponseMs`,
- * however they end, so the timing doesn't tell either.
+ * Those that could reveal whether an email has an account:
+ * - sign-up, resend and forgot answer at `minResponseMs` and do the work separately,
+ *   so a busy server doesn't make the work visible in the timing;
+ * - sign-in does equal work either way, and takes at least that long.
  */
-export function authRouter({ auth, service, limiter, minResponseMs }) {
+export function authRouter({ auth, service, limiter, work, minResponseMs }) {
   const router = Router();
   const signedIn = requireUser(auth);
 
-  async function evenTiming(work) {
+  async function evenTiming(task) {
     const floor = sleep(minResponseMs);
     try {
-      return await work();
+      return await task();
     } finally {
       await floor;
     }
+  }
+
+  async function acceptThenDo(res, name, task) {
+    work.inBackground(name, task); // 503 here if full, which is the same for any email.
+    await sleep(minResponseMs);
+    res.status(202).json(ACCEPTED);
   }
 
   const limit = (name, ...key) => limiter.consume([name, ...key], LIMITS[name]);
@@ -38,8 +46,8 @@ export function authRouter({ auth, service, limiter, minResponseMs }) {
     const input = parse(schemas.register, req.body);
     await limit('registerIp', ipKey(req.clientIp));
     await limit('emailTo', input.email);
-    await evenTiming(() => service.register(input, anonymous(req)));
-    res.status(202).json(ACCEPTED);
+    const headers = anonymous(req);
+    await acceptThenDo(res, 'register', () => service.register(input, headers));
   });
 
   router.post('/auth/verify-email', async (req, res) => {
@@ -47,7 +55,7 @@ export function authRouter({ auth, service, limiter, minResponseMs }) {
     await limit('verifyIp', ipKey(req.clientIp));
     const claim = await service.readVerificationToken(token);
     await limit('verifyUser', claim.userId);
-    const { user, headers } = await service.verifyEmail(claim, password, anonymous(req));
+    const { user, headers } = await work.run(() => service.verifyEmail(claim, password, anonymous(req)));
     passOnCookies(res, headers);
     res.json(user);
   });
@@ -55,8 +63,8 @@ export function authRouter({ auth, service, limiter, minResponseMs }) {
   router.post('/auth/verify-email/resend', async (req, res) => {
     const { email } = parse(schemas.emailOnly, req.body);
     await limitEmail(req, email);
-    await evenTiming(() => service.resendVerification(email, anonymous(req)));
-    res.status(202).json(ACCEPTED);
+    const headers = anonymous(req);
+    await acceptThenDo(res, 'resend', () => service.resendVerification(email, headers));
   });
 
   router.post('/auth/login', async (req, res) => {
@@ -65,7 +73,7 @@ export function authRouter({ auth, service, limiter, minResponseMs }) {
     await limit('loginIp', ip);
     await limit('loginEmailIp', input.email, ip);
     await limit('loginEmail', input.email);
-    const { user, headers } = await evenTiming(() => service.signIn(input, anonymous(req)));
+    const { user, headers } = await evenTiming(() => work.run(() => service.signIn(input, anonymous(req))));
     passOnCookies(res, headers);
     res.json(user);
   });
@@ -84,14 +92,14 @@ export function authRouter({ auth, service, limiter, minResponseMs }) {
   router.post('/auth/forgot-password', async (req, res) => {
     const { email } = parse(schemas.emailOnly, req.body);
     await limitEmail(req, email);
-    await evenTiming(() => service.forgotPassword(email, anonymous(req)));
-    res.status(202).json(ACCEPTED);
+    const headers = anonymous(req);
+    await acceptThenDo(res, 'forgot', () => service.forgotPassword(email, headers));
   });
 
   router.post('/auth/reset-password', async (req, res) => {
     const input = parse(schemas.resetPassword, req.body);
     await limit('resetIp', ipKey(req.clientIp));
-    await service.resetPassword(input, anonymous(req));
+    await work.run(() => service.resetPassword(input, anonymous(req)));
     res.status(204).end();
   });
 

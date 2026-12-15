@@ -255,7 +255,7 @@ describe('who has an account stays private', () => {
           if (path === '/auth/register') body = person({ email });
           if (path === '/auth/login') body = { email, password: 'wrong-password' };
           const started = performance.now();
-          await slow.browser().post(path, body);
+          await slow.browser().postOnly(path, body);
           expect(performance.now() - started, path).toBeGreaterThanOrEqual(690);
         }
       }
@@ -263,6 +263,23 @@ describe('who has an account stays private', () => {
       await slow.close();
     }
   }, 30000);
+
+  it('answers before the work is done, so a busy database shows nothing', async () => {
+    const taken = await member(app);
+    const lock = await database.owner.startTransaction().execute();
+    let pending;
+    try {
+      // Whoever it is for, the work can't finish while this is held.
+      await sql`lock table "user" in access exclusive mode`.execute(lock);
+      pending = await Promise.all([taken.email, person().email].map((email) =>
+        app.browser().postOnly('/auth/forgot-password', { email })));
+    } finally {
+      await lock.rollback().execute();
+    }
+    expect(pending.map((response) => response.status)).toEqual([202, 202]);
+    // Let the held-up work finish.
+    await app.browser().post('/auth/logout');
+  });
 
   it('never waits for the email to be sent', async () => {
     let release;

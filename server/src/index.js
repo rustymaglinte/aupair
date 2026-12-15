@@ -74,6 +74,7 @@ function shutDown(signal) {
   setTimeout(() => process.exit(1), SHUTDOWN_MS).unref();
   clearInterval(cleanup);
   server.close(async () => {
+    await auth.settled();
     await mail.flush();
     await db.destroy();
     logger.info('Stopped');

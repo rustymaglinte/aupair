@@ -14,7 +14,7 @@ export async function startAuthApp(database, { minResponseMs = 0, send, db = dat
   const logs = [];
   const logger = createLogger('info', { write: (line) => logs.push(line) });
   const mail = createMailer({ origin: ORIGIN, logger, send: send ?? (async (email) => { inbox.push(email); }) });
-  const { auth, router } = createAuthModule({ db, secret: SECRET, origin: ORIGIN, production: true, mail, logger, minResponseMs });
+  const { auth, router, settled } = createAuthModule({ db, secret: SECRET, origin: ORIGIN, production: true, mail, logger, minResponseMs });
   const app = await startApp({ proxySecret: PROXY_SECRET, routers: [router] });
 
   /** One browser: an address and a cookie jar. */
@@ -45,7 +45,12 @@ export async function startAuthApp(database, { minResponseMs = 0, send, db = dat
     return {
       jar,
       get: (path, headers) => request('GET', path, undefined, headers),
-      post: (path, body = {}, headers) => request('POST', path, body, headers),
+      // Lets background work finish, so tests can look at the result.
+      post: async (path, body = {}, headers) => {
+        const reply = await request('POST', path, body, headers);
+        await settled();
+        return reply;
+      },
       // As a client sees it: just the response.
       postOnly: (path, body = {}, headers) => request('POST', path, body, headers),
       patch: (path, body, headers) => request('PATCH', path, body, headers),
@@ -71,6 +76,7 @@ export async function startAuthApp(database, { minResponseMs = 0, send, db = dat
     allLogs: () => [...logs, ...app.logs].join('\n'),
     close: async () => {
       await app.close();
+      await settled();
       await mail.flush();
     },
   };
