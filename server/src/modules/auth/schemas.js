@@ -6,10 +6,11 @@ import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from './auth.js';
 // ASCII only, so look-alike letters can't make a second account for the same inbox.
 const email = z.string().max(254).trim().toLowerCase().pipe(z.email().max(254));
 
-// Control, text-direction and line-breaking characters can disguise a name; NUL can't be stored.
+// Control, text-direction, line-breaking and invisible characters can disguise a name; NUL
+// can't be stored. The zero-width (non-)joiner stays: Persian and Indic names need it.
 const name = z.string().max(200).transform((value) => value.normalize('NFC').trim())
   // It must have a letter that shows: some letters, like the Hangul fillers, are invisible.
-  .pipe(z.string().min(1).max(80).regex(/^(?=.*[\p{L}--\p{Default_Ignorable_Code_Point}])[^\p{Cc}\p{Cs}\p{Bidi_Control}\p{Zl}\p{Zp}]+$/v));
+  .pipe(z.string().min(1).max(80).regex(/^(?=.*[\p{L}--\p{Default_Ignorable_Code_Point}])[^\p{Cc}\p{Cs}\p{Zl}\p{Zp}[\p{Default_Ignorable_Code_Point}--[\u200C\u200D]]]+$/v));
 
 // Better Auth measures UTF-16 units, Zod characters: an emoji is two and one.
 const fits = (value) => value.length <= MAX_PASSWORD_LENGTH;

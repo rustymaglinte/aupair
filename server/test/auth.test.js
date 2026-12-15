@@ -82,6 +82,10 @@ describe('sign-up and confirmation', () => {
     ['a name of a halfwidth filler', { firstName: '\uFFA0' }, 'firstName'],
     ['a line separator in a name', { firstName: 'Ma\u2028ria' }, 'firstName'],
     ['a paragraph separator in a name', { firstName: 'Ma\u2029ria' }, 'firstName'],
+    ['a letter padded with fillers', { firstName: 'A\u3164\u3164\u3164' }, 'firstName'],
+    ['a soft hyphen in a name', { firstName: 'Ma\u00ADria' }, 'firstName'],
+    ['a word joiner in a name', { firstName: 'Ma\u2060ria' }, 'firstName'],
+    ['a variation selector in a name', { firstName: 'Maria\uFE0F' }, 'firstName'],
     ['a password too long in UTF-16', { password: '😀'.repeat(65) }, 'password'],
     ['a short password', { password: 'short' }, 'password'],
     ['a 129-character password', { password: 'x'.repeat(129) }, 'password'],
@@ -94,7 +98,7 @@ describe('sign-up and confirmation', () => {
     expect(response.body.error).toMatchObject({ code: 'invalid', fields: [field] });
   });
 
-  it.each(['Niño', 'Ma. Cristina', "D'Souza", 'Nguyễn Thị', '김민준', 'محمد', 'Zoë-Anne', 'José María'])('accepts the name %s', async (firstName) => {
+  it.each(['Niño', 'Ma. Cristina', "D'Souza", 'Nguyễn Thị', '김민준', 'محمد', 'Zoë-Anne', 'José María', '\u0645\u06CC\u200C\u062A\u0631\u0627', '\u0915\u094D\u200D\u0937'])('accepts the name %s', async (firstName) => {
     expect((await app.browser().post('/auth/register', person({ firstName }))).status).toBe(202);
   });
 
