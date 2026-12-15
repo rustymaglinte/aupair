@@ -34,8 +34,8 @@ function networkKey(ip, size) {
 /**
  * Fixed-window limits in Postgres, so they hold across restarts and instances.
  * `consume([name, value], { max, seconds })` throws 429 once over the limit;
- * `allow` resolves false instead; `count` only reads; `clear` starts a key again.
- * `pace` spaces out what is let through instead (see there).
+ * `allow` resolves false instead; `clear` starts a key again.
+ * `tally` and `refund` count what may be given back; `pace` spaces out what is let through.
  * Keys are keyed hashes: the table holds no email or IP address.
  */
 export function createRateLimiter({ db, secret }) {
@@ -66,33 +66,41 @@ export function createRateLimiter({ db, secret }) {
       return (await add(parts, rule)).count <= rule.max;
     },
 
-    /** How many were counted in the current window. */
-    async count(parts) {
-      const { rows } = await sql`
-        select count from rate_limit where key = ${keyFor(parts)} and reset_at > now()
+    /**
+     * Counts one and resolves to the count, without a cap, so that `refund` keeps it exact.
+     * For counts that are given back when the attempt turns out not to count.
+     */
+    async tally(parts, { seconds }) {
+      return (await add(parts, { max: 2 ** 30, seconds })).count;
+    },
+
+    /** Takes back one counted in the current window. */
+    async refund(parts) {
+      await sql`
+        update rate_limit set count = count - 1
+        where key = ${keyFor(parts)} and reset_at > now() and count > 0
       `.execute(db);
-      return rows[0]?.count ?? 0;
     },
 
     /**
-     * Lets one through every `every` seconds, whoever asks. Resolves to the milliseconds the
-     * caller must wait for its turn, at most `wait`; beyond that throws 429. A refusal takes
-     * no turn, so refused requests can't push the next free turn further away.
+     * Lets one through every `every` seconds, whoever asks; the rest get 429 with the time to
+     * the next turn. Nobody waits holding anything, and a refusal takes no turn.
      */
-    async pace(parts, { every, wait }) {
+    async pace(parts, { every }) {
+      const key = keyFor(parts);
       const { rows } = await sql`
         insert into rate_limit as r (key, count, reset_at)
-        values (${keyFor(parts)}, 1, now() + make_interval(secs => ${every}))
-        on conflict (key) do update set
-          count = r.count + 1,
-          reset_at = greatest(r.reset_at, now()) + make_interval(secs => ${every})
-        where greatest(r.reset_at, now()) <= now() + make_interval(secs => ${wait})
-        returning greatest(0, extract(epoch from reset_at - now()) * 1000 - ${every * 1000})::int as delay
+        values (${key}, 1, now() + make_interval(secs => ${every}))
+        on conflict (key) do update set count = r.count + 1, reset_at = excluded.reset_at
+        where r.reset_at <= now()
+        returning 1 as admitted
       `.execute(db);
-      if (rows[0]) return rows[0].delay;
-      // The next turn is at most `wait + every` away, so after `every` it is within `wait`.
+      if (rows.length) return;
+      const { rows: [next] } = await sql`
+        select ceil(extract(epoch from reset_at - now()))::int as wait from rate_limit where key = ${key}
+      `.execute(db);
       throw new HttpError(429, 'too_many_requests', 'Too many attempts. Try again shortly.', {
-        retryAfter: Math.ceil(every),
+        retryAfter: Math.max(1, next?.wait ?? every),
       });
     },
 

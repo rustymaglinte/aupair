@@ -568,11 +568,12 @@ describe('rate limits', () => {
   });
 
   describe('against guessing from many addresses', () => {
-    const fast = { loginPace: { every: 0.3, wait: 0.3 } };
-    const guess = (target, email, n) => target.browser({ ip: `198.51.${100 + Math.floor(n / 250)}.${(n % 250) + 1}` })
-      .postOnly('/auth/login', { email, password: `wrong-password-${n}` });
+    const fast = { loginPace: { every: 1 } };
+    const at = (n) => `198.51.${100 + Math.floor(n / 250)}.${(n % 250) + 1}`;
+    const guess = (target, email, n) => target.browser({ ip: at(n) }).postOnly('/auth/login', { email, password: `wrong-password-${n}` });
+    const wait = (seconds) => new Promise((resolve) => { setTimeout(resolve, seconds * 1000); });
 
-    it('slow it down after 10 wrong passwords, and never lock the member out', async () => {
+    it('slow it down after 10 wrong passwords, and let the member in once it stops', async () => {
       const paced = await startAuthApp(database, { limits: fast });
       try {
         const maria = await member(paced);
@@ -582,9 +583,41 @@ describe('rate limits', () => {
           const round = await Promise.all([0, 1, 2, 3, 4].map((i) => guess(paced, maria.email, ip * 5 + i)));
           statuses.push(...round.map((response) => response.status));
         }
-        expect(statuses.filter((status) => status === 401).length).toBeLessThan(60);
+        expect(statuses.filter((status) => status === 401).length).toBeLessThan(40);
         expect(statuses).toContain(429);
-        expect((await paced.browser().post('/auth/login', { email: maria.email, password: maria.password })).status).toBe(200);
+        let answer = await paced.browser().post('/auth/login', { email: maria.email, password: maria.password });
+        if (answer.status === 429) {
+          expect(Number(answer.headers.get('retry-after'))).toBeLessThanOrEqual(1);
+          await wait(1.1);
+          answer = await paced.browser().post('/auth/login', { email: maria.email, password: maria.password });
+        }
+        expect(answer.status).toBe(200);
+      } finally {
+        await paced.close();
+      }
+    }, 60000);
+
+    it("can't be raced by guesses sent all at once", async () => {
+      const { email } = await member(app);
+      // 12 addresses, 5 guesses each, all at the same moment: within every per-address limit.
+      const answers = await Promise.all(Array.from({ length: 60 }, (_, n) => guess(app, email, 2000 + n)));
+      const tried = answers.filter((answer) => answer.status === 401).length;
+      expect(tried).toBeLessThanOrEqual(11);
+    }, 60000);
+
+    it('cost the member nothing when they are told to wait their turn', async () => {
+      const paced = await startAuthApp(database, { limits: { loginPace: { every: 2 } } });
+      try {
+        const maria = await member(paced);
+        for (let n = 0; n < 11; n += 1) await guess(paced, maria.email, 3000 + n);
+        // The attacker took the turn; the member, from one address, is refused many times.
+        const browser = paced.browser();
+        for (let i = 0; i < 8; i += 1) {
+          await guess(paced, maria.email, 3100 + i);
+          expect((await browser.post('/auth/login', { email: maria.email, password: maria.password })).status).toBe(429);
+        }
+        await wait(2.1);
+        expect((await browser.post('/auth/login', { email: maria.email, password: maria.password })).status).toBe(200);
       } finally {
         await paced.close();
       }
@@ -592,23 +625,21 @@ describe('rate limits', () => {
 
     it('count only wrong passwords', async () => {
       const maria = await member(app);
+      // From one address, past its limit of 5 attempts.
+      const browser = app.browser();
       for (let n = 0; n < 15; n += 1) {
-        const started = performance.now();
-        const response = await app.browser().post('/auth/login', { email: maria.email, password: maria.password });
-        expect(response.status).toBe(200);
-        expect(performance.now() - started).toBeLessThan(5000);
+        expect((await browser.post('/auth/login', { email: maria.email, password: maria.password })).status).toBe(200);
       }
     }, 60000);
 
     it('are cleared by a password reset', async () => {
       const maria = await member(app);
-      for (let n = 0; n < 12; n += 1) await guess(app, maria.email, 1000 + n);
+      for (let n = 0; n < 11; n += 1) await guess(app, maria.email, 1000 + n);
       // The next turn is now about 15 seconds away.
+      expect((await app.browser().post('/auth/login', { email: maria.email, password: maria.password })).status).toBe(429);
       await app.browser().post('/auth/forgot-password', { email: maria.email });
       await app.browser().post('/auth/reset-password', { token: await app.tokenFor(maria.email), password: 'a-new-password' });
-      const started = performance.now();
       expect((await app.browser().post('/auth/login', { email: maria.email, password: 'a-new-password' })).status).toBe(200);
-      expect(performance.now() - started).toBeLessThan(5000);
     }, 40000);
   });
 

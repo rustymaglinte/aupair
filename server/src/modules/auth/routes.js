@@ -90,17 +90,29 @@ export function authRouter({ auth, service, limiter, work, minResponseMs, limits
       const ip = ipKey(req.clientIp);
       await limit('loginIp', ip);
       await limit('loginBlock', ipBlockKey(req.clientIp));
-      await limit('loginEmailIp', input.email, ip);
-      await limit('loginEmailBlock', input.email, ipBlockKey(req.clientIp));
-      // The same for every email, with an account or not, so it reveals nothing.
-      if (await limiter.count(['loginFailures', input.email]) > limits.loginFailures.max) {
-        await sleep(await limiter.pace(['loginPace', input.email], limits.loginPace));
-      }
+
+      // Counted before the password is checked, so attempts at once can't slip past the count,
+      // and given back unless it was wrong: a member signing in, or a turn refused, costs nothing.
+      const counted = [];
+      let wrong = false;
       try {
+        await limit('loginEmailIp', input.email, ip);
+        counted.push(['loginEmailIp', input.email, ip]);
+        await limit('loginEmailBlock', input.email, ipBlockKey(req.clientIp));
+        counted.push(['loginEmailBlock', input.email, ipBlockKey(req.clientIp)]);
+        const failures = await limiter.tally(['loginFailures', input.email], limits.loginFailures);
+        counted.push(['loginFailures', input.email]);
+        // The same for every email, with an account or not, so it reveals nothing.
+        if (failures > limits.loginFailures.max) await limiter.pace(['loginPace', input.email], limits.loginPace);
         return await evenTiming(() => place.run(() => service.signIn(input, anonymous(req))));
       } catch (error) {
-        if (error.code === 'invalid_credentials') await limiter.allow(['loginFailures', input.email], limits.loginFailures);
+        wrong = error.code === 'invalid_credentials';
         throw error;
+      } finally {
+        if (!wrong) {
+          await Promise.all(counted.map((key) => limiter.refund(key)))
+            .catch((error) => req.log.error({ err: error }, 'Could not give back the sign-in limits'));
+        }
       }
     });
     passOnCookies(res, headers);
