@@ -439,3 +439,59 @@ describe('blocking', () => {
     expect(statuses.slice(0, 60).every((s) => s === 204)).toBe(true);
   }, 30000);
 });
+
+describe('every endpoint', () => {
+  const endpoints = (c) => [
+    ['GET', '/me/conversations'],
+    ['POST', '/me/conversations', { id: c.familyProfileId, role: 'family' }],
+    ['GET', '/me/conversations/unread-count'],
+    ['GET', `/me/conversations/${c.id}`],
+    ['POST', `/me/conversations/${c.id}/read`, { upTo: '1' }],
+    ['POST', `/me/conversations/${c.id}/messages`, { text: 'Hi', clientId: randomUUID() }],
+    ['PUT', `/me/conversations/${c.id}/block`, {}],
+    ['DELETE', `/me/conversations/${c.id}/block`, {}],
+    ['POST', `/me/conversations/${c.id}/report`, { reason: 'other' }],
+    ['GET', '/me/blocks'],
+  ];
+  const call = (browser, [method, path, body], headers) => (method === 'GET'
+    ? browser.get(path, headers)
+    : browser[method.toLowerCase()](path, body, headers));
+
+  async function setUp() {
+    const { maria, family, id } = await pair();
+    await send(family, id, 'Hi');
+    return { maria, family, c: { id, familyProfileId: family.profileId } };
+  }
+
+  it('need a session', async () => {
+    const { c } = await setUp();
+    const before = await snapshot(database);
+    for (const endpoint of endpoints(c)) expect((await call(app.browser(), endpoint)).status, endpoint.join(' ')).toBe(401);
+    expect(await snapshot(database)).toBe(before);
+  });
+
+  it('treat a suspended member as signed out', async () => {
+    const { maria, c } = await setUp();
+    await database.app.updateTable('user').set({ suspendedAt: new Date() }).where('id', '=', maria.user.id).execute();
+    const before = await snapshot(database);
+    for (const endpoint of endpoints(c)) expect((await call(maria.browser, endpoint, as(maria))).status, endpoint.join(' ')).toBe(401);
+    expect(await snapshot(database)).toBe(before);
+  });
+
+  it('refuse a write for another account, and one that names none', async () => {
+    const { maria, family, c } = await setUp();
+    const before = await snapshot(database);
+    for (const endpoint of endpoints(c).filter(([method]) => method !== 'GET')) {
+      expect((await call(maria.browser, endpoint, as(family))).status, endpoint.join(' ')).toBe(409);
+      expect((await call(maria.browser, endpoint, {})).status, endpoint.join(' ')).toBe(400);
+    }
+    expect(await snapshot(database)).toBe(before);
+  });
+
+  it('change nothing when read', async () => {
+    const { maria, c } = await setUp();
+    const before = await snapshot(database);
+    for (const endpoint of endpoints(c).filter(([method]) => method === 'GET')) await call(maria.browser, endpoint);
+    expect(await snapshot(database)).toBe(before);
+  });
+});
