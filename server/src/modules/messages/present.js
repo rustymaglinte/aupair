@@ -4,13 +4,18 @@
  */
 const initial = (name) => ([...(name ?? '')][0] ?? '').toUpperCase();
 
+/** A member's public name: a family's published name, otherwise first name and initial. */
+export const publicName = ({ firstName, lastName, role, familyName }) =>
+  (role === 'family' && familyName ? familyName : `${firstName} ${initial(lastName)}.`);
+
 /** Who the conversation is with, as the profile rules name them. Deleted: no name at all. */
 function withWhom(row) {
   if (!row.other_id) return { id: null, name: null, role: null };
   const visible = row.other_verified && !row.other_suspended_at;
   const profileId = row.other_role === 'family' ? row.other_family_id : row.other_aupair_id;
-  const shortName = `${row.other_first_name} ${initial(row.other_last_name)}.`;
-  const name = row.other_role === 'family' && row.other_family_name ? row.other_family_name : shortName;
+  const name = publicName({
+    firstName: row.other_first_name, lastName: row.other_last_name, role: row.other_role, familyName: row.other_family_name,
+  });
   return { id: visible ? profileId ?? null : null, name, role: row.other_role };
 }
 

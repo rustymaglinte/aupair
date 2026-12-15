@@ -6,6 +6,7 @@ import { createAuthModule } from '../src/modules/auth/index.js';
 import { createContentModule } from '../src/modules/content/index.js';
 import { createMessagesModule } from '../src/modules/messages/index.js';
 import { createProfilesModule } from '../src/modules/profiles/index.js';
+import { createSafetyModule } from '../src/modules/safety/index.js';
 import { API_BASE } from '../../src/api/http/request.js';
 import { ORIGIN, startApp } from './helpers.js';
 
@@ -22,7 +23,7 @@ export async function startAuthApp(database, { minResponseMs = 0, send, db = dat
   const profiles = createProfilesModule({ db, auth, secret: SECRET });
   const content = createContentModule({ production: true });
   const messages = createMessagesModule({ db, auth, secret: SECRET, logger });
-  const app = await startApp({ proxySecret: PROXY_SECRET, routers: [router, profiles.router, content.router, messages.router] });
+  const app = await startApp({ proxySecret: PROXY_SECRET, routers: [router, profiles.router, content.router, messages.router, createSafetyModule({ db, auth, secret: SECRET }).router] });
 
   /** One browser: an address and a cookie jar. */
   function browser({ ip = `10.${randomInt(256)}.${randomInt(256)}.${randomInt(256)}`, headers: extra = {} } = {}) {
