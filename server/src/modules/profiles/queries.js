@@ -70,11 +70,12 @@ export function filtersFor(role, filters) {
   return where;
 }
 
-// Pocket money per month in pesos, as monthlyPhp() in browse.js. Unknown currencies are null.
+// Pocket money per month in pesos, as monthlyPhp() in browse.js: the same steps in the same
+// floating point, so equal amounts tie exactly as they do there. Unknown currencies are null.
 const RATES = Object.entries({ PHP: 1, ...exchangeRates.rates });
-const monthlyPhp = sql`p.pocket_amount
-  * (case when p.pocket_period = 'week' then 52.0 / 12 else 1 end)
-  * (case p.pocket_currency ${sql.join(RATES.map(([currency, rate]) => sql`when ${currency} then ${rate}::numeric`), sql` `)} end)`;
+const monthlyPhp = sql`(case when p.pocket_period = 'week'
+    then (p.pocket_amount::float8 * 52) / 12 else p.pocket_amount::float8 end)
+  * (case p.pocket_currency ${sql.join(RATES.map(([currency, rate]) => sql`when ${currency} then ${rate}::float8`), sql` `)} end)`;
 
 /** The order for a sort, ending with the id so that pages never overlap. */
 export function orderFor(role, sort) {

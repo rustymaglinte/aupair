@@ -73,6 +73,11 @@ beforeAll(async () => {
     ids.aupair.push((await seedAuPair(n)).id);
     ids.family.push((await seedFamily(n)).id);
   }
+  // Ties in pocket money per month: 52 a month and 12 a week, 2.50 a week and 10.83 a month.
+  const ties = [[52, 'EUR', 'month'], [12, 'EUR', 'week'], [2.5, 'DKK', 'week'], [10.83, 'DKK', 'month'], [52, 'EUR', 'month']];
+  for (const [i, [amount, currency, period]] of ties.entries()) {
+    ids.family.push((await seedFamily(200 + i, { pocket_amount: amount, pocket_currency: currency, pocket_period: period })).id);
+  }
   viewer = await member(app);
 }, 120000);
 afterAll(async () => {
