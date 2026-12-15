@@ -5,6 +5,7 @@ import { createMailer } from './email/mailer.js';
 import { consoleTransport, resendTransport } from './email/transports.js';
 import { createAuthModule } from './modules/auth/index.js';
 import { createContentModule } from './modules/content/index.js';
+import { createMessagesModule } from './modules/messages/index.js';
 import { createProfilesModule } from './modules/profiles/index.js';
 
 // Long enough for accepted emails to go out, Resend's retries included: they were promised
@@ -56,6 +57,7 @@ export async function startServer({ config, logger, send, exit = (code) => proce
       auth.router,
       createContentModule({ production: config.production }).router,
       createProfilesModule({ db, auth: auth.auth, secret: config.authSecret }).router,
+      createMessagesModule({ db, auth: auth.auth, secret: config.authSecret }).router,
     ],
   });
 
