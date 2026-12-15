@@ -63,8 +63,8 @@ grant execute on function purge_audit_log() to aupair_app;
 
 `modules/account/reauth.js`: `requirePassword(user, password, req)`.
 
-1. Limit first: 5 per 10 minutes per user, 100 per 10 minutes per IP.
-2. Verify inside `work.run`, with the hash from the credential account and `(await auth.$context).password.verify`.
+1. Take a place in the work queue first (`work.reserve('now', ipBlockKey(req.clientIp))`, released in a `finally`, as `withPlace` in `modules/auth/routes.js` does), so a busy server answers 503 before any limit is spent. Then limit: 5 per 10 minutes per user, 100 per 10 minutes per IP.
+2. Verify inside `place.run`, with the hash from the credential account and `(await auth.$context).password.verify`.
 3. Wrong: **`403 wrong_password`**. Not 401, which the client treats as "session ended".
 4. Return the hash you verified. The operation's transaction re-reads it `FOR SHARE` (or `FOR UPDATE`) and aborts if it changed, so a reset that just happened wins.
 
@@ -94,8 +94,8 @@ All but the last two need a session and `X-APC-User`.
 
 ### Change email
 
-1. Re-authenticate. Limit 5 an hour per user, and use the mailbox limit of the **new** address.
-2. Answer 202 at the timing floor and do the rest with `work.inBackground`, as sign-up does.
+1. Re-authenticate. Limit 5 an hour per user. Don't limit by the **new** address alone: any member could name someone's address and use up its budget (Phase 1 findings A and L4). Limit per new address *and* network, as `signUpEmailBlock` does, and cap emails to aliases of its inbox when they are sent, as `signUpMailbox` does (`modules/auth/index.js`).
+2. Take a place in the work queue before any limit (`withPlace(req, 'later', …)` in `modules/auth/routes.js`), answer 202 at the timing floor and do the rest with `place.inBackground`, as sign-up does.
 3. Taken by a confirmed account: send that address `alreadyRegistered`, store nothing. Otherwise store `sha256(token)` (32 random bytes, base64url) for 1 hour, replacing any earlier request, and email the link `confirm-email-change#token=…` to the new address.
 4. Tell the **old** address at once that a change was requested, without showing the new address.
 5. Confirming needs the token **and the password**, no session (the link may open in another browser). In one transaction: lock the user, check the password hash, delete an *unconfirmed* sign-up squatting on the new email, update. A unique violation is `400 invalid_token`, the same as an expired one.
@@ -142,7 +142,7 @@ Report evidence stays until retention ends (D10). Say so in the privacy policy a
 - **Await the send**, unlike account emails: nothing is stored, so a failure must reach the visitor as `502 not_sent`, and the UI shows the address.
 - Subject from the topic code only, `Reply-To` from the validated email, plain text. Add `replyTo` to the Resend transport.
 - **No auto-reply** to the typed address: it would relay mail to strangers.
-- Limits: 5 an hour per IP block, 3 an hour per typed mailbox, 100 a day overall with an error log when reached.
+- Limits: 5 an hour per IP block, and 100 a day overall with an error log when reached. Nothing goes to the typed address, so a limit keyed by it would protect no one and would let anyone use up someone else's (Phase 1 finding A). The overall cap can be used up by anyone too: it protects the email quota, and the error log is the alarm.
 - Put `safety` first in the subject so it can be filtered.
 
 ### Retention

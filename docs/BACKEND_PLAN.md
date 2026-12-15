@@ -127,7 +127,7 @@ Phases 1–4 each include their fetch client. Phase 5 also builds the screens th
 ## Railway notes
 
 - Set `RAILPACK_NODE_VERSION=24`. Railpack reads `engines` before `.nvmrc`, and ours allows newer versions.
-- Pre-deploy: `npm run db:migrate`. Start: `node server/src/index.js`. Health check: `/health`.
+- Pre-deploy: `npm run db:migrate`. Start: `node server/src/index.js`. Health check: `/health`. Draining: 30 seconds, as the app takes up to 25 to send the emails it accepted.
 - Also set `AUTH_SECRET` and `PROXY_SECRET` (different, random, 32+ characters; `openssl rand -base64 48`), `RESEND_API_KEY` and `EMAIL_FROM` (an address on a domain verified in Resend). Changing `AUTH_SECRET` signs everyone out and breaks confirmation links, but **not** reset links: in an incident also run `delete from verification`.
 - Alert on the log message `Unusually many emails this hour`.
 - `DATABASE_URL` is the restricted login and `MIGRATION_DATABASE_URL` the owner; the server refuses to start in production as the owner. Create both roles once, **before the first deploy** (the app starts right after the first migration, so it's too late by then):

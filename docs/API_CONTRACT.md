@@ -135,7 +135,9 @@ User { id, role: 'aupair' | 'family', firstName, lastName, email, createdAt }
 
 #### On the server (built in Backend Phase 1; the app switches in Phase 5)
 
-Client: [`src/api/http/auth.js`](../src/api/http/auth.js). Writes need this site's `Origin` and a JSON body. Errors are `{ error: { code, message, fields? } }`; `429` and `503 busy` carry `Retry-After`.
+Client: [`src/api/http/auth.js`](../src/api/http/auth.js). Writes need this site's `Origin` and a JSON body. Errors are `{ error: { code, message, fields? } }`; any of them can also be `429` or `503 busy`, which carry `Retry-After`.
+
+While someone is guessing an email's password from many addresses, sign-ins to that email are spaced out: one every 15 seconds, the rest `429` with the seconds to the next turn in `Retry-After`. Show a wait, not an error. A browser that has signed in to that email before, or confirmed it, isn't spaced out: an HttpOnly cookie sent only to `/auth/login`, void everywhere once that browser signs out, and after a new password or 5 wrong ones.
 
 | Function | Endpoint | Success | Errors |
 |---|---|---|---|

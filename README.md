@@ -122,7 +122,8 @@ src/
 shared/            @aupair/shared: rules used by browser and server (country rules, offer
                    check, scam check, profile model, search, validation, money and dates)
 server/            @aupair/server: Express app
-  src/             config, logger, app, middleware/, modules/ (health, auth), email/,
+  src/             index (process), server (startup and shutdown), config, logger, app, work
+                   (queue for slow work), middleware/, modules/ (health, auth), email/,
                    db/ (migrations, cleanup)
   test/            server tests (need Postgres)
   dev/             local database setup

@@ -32,7 +32,7 @@ New `server/src/modules/web/routes.js`, mounted **after** the API and behind the
 - Headers: keep Helmet's CSP and check **every page, dialog and the phone menu** in a browser for violations. `style-src 'unsafe-inline'` is needed by Radix. Tighten `font-src` and `style-src` to drop `https:`. Never send `Clear-Site-Data`: it would wipe the portfolio too.
 - HSTS: `includeSubDomains: false` (see Phase 6).
 
-Move the composition in `index.js` (mailer, modules, app) into `server/src/compose.js`, so the e2e harness starts exactly what production starts, with only the email transport replaced.
+`startServer` in `server/src/server.js` composes the mailer, modules and app, and takes a `send` to replace the email transport (`server/test/shutdown.test.js` uses it). Start the e2e server through it, so the harness runs exactly what production runs. Register new modules' routers there.
 
 ## 2. End-to-end harness
 
