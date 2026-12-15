@@ -34,6 +34,13 @@ describe('health', () => {
     expect(await response.text()).not.toContain('10.0.0.7');
   });
 
+  it('asks the database once, however often it is called', async () => {
+    let calls = 0;
+    app = await startApp({ checkDatabase: async () => { calls += 1; } });
+    await Promise.all(Array.from({ length: 30 }, () => app.request('/health')));
+    expect(calls).toBe(1);
+  });
+
   it('has a public liveness check under the base path that skips the database', async () => {
     app = await startApp({ checkDatabase: async () => { throw new Error('down'); } });
     expect((await app.request(`${API_PATH}/health`)).status).toBe(200);
