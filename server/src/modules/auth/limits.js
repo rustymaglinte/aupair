@@ -25,9 +25,10 @@ export const LIMITS = {
   // to aliases of one inbox. Not to the address itself (mailboxKey's spelling), so aliases
   // can't silence it. A Gmail address written with dots counts as an alias.
   signUpMailbox: { max: 15, seconds: HOUR },
-  // High, as most requests send nothing, and a carrier address can stand for many people.
-  forgotIp: { max: 300, seconds: HOUR },
-  forgotBlock: { max: 600, seconds: HOUR },
+  // Only against floods: a carrier address can stand for many people, a request costs one
+  // lookup, and what reaches anyone is capped by forgotEmail and watched by the email alarm.
+  forgotIp: { max: 1000, seconds: HOUR },
+  forgotBlock: { max: 2000, seconds: HOUR },
   // Counted only when a reset email is about to go to a confirmed member, by the exact address:
   // requests for aliases or for nobody spend nothing. Over it we answer the same and send
   // nothing, and links already sent keep working. A reset clears it.

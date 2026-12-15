@@ -521,7 +521,7 @@ describe('rate limits', () => {
   it('let a shared address that sent many forgot requests still recover', async () => {
     const maria = await member(app);
     const ip = '198.51.100.200';
-    for (let i = 0; i < 60; i += 1) await app.browser({ ip }).postOnly('/auth/forgot-password', { email: `x${i}@example.com` });
+    for (let i = 0; i < 300; i += 1) await app.browser({ ip }).postOnly('/auth/forgot-password', { email: `x${i}@example.com` });
     expect((await app.browser({ ip }).post('/auth/forgot-password', { email: maria.email })).status).toBe(202);
     expect((await app.emailsTo(maria.email)).at(-1).subject).toContain('Reset your');
   });
