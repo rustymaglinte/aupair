@@ -20,10 +20,10 @@ export const getFamily = (id, { signal } = {}) => mockRequest(() => withOwn(fami
 
 /** Profiles by id, in the given order, skipping unknown ids (used by the shortlist). */
 export const getProfilesByIds = ({ aupairs = [], families: familyIds = [] }, { signal } = {}) =>
-  mockRequest(() => ({
-    aupairs: aupairs.map((id) => auPairs.find((p) => p.id === id)).filter(Boolean),
-    families: familyIds.map((id) => families.find((f) => f.id === id)).filter(Boolean),
-  }), { signal });
+  mockRequest(() => {
+    const pick = (list, ids) => ids.map((id) => list.find((x) => x.id === id)).filter(Boolean);
+    return { aupairs: pick(withOwn(auPairs, 'aupair'), aupairs), families: pick(withOwn(families, 'family'), familyIds) };
+  }, { signal });
 
 /** Suggestions for the member's own profile (sample profiles only, never themselves). */
 export const getSuggestions = (profile, { signal } = {}) => mockRequest(() => (

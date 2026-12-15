@@ -138,7 +138,10 @@
       "text": "Pindutin ang I-save sa kahit anong profile para itago ito rito.",
       "browseAuPairs": "Mag-browse ng au pair",
       "browseFamilies": "Mag-browse ng pamilya"
-    }
+    },
+    "missing_one": "Hindi available ngayon ang {{count}} naka-save na profile.",
+    "missing_other": "Hindi available ngayon ang {{count}} naka-save na profile.",
+    "removeMissing": "Alisin sa shortlist"
   },
   "stories": {
     "title": "Mga kuwento",

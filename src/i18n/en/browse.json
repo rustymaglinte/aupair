@@ -138,7 +138,10 @@
       "text": "Tap Save on any profile to keep it here.",
       "browseAuPairs": "Browse au pairs",
       "browseFamilies": "Browse families"
-    }
+    },
+    "missing_one": "{{count}} saved profile isn't available right now.",
+    "missing_other": "{{count}} saved profiles aren't available right now.",
+    "removeMissing": "Remove from shortlist"
   },
   "stories": {
     "title": "Stories",

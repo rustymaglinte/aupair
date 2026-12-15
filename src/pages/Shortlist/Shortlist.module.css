@@ -47,4 +47,13 @@
         justify-content: center;
         gap: var(--space-3);
     }
+
+  .missing {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+    margin-bottom: var(--space-5);
+    color: var(--color-text-muted);
+  }
 }

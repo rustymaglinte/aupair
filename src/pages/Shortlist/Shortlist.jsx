@@ -18,15 +18,22 @@ import styles from './Shortlist.module.css';
 const Shortlist = () => {
   const { t } = useTranslation('browse');
   usePageMeta(t('shortlist.title'), t('shortlist.metaDescription'));
-  const { items, count, ready } = useShortlist();
+  const { items, count, ready, remove } = useShortlist();
   const { error: sessionError, refresh } = useSession();
-  const { data, error, reload } = useApi((signal) => getProfilesByIds(items, { signal }), [items]);
+  const { data, error, loading, reload } = useApi((signal) => getProfilesByIds(items, { signal }), [items]);
   const { data: countries, error: countriesError, reload: reloadCountries } = useApi((signal) => getCountries({ signal }), []);
   const countryOf = (slug) => countries?.find((c) => c.slug === slug);
 
   // Show cards from the last fetch, minus anything just unsaved (no flicker while refetching).
   const aupairs = (data?.aupairs ?? []).filter((p) => items.aupairs.includes(p.id));
   const families = (data?.families ?? []).filter((f) => items.families.includes(f.id));
+
+  const found = { aupairs, families };
+  // Saved profiles the server no longer returns (deleted, unpublished).
+  const missing = loading
+    ? []
+    : Object.entries(items).flatMap(([type, ids]) =>
+      ids.filter((id) => !found[type].some((x) => x.id === id)).map((id) => [type, id]));
 
   return (
     <>
@@ -52,7 +59,16 @@ const Shortlist = () => {
         ) : !data ? (
           <Skeleton shape="rect" height="16rem" />
         ) : (
-          [['aupairs', aupairs], ['families', families]].map(([type, list]) => list.length > 0 && (
+          <>
+          {missing.length > 0 && (
+            <div className={styles.missing} role="status">
+              <p>{t('shortlist.missing', { count: missing.length })}</p>
+              <Button variant="secondary" size="sm" onClick={() => missing.forEach(([type, id]) => remove(type, id))}>
+                {t('shortlist.removeMissing')}
+              </Button>
+            </div>
+          )}
+          {[['aupairs', aupairs], ['families', families]].map(([type, list]) => list.length > 0 && (
             <section key={type} className={styles.group} aria-labelledby={`saved-${type}`}>
               <h2 id={`saved-${type}`} className={styles.heading}>
                 {t(`shortlist.${type}`)} <span className={styles.count}>{list.length}</span>
@@ -67,7 +83,8 @@ const Shortlist = () => {
                 ))}
               </ul>
             </section>
-          ))
+          ))}
+          </>
         )}
       </div>
     </>
