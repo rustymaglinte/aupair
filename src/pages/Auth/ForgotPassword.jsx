@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { forgotPassword } from '../../api/http/auth';
+import { forgotPassword } from '../../api/auth';
 import { useNoIndex } from '../../hooks/useNoIndex';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { Button, Field, Input } from '../../ui';

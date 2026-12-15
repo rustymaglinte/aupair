@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.js';
 
 test('language switch translates the page and survives a reload', async ({ page, isMobile }) => {
   await page.goto('./');

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { resendVerification } from '../../api/http/auth';
+import { resendVerification } from '../../api/auth';
 import { useNoIndex } from '../../hooks/useNoIndex';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { Button } from '../../ui';

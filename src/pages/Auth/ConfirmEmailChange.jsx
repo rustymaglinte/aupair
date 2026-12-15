@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { confirmEmailChange } from '../../api/http/account';
+import { confirmEmailChange } from '../../api/account';
 import { useSession } from '../../features/session/sessionContext';
 import { useLinkToken } from '../../hooks/useLinkToken';
 import { useNoIndex } from '../../hooks/useNoIndex';

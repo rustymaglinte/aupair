@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { verifyEmail } from '../../api/http/auth';
-import { claimGuestData } from '../../features/session/memberData';
 import { useSession } from '../../features/session/sessionContext';
 import { useLinkToken } from '../../hooks/useLinkToken';
 import { useNoIndex } from '../../hooks/useNoIndex';
@@ -21,7 +19,7 @@ const VerifyEmail = () => {
   usePageMeta(t('verify.title'));
   useNoIndex();
   const token = useLinkToken();
-  const { refresh } = useSession();
+  const { confirmEmail } = useSession();
   const navigate = useNavigate();
   const [password, setPassword] = useState('');
   const [error, setError] = useState(null);
@@ -32,10 +30,8 @@ const VerifyEmail = () => {
     if (!password) return setError(['errors.passwordRequired']);
     setBusy(true);
     try {
-      const user = await verifyEmail({ token, password });
-      // Only a new account takes what was saved before signing up: never an ordinary sign-in.
-      claimGuestData(user);
-      await refresh();
+      // Signs in, and the new account takes what was saved on this device before signing up.
+      await confirmEmail({ token, password });
       navigate('/profile/edit?welcome=1', { replace: true });
     } catch (failure) {
       setBusy(false);

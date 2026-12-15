@@ -1,19 +1,18 @@
 {
   "aupairs": {
     "title": "Find an au pair",
-    "metaDescription": "Browse sample profiles of Filipino au pairs: languages, experience, skills and availability.",
+    "metaDescription": "Browse profiles of Filipino au pairs: languages, experience, skills and availability.",
     "eyebrow": "Au pairs",
     "heading": "Meet Filipino au pairs",
-    "intro": "Browse profiles by destination, region, languages and experience. These are sample profiles while accounts are being built."
+    "intro": "Browse profiles by destination, region, languages and experience."
   },
   "families": {
     "title": "Find a host family",
-    "metaDescription": "Browse sample host family profiles in countries open to Filipino au pairs, with each offer checked against the country's rules.",
+    "metaDescription": "Browse host family profiles in countries open to Filipino au pairs, with each offer checked against the country's rules.",
     "eyebrow": "Host families",
     "heading": "Meet host families",
-    "intro": "Every family's offer is checked against its country's rules. These are sample profiles while accounts are being built."
+    "intro": "Every family's offer is checked against its country's rules."
   },
-  "sampleNotice": "Profiles marked Sample are fictional and show how the site will work.",
   "filters": {
     "title": "Filters",
     "country": "Destination",
@@ -115,7 +114,7 @@
     "checkTitle": "Checked against {{country}}'s rules",
     "countryGuide": "Read the {{country}} guide",
     "video": "Video introduction",
-    "videoNote": "Video introductions will be available when accounts launch.",
+    "videoNote": "Video introductions aren't available yet.",
     "message": "Message",
     "notFound": "We couldn't find that profile.",
     "messageError": "We couldn't open the conversation. Try again."
@@ -160,7 +159,20 @@
     "fromPlace": "From {{place}}",
     "back": "All stories",
     "notFound": "We couldn't find that story.",
-    "more": "Read more stories"
+    "more": "Read more stories",
+    "empty": "No stories yet. Members' stories will appear here once they share them."
   },
-  "profileSampleNotice": "This profile is a fictional sample that shows how the site will work."
+  "profileSampleNotice": "This profile is a fictional sample that shows how the site will work.",
+  "pages": {
+    "label": "Pages",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {{page}} of {{pages}}"
+  },
+  "noneYet": {
+    "title": "No profiles yet",
+    "text": "Members' profiles appear here as soon as they publish them."
+  },
+  "restricted": "Sign in to see the city and children's ages",
+  "kidsSignIn": "Sign in to filter by children's ages."
 }

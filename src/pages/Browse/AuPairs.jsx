@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { getAuPairs } from '../../api/profiles';
 import { getCountries } from '../../api/countries';
@@ -12,8 +13,11 @@ import BrowseLayout from './BrowseLayout';
 const MONTHS = upcomingMonths(12);
 const SCHEMA = {
   country: [], region: REGIONS, language: AU_PAIR_LANGUAGES, age: Object.keys(AGE_BANDS),
-  experience: MIN_EXPERIENCE, kids: KID_GROUPS, available: 'month', sort: AU_PAIR_SORTS, view: ['grid', 'list'],
+  experience: MIN_EXPERIENCE, kids: KID_GROUPS, available: 'month', sort: AU_PAIR_SORTS, view: ['grid', 'list'], page: 'page',
 };
+
+/** Never resolves: a query that must wait (for the countries a filter names). */
+const waiting = () => new Promise(() => {});
 
 const AuPairs = () => {
   const { t, i18n } = useTranslation(['browse', 'profile']);
@@ -26,7 +30,10 @@ const AuPairs = () => {
   const schema = { ...SCHEMA, country: open.map((c) => c.slug) };
   const { values, set, clear } = useUrlFilters(schema);
   const { view, ...query } = values;
-  const results = useApi((signal) => getAuPairs(query, { signal }), [query]);
+  // A country in the URL is only valid once the countries load: don't show the unfiltered list first.
+  const [params] = useSearchParams();
+  const ready = Boolean(countries.data) || !params.has('country');
+  const results = useApi((signal) => (ready ? getAuPairs(query, { signal }) : waiting()), [query, ready]);
 
   const fields = [
     { key: 'country', label: t('filters.country'), anyLabel: t('filters.anyCountry'), options: open.map((c) => ({ value: c.slug, label: c.name[lang] ?? c.name.en })) },

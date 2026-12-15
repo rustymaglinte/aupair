@@ -249,4 +249,34 @@
         font-size: var(--text-sm);
         color: var(--color-warning-text);
     }
+
+    .older {
+        align-self: center;
+    }
+
+    .cannotSend {
+        padding: var(--space-4);
+        margin: 0;
+        color: var(--color-text-muted);
+        text-align: center;
+        background: var(--color-bg-muted);
+        border-radius: var(--radius-md);
+    }
+
+    .dialogBody {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+
+        p {
+            margin: 0;
+        }
+    }
+
+    .dialogActions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: var(--space-3);
+    }
 }

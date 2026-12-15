@@ -12,8 +12,8 @@ import { createLogger } from '../../server/src/logger.js';
 import { startServer } from '../../server/src/server.js';
 import { createTestDatabase } from '../../server/test/testDatabase.js';
 
-export const PORT = 4322;
-export const MAIL_PORT = 4323;
+export const PORT = 4321;
+export const MAIL_PORT = 4322;
 // Only for this local server: each test sends it with a client address of its own, so tests
 // running in parallel don't share per-address limits.
 export const PROXY_SECRET = 'e2e-proxy-secret-not-for-production-0123456789';

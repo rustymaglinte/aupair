@@ -1,4 +1,4 @@
-// Block and report, on the server. The demo only explained that these were coming.
+// Blocking and reporting the other member of a conversation.
 import { request } from './request.js';
 
 const path = (id, action) => `/me/conversations/${encodeURIComponent(id)}/${action}`;

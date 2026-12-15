@@ -7,6 +7,7 @@ import { usePageMeta } from '../../hooks/usePageMeta';
 import PageHeader from '../../components/PageHeader';
 import { CONTACT_TOPICS, MIN_MESSAGE_LENGTH, validateContact } from '@aupair/shared/validation';
 import { CONTACT_EMAIL } from '../../config';
+import { sendContact } from '../../api/contact';
 import styles from './Contact.module.css';
 
 const EMPTY = { name: '', email: '', topic: '', message: '' };
@@ -17,26 +18,37 @@ const Contact = () => {
 
   const [values, setValues] = useState(EMPTY);
   const [errors, setErrors] = useState({});
-  const [submitted, setSubmitted] = useState(false);
+  // null, 'sent', or the failure: sent only on the server's 202.
+  const [result, setResult] = useState(null);
+  const [busy, setBusy] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setValues((v) => ({ ...v, [name]: value }));
     setErrors((errs) => ({ ...errs, [name]: undefined }));
-    setSubmitted(false);
+    setResult(null);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const found = validateContact(values);
     setErrors(found);
-    // TODO: send the message once a backend exists.
-    setSubmitted(Object.keys(found).length === 0);
     if (Object.keys(found).length > 0) {
       // Move focus to the first invalid field so keyboard and screen-reader users land on it.
       const first = ['name', 'email', 'topic', 'message'].find((key) => found[key]);
       e.currentTarget.elements[first]?.focus();
+      return;
     }
+    setBusy(true);
+    try {
+      await sendContact({ name: values.name.trim(), email: values.email.trim(), topic: values.topic, message: values.message.trim() });
+      setValues(EMPTY);
+      setResult('sent');
+    } catch (error) {
+      // The text stays in the form; the address is shown so it can still be sent.
+      setResult(error?.status === 429 ? 'tooMany' : 'failed');
+    }
+    setBusy(false);
   };
 
   const errorText = (key) => (errors[key] ? t(errors[key]) : undefined);
@@ -47,9 +59,10 @@ const Contact = () => {
       <div className={`container ${styles.layout}`}>
         <Card padding="lg" className={styles.formCard}>
           <h2 className={styles.formTitle}>{t('form.title')}</h2>
-          {submitted && (
-            <div role="status" className={styles.notice}>
-              {t('form.notConnected', { email: CONTACT_EMAIL })}
+          {result === 'sent' && <div role="status" className={styles.notice}>{t('form.sent')}</div>}
+          {(result === 'failed' || result === 'tooMany') && (
+            <div role="alert" className={styles.notice}>
+              {t(result === 'tooMany' ? 'form.tooMany' : 'form.failed')} <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
             </div>
           )}
           <form noValidate onSubmit={handleSubmit} className={styles.form}>
@@ -77,7 +90,7 @@ const Contact = () => {
             >
               <Textarea name="message" rows={6} value={values.message} onChange={handleChange} />
             </Field>
-            <Button type="submit" size="lg" className={styles.submit}>{t('form.submit')}</Button>
+            <Button type="submit" size="lg" className={styles.submit} loading={busy}>{t('form.submit')}</Button>
           </form>
         </Card>
 

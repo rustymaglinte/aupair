@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.js';
 import { countries } from '../../shared/src/countries.js';
 
 // Assertions are derived from the data file so they survive data updates.

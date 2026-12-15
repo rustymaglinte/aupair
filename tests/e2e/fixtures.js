@@ -4,20 +4,26 @@
  */
 import { randomInt, randomUUID } from 'node:crypto';
 import { test as base, expect } from '@playwright/test';
-import { MAIL_PORT, PORT, PROXY_SECRET } from '../e2e/server.js';
+import { MAIL_PORT, PORT, PROXY_SECRET } from './server.js';
 
 export { expect };
 export const ORIGIN = `http://localhost:${PORT}`;
 const API = `${ORIGIN}/aupaircentral/api`;
+
+/** What the proxy in front adds: the secret, and a client address of its own. */
+export const clientHeaders = () => ({ 'x-apc-proxy-secret': PROXY_SECRET, 'x-apc-client-ip': `10.${randomInt(256)}.${randomInt(256)}.${randomInt(1, 255)}` });
 
 export const test = base.extend({
   // A client address per test: tests run in parallel and would otherwise share per-address limits.
   // Playwright reads a fixture's dependencies from this pattern, so it must be written out, empty.
   // eslint-disable-next-line no-empty-pattern
   extraHTTPHeaders: async ({}, provide) => {
-    await provide({ 'x-apc-proxy-secret': PROXY_SECRET, 'x-apc-client-ip': `10.${randomInt(256)}.${randomInt(256)}.${randomInt(1, 255)}` });
+    await provide(clientHeaders());
   },
 });
+
+/** Another member's browser, for the API only: `await api.dispose()` when done. */
+export const newApi = (playwright) => playwright.request.newContext({ baseURL: `${ORIGIN}/aupaircentral/`, extraHTTPHeaders: clientHeaders() });
 
 /** A unique address: tests share one database. */
 export const uniqueEmail = (name = 'member') => `${name}.${randomUUID().slice(0, 8)}@example.com`;

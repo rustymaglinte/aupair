@@ -55,7 +55,7 @@
     "bioHint": "Hindi bababa sa {{min}} na character. Sumulat sa English para mabasa ng lahat ng pamilya.",
     "bioCount": "{{count}} na character",
     "video": "Video introduction",
-    "videoNote": "Magiging posible ang pag-upload ng video kapag inilunsad na ang mga account.",
+    "videoNote": "Hindi pa maaaring mag-upload ng video.",
     "familyName": "Pangalan ng pamilya",
     "country": "Bansa",
     "chooseCountry": "Pumili ng bansa",
@@ -83,7 +83,7 @@
     "complete": "Kumpleto",
     "incomplete": "Kailangang ayusin",
     "fix": "Ayusin",
-    "notice": "Kapag nai-publish, makikita ang iyong profile sa mga listahan. Sa demo na ito, sa browser na ito lang ito naka-save."
+    "notice": "Kapag nai-publish, makikita ang iyong profile sa mga listahan. Ang mga naka-sign in na miyembro lang ang makakakita ng lungsod ng pamilya at edad ng mga bata. Huwag maglagay ng address, numero ng telepono o pangalan ng mga bata sa iyong profile."
   },
   "published": "Nai-publish na ang iyong profile.",
   "errors": {

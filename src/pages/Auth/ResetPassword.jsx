@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { MIN_PASSWORD_LENGTH } from '@aupair/shared/validation';
-import { resetPassword } from '../../api/http/auth';
+import { resetPassword } from '../../api/auth';
 import { useLinkToken } from '../../hooks/useLinkToken';
 import { useNoIndex } from '../../hooks/useNoIndex';
 import { usePageMeta } from '../../hooks/usePageMeta';

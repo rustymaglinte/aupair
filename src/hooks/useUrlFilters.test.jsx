@@ -23,6 +23,18 @@ describe('useUrlFilters', () => {
     act(() => result.current.clear());
     expect(result.current.values.region).toBe('');
   });
+  it('reads a page number, and goes back to the first page when a filter changes', () => {
+    const paged = { ...schema, page: 'page' };
+    const { result } = renderHook(() => useUrlFilters(paged), { wrapper: at('/x?page=3&region=luzon') });
+    expect(result.current.values.page).toBe('3');
+    act(() => result.current.set('region', 'visayas'));
+    expect(result.current.values).toMatchObject({ region: 'visayas', page: '' });
+    act(() => result.current.set('page', '2'));
+    expect(result.current.values.page).toBe('2');
+    for (const bad of ['1', '0', '-2', 'x', '99999']) {
+      expect(renderHook(() => useUrlFilters(paged), { wrapper: at(`/x?page=${bad}`) }).result.current.values.page).toBe('');
+    }
+  });
 });
 
 describe('upcomingMonths', () => {

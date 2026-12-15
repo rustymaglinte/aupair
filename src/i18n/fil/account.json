@@ -58,7 +58,6 @@
     "listLabel": "Mga usapan",
     "empty": "Wala pang usapan.",
     "choose": "Pumili ng usapan.",
-    "sample": "Halimbawang usapan",
     "unknownSender": "Hindi member profile",
     "you": "Ikaw",
     "viewProfile": "Tingnan ang profile",
@@ -83,7 +82,43 @@
     "actions": {
       "report": "I-report",
       "block": "I-block",
-      "comingSoon": "Magiging available ang pag-report at pag-block kapag inilunsad na ang mga account."
+      "unblock": "I-unblock"
+    },
+    "formerMember": "Dating miyembro",
+    "erased": "Binura ang mensahe",
+    "loadOlder": "Ipakita ang mas lumang mensahe",
+    "cannotSend": "Hindi ka makakapagpadala ng mensahe sa usapang ito.",
+    "block": {
+      "title": "I-block si {{name}}?",
+      "text": "Hindi na kayo makakapagpadala ng mensahe sa isa't isa sa usapang ito. Hindi siya sasabihan.",
+      "confirm": "I-block",
+      "done": "Na-block na.",
+      "unblockTitle": "I-unblock si {{name}}?",
+      "unblockText": "Makakapagpadala ulit kayo ng mensahe sa isa't isa.",
+      "unblockConfirm": "I-unblock",
+      "undone": "Na-unblock na.",
+      "failed": "Hindi ito gumana. Subukan ulit."
+    },
+    "report": {
+      "title": "I-report si {{name}}",
+      "text": "Binabasa namin ang bawat report. Hindi niya malalaman kung sino ang nag-report, at hindi ka na namin babalitaan tungkol dito.",
+      "reason": "Ano ang nangyari?",
+      "chooseReason": "Pumili ng dahilan",
+      "details": "May iba pa bang dapat naming malaman? (hindi kailangan)",
+      "submit": "Ipadala ang report",
+      "cancel": "Kanselahin",
+      "reasons": {
+        "money": "Humingi ng pera o bayad",
+        "documents": "Humingi ng dokumento o bank details",
+        "offPlatform": "Gustong lumipat sa ibang app",
+        "harassment": "Panliligalig o pang-aabuso",
+        "fake": "Pekeng profile",
+        "other": "Iba pa"
+      },
+      "needReason": "Pumili ng dahilan.",
+      "sent": "Salamat. Naipadala na ang iyong report.",
+      "offerBlock": "Maaari mo rin siyang i-block, para hindi na kayo makapagsulat sa isa't isa.",
+      "failed": "Hindi naipadala ang iyong report. Subukan ulit."
     }
   }
 }

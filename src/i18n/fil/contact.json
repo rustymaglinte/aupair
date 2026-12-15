@@ -21,7 +21,9 @@
       "partnership": "Pakikipagtulungan",
       "press": "Media"
     },
-    "notConnected": "Salamat! Hindi pa nakakonekta ang aming contact form, kaya hindi naipadala ang mensaheng ito. Mag-email muna sa amin sa {{email}}."
+    "sent": "Salamat. Naipadala ang iyong mensahe; sasagot kami sa email.",
+    "failed": "Hindi naipadala ang iyong mensahe. Subukan ulit, o mag-email sa amin sa",
+    "tooMany": "Marami ka nang naipadalang mensahe. Subukan ulit mamaya, o mag-email sa amin sa"
   },
   "errors": {
     "name": "Ilagay ang iyong pangalan.",

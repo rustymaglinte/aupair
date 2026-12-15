@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.js';
 import { journeySteps } from '../../src/data/journey.js';
 
 const totalTasks = journeySteps.flatMap((s) => s.tasks).length;

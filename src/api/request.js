@@ -1,8 +1,16 @@
 /*
- * The fetch client for the real server. Nothing imports src/api/http/ yet: the app switches
- * over in Backend Phase 5 (docs/BACKEND_PLAN.md).
+ * The fetch client for the server (server/, docs/API_CONTRACT.md). Every function in src/api/
+ * goes through it.
  */
-import { ApiError } from '../client.js';
+
+/** A failed request: `status`, and from our server `code`, `fields` and `retryAfter`. */
+export class ApiError extends Error {
+  constructor(message, status) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
 
 export const API_BASE = '/aupaircentral/api';
 

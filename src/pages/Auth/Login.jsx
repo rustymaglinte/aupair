@@ -5,6 +5,7 @@ import { Button, Field, Input } from '../../ui';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { validateLogin } from '@aupair/shared/validation';
 import { safeNext, useSession } from '../../features/session/sessionContext';
+import { authError } from './authErrors';
 import AuthLayout from './AuthLayout';
 import styles from './Auth.module.css';
 
@@ -39,19 +40,23 @@ const Login = () => {
       navigate(next, { replace: true });
     } catch (err) {
       setBusy(false);
-      if (err?.status === 401) setErrors({ email: 'errors.noAccount' });
-      else setErrors({ form: 'errors.failed' });
+      // One message whatever the reason: a different one would tell anyone who is a member.
+      if (err?.status === 401) setErrors({ form: ['errors.wrongLogin'] });
+      else setErrors({ form: authError(err) });
     }
   };
 
   // Already signed in: go straight on.
   if (user && !busy) return <Navigate to={next} replace />;
 
-  const errorText = (key) => (errors[key] ? t(errors[key]) : undefined);
+  const errorText = (key) => {
+    const error = errors[key];
+    if (!error) return undefined;
+    return Array.isArray(error) ? t(...error) : t(error);
+  };
 
   return (
     <AuthLayout heading={t('login.heading')} intro={t('login.intro')}>
-      <p className={styles.demoNote}>{t('demoNote')}</p>
       {notice && <p className={styles.notice} role="status">{t(notice)}</p>}
       <form noValidate onSubmit={handleSubmit} className={styles.form}>
         <Field label={t('login.email')} error={errorText('email')}>
@@ -63,6 +68,10 @@ const Login = () => {
         {errors.form && <p className={styles.roleError} role="alert">{errorText('form')}</p>}
         <Button type="submit" size="lg" fullWidth loading={busy}>{t('login.submit')}</Button>
       </form>
+      <p className={styles.helpLinks}>
+        <Link to="/forgot-password">{t('login.forgot')}</Link>
+        <Link to="/check-email" state={values.email.trim() ? { email: values.email.trim() } : undefined}>{t('login.resend')}</Link>
+      </p>
       <p className={styles.switch}>
         {t('login.noAccount')} <Link to={params.get('next') ? `/register?next=${encodeURIComponent(next)}` : '/register'}>{t('login.register')}</Link>
       </p>

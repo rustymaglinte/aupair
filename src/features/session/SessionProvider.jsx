@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { getCurrentUser, login, logout, onSessionChange, register, updateAccount } from '../../api/auth';
+import { getCurrentUser, login, logout, onSessionChange, register, updateAccount, verifyEmail } from '../../api/auth';
 import { claimGuestData } from './memberData';
 import { SessionContext } from './sessionContext';
 
 // How long sign-out waits for last saves before asking.
 const SIGN_OUT_SAVE_MS = 2000;
 
-/** Holds the signed-in user (demo accounts saved in this browser), loaded once at start-up. */
+/** Holds the signed-in user, from the server's session cookie, checked at start-up and when it may have changed. */
 const SessionProvider = ({ children }) => {
   const [session, setSession] = useState({ user: null, loading: true, error: undefined });
   // Counts changes, so a slow session check can't undo a newer sign-in or sign-out.
@@ -38,11 +38,18 @@ const SessionProvider = ({ children }) => {
     return signedIn;
   }, [setUser]);
 
-  const signUp = useCallback(async (values) => {
-    const created = await register(values);
-    claimGuestData(created);
-    setUser(created);
-    return created;
+  /** Resolves { status: 'check_email' } whether or not the email is taken. Signs nobody in. */
+  const signUp = useCallback((values) => register(values), []);
+
+  /**
+   * Confirms the email from its link (with the password) and signs in. Only here, never on an
+   * ordinary sign-in, does a new account take what was saved on the device before signing up.
+   */
+  const confirmEmail = useCallback(async (values) => {
+    const confirmed = await verifyEmail(values);
+    claimGuestData(confirmed);
+    setUser(confirmed);
+    return confirmed;
   }, [setUser]);
 
   /** Runs `task` before the session ends (to save unfinished edits). Returns a function to cancel it. */
@@ -66,15 +73,22 @@ const SessionProvider = ({ children }) => {
     setUser(null);
   }, [setUser]);
 
+  const userId = session.user?.id;
   const updateUser = useCallback(async (changes) => {
-    const updated = await updateAccount(changes);
-    setUser(updated);
-    return updated;
-  }, [setUser]);
+    try {
+      const updated = await updateAccount(changes, { userId });
+      setUser(updated);
+      return updated;
+    } catch (error) {
+      // Another account signed in on this device meanwhile.
+      if (error?.status === 409 || error?.status === 401) refresh();
+      throw error;
+    }
+  }, [setUser, refresh, userId]);
 
   const value = useMemo(
-    () => ({ ...session, refresh, signIn, signUp, signOut, updateUser, beforeSignOut, saveBeforeSignOut }),
-    [session, refresh, signIn, signUp, signOut, updateUser, beforeSignOut, saveBeforeSignOut],
+    () => ({ ...session, refresh, signIn, signUp, confirmEmail, signOut, updateUser, beforeSignOut, saveBeforeSignOut }),
+    [session, refresh, signIn, signUp, confirmEmail, signOut, updateUser, beforeSignOut, saveBeforeSignOut],
   );
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 };

@@ -10,7 +10,8 @@ const RETRY_MS = 5000;
  * once because there may be no later. If an older save then finishes last, the
  * newest is sent again. Failed saves retry, and closing the tab asks first.
  *
- * `save(value)` may resolve with { persisted: false } if it won't outlast the page.
+ * `save(value, { leaving })` may resolve with { persisted: false } if it won't outlast the page;
+ * `leaving` is true when the page may be going away (send it with `keepalive`).
  * Returns { state: null | 'saving' | 'saved' | 'temporary' | 'error', flush },
  * where flush() resolves true once the newest value is saved, or false if it couldn't be.
  */
@@ -30,7 +31,7 @@ export function useAutosave(value, save, delay = 500) {
 
     const request = { snapshot };
     requests.current.push(request);
-    request.promise = saveNow(current).then(
+    request.promise = saveNow(current, { leaving }).then(
       (result) => {
         const index = requests.current.indexOf(request);
         requests.current.splice(index, 1);

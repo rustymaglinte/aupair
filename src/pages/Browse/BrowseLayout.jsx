@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faFilter, faTableCellsLarge, faList, faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons';
@@ -8,8 +8,8 @@ import styles from './Browse.module.css';
 
 /**
  * Shared layout for the au pair and family lists.
- * fields: [{ key, label, options: [{ value, label }], anyLabel }]
- * sorts: [{ value, label }]; results: array or undefined while loading.
+ * fields: [{ key, label, options: [{ value, label }], anyLabel, disabledHint? }] (a hint disables it)
+ * sorts: [{ value, label }]; results: { items, total, page, pageSize }, or undefined while loading.
  */
 const BrowseLayout = ({
   header, fields, filters, onFilter, onClear, sorts, results, loading, error, onRetry, renderItem,
@@ -19,13 +19,17 @@ const BrowseLayout = ({
   const panelId = useId();
   const layout = filters.view === 'list' ? 'list' : 'grid';
   const activeCount = fields.filter(({ key }) => filters[key]).length;
+  const pages = results ? Math.max(1, Math.ceil(results.total / results.pageSize)) : 1;
+  const resultsRef = useRef(null);
+  const goToPage = (page) => {
+    onFilter('page', page > 1 ? String(page) : '');
+    resultsRef.current?.scrollIntoView({ block: 'start' });
+  };
 
   return (
     <>
       <PageHeader eyebrow={header.eyebrow} title={header.title} intro={header.intro} />
       <div className={`container ${styles.page}`}>
-        <p className={styles.sampleNotice}>{t('sampleNotice')}</p>
-
         <div className={styles.layout}>
           <aside className={styles.sidebar}>
             <Button
@@ -40,9 +44,9 @@ const BrowseLayout = ({
 
             <section id={panelId} className={`${styles.panel} ${showFilters ? styles.panelOpen : ''}`} aria-labelledby={`${panelId}-title`}>
               <h2 id={`${panelId}-title`} className={styles.panelTitle}>{t('filters.title')}</h2>
-              {fields.map(({ key, label, options, anyLabel }) => (
-                <Field key={key} label={label}>
-                  <Select value={filters[key]} onChange={(e) => onFilter(key, e.target.value)}>
+              {fields.map(({ key, label, options, anyLabel, disabledHint }) => (
+                <Field key={key} label={label} hint={disabledHint}>
+                  <Select value={disabledHint ? '' : filters[key]} disabled={Boolean(disabledHint)} onChange={(e) => onFilter(key, e.target.value)}>
                     <option value="">{anyLabel}</option>
                     {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                   </Select>
@@ -54,10 +58,10 @@ const BrowseLayout = ({
             </section>
           </aside>
 
-          <section className={styles.results} aria-label={header.title} aria-busy={loading}>
+          <section ref={resultsRef} className={styles.results} aria-label={header.title} aria-busy={loading}>
             <div className={styles.toolbar}>
               <p className={styles.count} aria-live="polite">
-                {results ? t('count', { count: results.length }) : ' '}
+                {results ? t('count', { count: results.total }) : '\u00A0'}
               </p>
               <div className={styles.toolbarControls}>
                 <label className={styles.sortLabel}>
@@ -96,17 +100,30 @@ const BrowseLayout = ({
                   </li>
                 ))}
               </ul>
-            ) : results.length === 0 ? (
-              <EmptyState
-                icon={<FontAwesomeIcon icon={faMagnifyingGlass} />}
-                title={t('empty.title')}
-                description={t('empty.text')}
-                action={<Button variant="secondary" size="sm" onClick={onClear}>{t('filters.clear')}</Button>}
-              />
+            ) : results.items.length === 0 ? (
+              activeCount > 0 ? (
+                <EmptyState
+                  icon={<FontAwesomeIcon icon={faMagnifyingGlass} />}
+                  title={t('empty.title')}
+                  description={t('empty.text')}
+                  action={<Button variant="secondary" size="sm" onClick={onClear}>{t('filters.clear')}</Button>}
+                />
+              ) : (
+                <EmptyState icon={<FontAwesomeIcon icon={faMagnifyingGlass} />} title={t('noneYet.title')} description={t('noneYet.text')} />
+              )
             ) : (
-              <ul className={`${styles.grid} ${layout === 'list' ? styles.list : ''}`}>
-                {results.map((item) => <li key={item.id}>{renderItem(item, layout)}</li>)}
-              </ul>
+              <>
+                <ul className={`${styles.grid} ${layout === 'list' ? styles.list : ''}`}>
+                  {results.items.map((item) => <li key={item.id}>{renderItem(item, layout)}</li>)}
+                </ul>
+                {pages > 1 && (
+                  <nav className={styles.pages} aria-label={t('pages.label')}>
+                    <Button variant="secondary" size="sm" disabled={results.page <= 1} onClick={() => goToPage(results.page - 1)}>{t('pages.previous')}</Button>
+                    <p>{t('pages.pageOf', { page: results.page, pages })}</p>
+                    <Button variant="secondary" size="sm" disabled={results.page >= pages} onClick={() => goToPage(results.page + 1)}>{t('pages.next')}</Button>
+                  </nav>
+                )}
+              </>
             )}
           </section>
         </div>

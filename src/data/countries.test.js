@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { countries } from '@aupair/shared/countries';
-import { getCountries, getCountry } from '../api/countries';
 
 const STATUSES = ['open', 'restricted', 'suspended', 'not_available'];
 
@@ -38,21 +37,5 @@ describe('country data', () => {
   it('has unique slugs', () => {
     const slugs = countries.map((c) => c.slug);
     expect(new Set(slugs).size).toBe(slugs.length);
-  });
-});
-
-describe('countries API', () => {
-  it('lists countries', async () => {
-    expect(await getCountries()).toHaveLength(countries.length);
-  });
-
-  it('finds one by slug and 404s otherwise', async () => {
-    expect((await getCountry('norway')).name.en).toBe('Norway');
-    await expect(getCountry('atlantis')).rejects.toMatchObject({ status: 404 });
-  });
-
-  it.each(countries.map((c) => [c.slug, c.timeZone]))('%s has a real time zone (%s)', (_slug, zone) => {
-    expect(() => new Intl.DateTimeFormat('en-US', { timeZone: zone })).not.toThrow();
-    expect(zone).toMatch(/^[A-Z][a-z]+\/[A-Za-z_]+$/);
   });
 });

@@ -4,14 +4,14 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { SessionContext } from '../../features/session/sessionContext';
 import { ToastProvider } from '../../ui';
-import * as account from '../../api/http/account';
-import * as myProfile from '../../api/http/myProfile';
-import * as safety from '../../api/http/safety';
+import * as account from '../../api/account';
+import * as myProfile from '../../api/myProfile';
+import * as safety from '../../api/safety';
 import Settings from './Settings';
 
-vi.mock('../../api/http/account', () => ({ changePassword: vi.fn(), requestEmailChange: vi.fn(), exportData: vi.fn(), deleteAccount: vi.fn() }));
-vi.mock('../../api/http/myProfile', () => ({ getMyProfile: vi.fn(), unpublishProfile: vi.fn() }));
-vi.mock('../../api/http/safety', () => ({ getBlocks: vi.fn(), unblockConversation: vi.fn() }));
+vi.mock('../../api/account', () => ({ changePassword: vi.fn(), requestEmailChange: vi.fn(), exportData: vi.fn(), deleteAccount: vi.fn() }));
+vi.mock('../../api/myProfile', () => ({ getMyProfile: vi.fn(), unpublishProfile: vi.fn() }));
+vi.mock('../../api/safety', () => ({ getBlocks: vi.fn(), unblockConversation: vi.fn() }));
 
 const user = { id: 'u1', role: 'aupair', firstName: 'Maria', lastName: 'Santos', email: 'maria@example.com' };
 const wrongPassword = Object.assign(new Error('Wrong password'), { status: 403, code: 'wrong_password' });

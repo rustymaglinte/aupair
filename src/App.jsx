@@ -22,6 +22,7 @@ const StoryDetail = lazy(() => import('./pages/Stories/StoryDetail'));
 import ShortlistProvider from './features/shortlist/ShortlistProvider';
 import SessionProvider from './features/session/SessionProvider';
 import RequireAuth from './features/session/RequireAuth';
+import ByViewer from './features/session/ByViewer';
 const ProfileBuilder = lazy(() => import('./pages/ProfileBuilder/ProfileBuilder'));
 const Dashboard = lazy(() => import('./pages/Dashboard/Dashboard'));
 const Messages = lazy(() => import('./pages/Messages/Messages'));
@@ -63,9 +64,10 @@ const App = () => {
               <Route path="journey" element={<Journey />} />
               <Route path="au-pairs" element={<AuPairs />} />
               <Route path="au-pairs/:id" element={<AuPairProfile />} />
-              <Route path="families" element={<Families />} />
-              <Route path="families/:id" element={<FamilyProfile />} />
-              <Route path="shortlist" element={<Shortlist />} />
+              {/* Private fields: remounted for each viewer, so nothing loaded for another stays. */}
+              <Route path="families" element={<ByViewer><Families /></ByViewer>} />
+              <Route path="families/:id" element={<ByViewer><FamilyProfile /></ByViewer>} />
+              <Route path="shortlist" element={<ByViewer><Shortlist /></ByViewer>} />
               <Route path="stories" element={<Stories />} />
               <Route path="stories/:id" element={<StoryDetail />} />
             <Route path="profile/edit" element={<RequireAuth><ProfileBuilder /></RequireAuth>} />

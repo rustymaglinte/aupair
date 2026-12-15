@@ -10,9 +10,9 @@ import { useSession } from '../../features/session/sessionContext';
 /**
  * Signed in: opens the conversation with this member, starting one if needed.
  * Signed out: asks people to sign in or sign up, then brings them back here.
- * `role` is the member's role.
+ * `role` is the member's role; `isOwn` comes from the server: no button on your own profile.
  */
-const MessageButton = ({ id, role, name }) => {
+const MessageButton = ({ id, role, name, isOwn }) => {
   const { t } = useTranslation('browse');
   const { user, loading } = useSession();
   const navigate = useNavigate();
@@ -24,8 +24,7 @@ const MessageButton = ({ id, role, name }) => {
   const label = <><FontAwesomeIcon icon={faComment} aria-hidden="true" /> {t('profile.message')}</>;
 
   if (loading) return <Button fullWidth disabled>{label}</Button>;
-  // Your own profile.
-  if (user && id === `me-${user.id}`) return null;
+  if (user && isOwn) return null;
 
   if (user) {
     const open = async () => {

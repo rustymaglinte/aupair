@@ -1,6 +1,8 @@
-import { expect, test } from '@playwright/test';
+import { CONTACT_EMAIL } from './server.js';
+import { emailsTo, expect, test, uniqueEmail } from './fixtures.js';
 
-test('register: choose a role, fill in details, then land in the profile builder', async ({ page }) => {
+test('register: choose a role, fill in details, confirm being an adult, then check the inbox', async ({ page }) => {
+  const email = uniqueEmail('maria');
   await page.goto('./register');
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByText('Choose whether you are an au pair or a host family.')).toBeVisible();
@@ -14,13 +16,18 @@ test('register: choose a role, fill in details, then land in the profile builder
 
   await page.getByLabel('First name').fill('Maria');
   await page.getByLabel('Last name').fill('Santos');
-  await page.getByLabel('Email').fill('maria@example.com');
+  await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password', { exact: true }).fill('kalamansi8');
   await page.getByLabel('Confirm password').fill('kalamansi8');
   await page.getByRole('button', { name: 'Sign up' }).click();
+  await expect(page.getByText('You must be 18 or older to sign up.')).toBeVisible();
 
-  await expect(page).toHaveURL(/\/profile\/edit\?welcome=1$/);
-  await expect(page.getByText("Welcome, Maria! Let's build your profile.")).toBeVisible();
+  await page.getByLabel('I am 18 or older').check();
+  await page.getByRole('button', { name: 'Sign up' }).click();
+  await expect(page).toHaveURL(/\/check-email$/);
+  await expect(page.getByText(`We sent a link to ${email}`)).toBeVisible();
+  // The address is in the page's state, never in its address.
+  expect(page.url()).not.toContain(encodeURIComponent(email));
 });
 
 test('register errors appear in Filipino when Filipino is chosen', async ({ page }) => {
@@ -38,7 +45,7 @@ test('login validates the email format', async ({ page }) => {
   await expect(page.getByText('Enter a valid email address.')).toBeVisible();
 });
 
-test('contact form validates, focuses the first error, then explains it is not connected', async ({ page }) => {
+test('contact form validates, focuses the first error, then sends the message', async ({ page }) => {
   await page.goto('./contact');
   await expect(page).toHaveTitle('Contact · Au Pair Central');
   await page.getByRole('button', { name: 'Send message' }).click();
@@ -49,8 +56,12 @@ test('contact form validates, focuses the first error, then explains it is not c
   await page.getByLabel(/Your name/).fill('Maria');
   await page.getByLabel(/Email/).first().fill('maria@example.com');
   await page.getByLabel(/Topic/).selectOption('safety');
-  await page.getByLabel(/Message/).fill('I received an offer that asks me to pay a fee.');
+  const message = `I received an offer that asks me to pay a fee. ${crypto.randomUUID()}`;
+  await page.getByLabel(/Message/).fill(message);
   await page.getByRole('button', { name: 'Send message' }).click();
 
-  await expect(page.getByRole('status')).toContainText('aupaircentral@gmail.com');
+  await expect(page.getByRole('status')).toContainText('Your message was sent');
+  await expect(page.getByLabel(/Message/)).toHaveValue('');
+  const delivered = (await emailsTo(CONTACT_EMAIL)).find((email) => email.text.includes(message));
+  expect(delivered).toMatchObject({ subject: 'Safety: contact form', replyTo: 'maria@example.com' });
 });

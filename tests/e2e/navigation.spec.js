@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.js';
 
 // Returns the place nav links live: the slide-out menu on phones, the header on desktop.
 async function openNav(page) {

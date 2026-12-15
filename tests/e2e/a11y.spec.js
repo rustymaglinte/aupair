@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { createMember, expect, newApi, publishProfile, test } from './fixtures.js';
 
 // Scroll-in animations fade content from transparent; scan the settled page.
 test.use({ reducedMotion: 'reduce' });
@@ -7,14 +7,14 @@ test.use({ reducedMotion: 'reduce' });
 const PUBLIC_PAGES = [
   '', 'how-it-works', 'about', 'faq', 'contact',
   'countries', 'countries/denmark', 'journey', 'safety',
-  'au-pairs', 'au-pairs/ap-001', 'families', 'families/fam-huber',
+  'au-pairs', 'families',
   'shortlist', 'stories', 'stories/ana-denmark',
   'login', 'register', 'no-such-page',
   // The screens emailed links open, without their token (and check-email without an address).
   'check-email', 'verify-email', 'forgot-password', 'reset-password', 'confirm-email-change',
 ];
 
-const ACCOUNT_PAGES = ['dashboard', 'profile/edit', 'messages', 'messages/c-maria'];
+const ACCOUNT_PAGES = ['dashboard', 'profile/edit', 'messages', 'settings'];
 
 async function expectNoViolations(page) {
   // Scan the loaded page, not its loading state.
@@ -37,15 +37,26 @@ for (const path of PUBLIC_PAGES) {
   });
 }
 
+/** An au pair and a family with published profiles, made in another browser. */
+async function profiles(playwright) {
+  const api = await newApi(playwright);
+  const aupair = await publishProfile(api, await createMember(api));
+  await api.post('./api/auth/logout', { data: {}, headers: { origin: 'http://localhost:4321' } });
+  const family = await publishProfile(api, await createMember(api, { role: 'family', lastName: 'Lindqvist' }));
+  await api.dispose();
+  return { aupair, family };
+}
+
+test('profile pages have no detectable accessibility issues, a family\'s as a visitor sees it too', async ({ page, playwright }) => {
+  const { aupair, family } = await profiles(playwright);
+  for (const path of [`au-pairs/${aupair.id}`, `families/${family.id}`]) {
+    await page.goto(`./${path}`);
+    await expectNoViolations(page);
+  }
+});
+
 test('account pages have no detectable accessibility issues', async ({ page }) => {
-  await page.goto('./register?role=aupair');
-  await page.getByLabel('First name').fill('Maria');
-  await page.getByLabel('Last name').fill('Santos');
-  await page.getByLabel('Email').fill('maria@example.com');
-  await page.getByLabel('Password', { exact: true }).fill('kalamansi8');
-  await page.getByLabel('Confirm password').fill('kalamansi8');
-  await page.getByRole('button', { name: 'Sign up' }).click();
-  await page.waitForURL((url) => !url.pathname.endsWith('/register'));
+  await createMember(page.request);
 
   for (const path of ACCOUNT_PAGES) {
     await page.goto(`./${path}`);
@@ -53,9 +64,10 @@ test('account pages have no detectable accessibility issues', async ({ page }) =
   }
 });
 
-test('a shortlist with saved profiles has no detectable accessibility issues', async ({ page }) => {
+test('a shortlist with saved profiles has no detectable accessibility issues', async ({ page, playwright }) => {
+  const { aupair, family } = await profiles(playwright);
   await page.goto('./favicon.svg');
-  await page.evaluate(() => localStorage.setItem('apc-shortlist', JSON.stringify({ aupairs: ['ap-001', 'gone'], families: ['fam-huber'] })));
+  await page.evaluate((saved) => localStorage.setItem('apc-shortlist', JSON.stringify(saved)), { aupairs: [aupair.id, 'gone'], families: [family.id] });
   await page.goto('./shortlist');
   await expect(page.getByRole('main').getByRole('article')).toHaveCount(2);
   await expectNoViolations(page);

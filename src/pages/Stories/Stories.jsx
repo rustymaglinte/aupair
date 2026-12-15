@@ -45,7 +45,8 @@ const Stories = () => {
             <li key={story.id}><StoryCard story={story} countryName={nameOf(story.country)} /></li>
           ))}
         </ul>
-        <p className={styles.note}>{t('stories.note')}</p>
+        {stories?.length === 0 && <p className={styles.note}>{t('stories.empty')}</p>}
+        {stories?.some((story) => story.isSample) && <p className={styles.note}>{t('stories.note')}</p>}
       </div>
     </>
   );

@@ -1,8 +1,6 @@
-import { mockRequest } from './client';
+// Au pairs' stories.
+import { request } from './request.js';
+import { queryString } from './query.js';
 
-const loadStories = () => import('@aupair/shared/stories').then((m) => m.stories);
-
-export const getStories = ({ country } = {}, { signal } = {}) =>
-  mockRequest(() => loadStories().then((list) => list.filter((s) => !country || s.country === country)), { signal });
-export const getStory = (id, { signal } = {}) =>
-  mockRequest(() => loadStories().then((list) => list.find((s) => s.id === id)), { signal });
+export const getStories = ({ country } = {}, { signal } = {}) => request('GET', `/stories${queryString({ country })}`, { signal });
+export const getStory = (id, { signal } = {}) => request('GET', `/stories/${encodeURIComponent(id)}`, { signal });

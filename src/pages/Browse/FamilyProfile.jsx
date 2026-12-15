@@ -12,6 +12,7 @@ import { formatApproxPhp, formatMoney, formatMonth, toPhp } from '@aupair/shared
 import NotFound from '../../components/NotFound';
 import SaveButton from '../../components/profiles/SaveButton';
 import MessageButton from '../../components/profiles/MessageButton';
+import SignInToSee from '../../components/profiles/SignInToSee';
 import OfferIssues from '../../components/OfferIssues';
 import { findArea } from '@aupair/shared/countryRules';
 import OfferBadge from '../../components/profiles/OfferBadge';
@@ -45,7 +46,7 @@ const FamilyProfile = () => {
       eyebrow={t('families.eyebrow')}
       name={f?.name ?? ''}
       avatarName={f ? f.name.replace(/^The /, '') : ''}
-      subtitle={f && countryName ? `${f.city}, ${countryName}` : undefined}
+      subtitle={f && countryName ? (f.restricted ? countryName : `${f.city}, ${countryName}`) : undefined}
       backTo="/families"
       loading={!f || !countries}
       error={error ?? countriesError}
@@ -54,7 +55,7 @@ const FamilyProfile = () => {
       actions={f && (
         <>
           <SaveButton type="families" id={f.id} name={f.name} size="lg" />
-          <MessageButton id={f.id} role="family" name={f.name} />
+          <MessageButton id={f.id} role="family" name={f.name} isOwn={f.isOwn} />
         </>
       )}
     >
@@ -92,8 +93,8 @@ const FamilyProfile = () => {
           <section aria-labelledby="facts-heading">
             <h2 id="facts-heading" className={styles.heading}>{t('profile.facts')}</h2>
             <dl className={styles.facts}>
-              <Fact icon={faLocationDot} label={t('profile.location')}>{f.city}, {area && <>{area.name[lang] ?? area.name.en}, </>}{countryName}</Fact>
-              <Fact icon={faChildren} label={t('profile.children')}>{childrenAges(f.childrenAges)}</Fact>
+              <Fact icon={faLocationDot} label={t('profile.location')}>{!f.restricted && `${f.city}, `}{area && <>{area.name[lang] ?? area.name.en}, </>}{countryName}</Fact>
+              <Fact icon={faChildren} label={t('profile.children')}>{f.restricted ? <SignInToSee /> : childrenAges(f.childrenAges)}</Fact>
               <Fact icon={faLanguage} label={t('profile.languages')}>{f.languages.map((l) => t(`profile:languages.${l}`)).join(', ')}</Fact>
               <Fact icon={faHandSparkles} label={t('profile.lookingFor')}>{f.lookingFor.map((s) => t(`profile:skills.${s}`)).join(', ')}</Fact>
               <Fact icon={faPaw} label={t('profile.pets')}>{t(f.pets ? 'profile.petsYes' : 'profile.petsNo')}</Fact>

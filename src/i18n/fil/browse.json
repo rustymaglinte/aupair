@@ -1,19 +1,18 @@
 {
   "aupairs": {
     "title": "Maghanap ng au pair",
-    "metaDescription": "Mag-browse ng mga halimbawang profile ng mga Pilipinong au pair: wika, karanasan, kasanayan, at availability.",
+    "metaDescription": "Mag-browse ng mga profile ng mga Pilipinong au pair: wika, karanasan, kasanayan, at availability.",
     "eyebrow": "Mga au pair",
     "heading": "Kilalanin ang mga Pilipinong au pair",
-    "intro": "Mag-browse ng mga profile ayon sa destinasyon, rehiyon, wika, at karanasan. Mga halimbawang profile ang mga ito habang ginagawa pa ang mga account."
+    "intro": "Mag-browse ng mga profile ayon sa destinasyon, rehiyon, wika, at karanasan."
   },
   "families": {
     "title": "Maghanap ng host family",
-    "metaDescription": "Mag-browse ng mga halimbawang profile ng host family sa mga bansang bukas sa mga Pilipinong au pair, at sinusuri ang bawat alok batay sa patakaran ng bansa.",
+    "metaDescription": "Mag-browse ng mga profile ng host family sa mga bansang bukas sa mga Pilipinong au pair, at sinusuri ang bawat alok batay sa patakaran ng bansa.",
     "eyebrow": "Mga host family",
     "heading": "Kilalanin ang mga host family",
-    "intro": "Sinusuri ang alok ng bawat pamilya batay sa patakaran ng kanilang bansa. Mga halimbawang profile ang mga ito habang ginagawa pa ang mga account."
+    "intro": "Sinusuri ang alok ng bawat pamilya batay sa patakaran ng kanilang bansa."
   },
-  "sampleNotice": "Kathang-isip ang mga profile na may markang Sample at ipinapakita kung paano gagana ang site.",
   "filters": {
     "title": "Mga filter",
     "country": "Destinasyon",
@@ -115,7 +114,7 @@
     "checkTitle": "Sinuri batay sa patakaran ng {{country}}",
     "countryGuide": "Basahin ang gabay para sa {{country}}",
     "video": "Video introduction",
-    "videoNote": "Magiging available ang mga video introduction kapag inilunsad na ang mga account.",
+    "videoNote": "Hindi pa available ang mga video introduction.",
     "message": "Mag-message",
     "notFound": "Hindi namin mahanap ang profile na iyan.",
     "messageError": "Hindi mabuksan ang usapan. Subukan ulit."
@@ -160,7 +159,20 @@
     "fromPlace": "Mula {{place}}",
     "back": "Lahat ng kuwento",
     "notFound": "Hindi namin mahanap ang kuwentong iyan.",
-    "more": "Magbasa pa ng mga kuwento"
+    "more": "Magbasa pa ng mga kuwento",
+    "empty": "Wala pang kuwento. Lalabas dito ang mga kuwento ng miyembro kapag ibinahagi nila ito."
   },
-  "profileSampleNotice": "Kathang-isip na halimbawa ang profile na ito para ipakita kung paano gagana ang site."
+  "profileSampleNotice": "Kathang-isip na halimbawa ang profile na ito para ipakita kung paano gagana ang site.",
+  "pages": {
+    "label": "Mga page",
+    "previous": "Nakaraan",
+    "next": "Susunod",
+    "pageOf": "Page {{page}} ng {{pages}}"
+  },
+  "noneYet": {
+    "title": "Wala pang profile",
+    "text": "Lalabas dito ang mga profile ng miyembro kapag na-publish nila ito."
+  },
+  "restricted": "Mag-sign in para makita ang lungsod at edad ng mga bata",
+  "kidsSignIn": "Mag-sign in para makapag-filter ayon sa edad ng mga bata."
 }

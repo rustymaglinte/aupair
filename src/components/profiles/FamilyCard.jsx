@@ -7,6 +7,7 @@ import { formatMoney, formatMonth } from '@aupair/shared/currency';
 import SaveButton from './SaveButton';
 import OfferBadge from './OfferBadge';
 import { useChildrenAges } from './profileUtils';
+import SignInToSee from './SignInToSee';
 import styles from './Profiles.module.css';
 
 const FamilyCard = ({ family, country, layout = 'grid', preview = false }) => {
@@ -28,14 +29,17 @@ const FamilyCard = ({ family, country, layout = 'grid', preview = false }) => {
             {preview ? family.name : <Link to={`/families/${family.id}`} className={styles.nameLink} state={from}>{family.name}</Link>}
           </h2>
           <p className={styles.meta}>
-            <FontAwesomeIcon icon={faLocationDot} aria-hidden="true" />{family.city}, {countryName}
+            <FontAwesomeIcon icon={faLocationDot} aria-hidden="true" />{family.restricted ? countryName : `${family.city}, ${countryName}`}
           </p>
         </div>
         {!preview && <SaveButton type="families" id={family.id} name={family.name} />}
       </div>
 
       <ul className={styles.facts}>
-        <li><FontAwesomeIcon icon={faChildren} aria-hidden="true" />{t('card.children', { ages: childrenAges(family.childrenAges) })}</li>
+        <li>
+          <FontAwesomeIcon icon={faChildren} aria-hidden="true" />
+          {family.restricted ? <SignInToSee /> : t('card.children', { ages: childrenAges(family.childrenAges) })}
+        </li>
         <li>
           <FontAwesomeIcon icon={faCoins} aria-hidden="true" />
           {amount == null || !currency ? '—' : <>{formatMoney(amount, currency, lang)}{t(period === 'week' ? 'card.perWeek' : 'card.perMonth')}</>}

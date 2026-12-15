@@ -2,11 +2,11 @@
 import { countries } from '@aupair/shared/countries';
 import { exchangeRates } from '@aupair/shared/exchangeRates';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, inject, it, vi } from 'vitest';
-import * as content from '../../src/api/http/countries.js';
-import * as rates from '../../src/api/http/exchangeRates.js';
-import * as myProfile from '../../src/api/http/myProfile.js';
-import * as profiles from '../../src/api/http/profiles.js';
-import * as stories from '../../src/api/http/stories.js';
+import * as content from '../../src/api/countries.js';
+import * as rates from '../../src/api/exchangeRates.js';
+import * as myProfile from '../../src/api/myProfile.js';
+import * as profiles from '../../src/api/profiles.js';
+import * as stories from '../../src/api/stories.js';
 import { fetchThrough, member, startAuthApp } from './authHarness.js';
 import { createTestDatabase } from './testDatabase.js';
 

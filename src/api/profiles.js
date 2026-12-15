@@ -1,34 +1,21 @@
-import { auPairs } from '../data/auPairs';
-import { families } from '../data/families';
-import { exchangeRates } from '@aupair/shared/exchangeRates';
-import { searchAuPairs, searchFamilies, suggestAuPairs, suggestFamilies } from '@aupair/shared/browse';
-import { mockRequest } from './client';
-import { readPublishedOwnProfile } from './myProfile';
+/*
+ * Public profiles (docs/API_CONTRACT.md). Lists resolve { items, total, page, pageSize }, and
+ * suggestions come from the member's stored profile, so getSuggestions takes none.
+ */
+import { request } from './request.js';
+import { queryString } from './query.js';
 
-const withOwn = (list, role) => {
-  const own = readPublishedOwnProfile();
-  return own?.role === role ? [own, ...list.filter((x) => x.id !== own.id)] : list;
-};
+/** One page of au pairs matching URL-style filters, plus `page` and `pageSize`. */
+export const getAuPairs = (filters = {}, { signal } = {}) => request('GET', `/au-pairs${queryString(filters)}`, { signal });
+export const getAuPair = (id, { signal } = {}) => request('GET', `/au-pairs/${encodeURIComponent(id)}`, { signal });
 
-/** Au pairs matching URL-style filters (see features/browse). */
-export const getAuPairs = (filters, { signal } = {}) => mockRequest(() => searchAuPairs(withOwn(auPairs, 'aupair'), filters), { signal });
-export const getAuPair = (id, { signal } = {}) => mockRequest(() => withOwn(auPairs, 'aupair').find((p) => p.id === id), { signal });
+/** Filtering by `kids` needs a session: 401 `sign_in_required` otherwise. */
+export const getFamilies = (filters = {}, { signal } = {}) => request('GET', `/families${queryString(filters)}`, { signal });
+export const getFamily = (id, { signal } = {}) => request('GET', `/families/${encodeURIComponent(id)}`, { signal });
 
-export const getFamilies = (filters, { signal } = {}) =>
-  mockRequest(() => searchFamilies(withOwn(families, 'family'), filters, exchangeRates.rates), { signal });
-export const getFamily = (id, { signal } = {}) => mockRequest(() => withOwn(families, 'family').find((f) => f.id === id), { signal });
+/** Profiles by id, in the given order, skipping unknown ids (used by the shortlist). At most 100 of each. */
+export const getProfilesByIds = ({ aupairs = [], families = [] }, { signal } = {}) =>
+  request('POST', '/profiles/lookup', { body: { aupairs, families }, signal });
 
-/** Profiles by id, in the given order, skipping unknown ids (used by the shortlist). */
-export const getProfilesByIds = ({ aupairs = [], families: familyIds = [] }, { signal } = {}) =>
-  mockRequest(() => {
-    const pick = (list, ids) => ids.map((id) => list.find((x) => x.id === id)).filter(Boolean);
-    return { aupairs: pick(withOwn(auPairs, 'aupair'), aupairs), families: pick(withOwn(families, 'family'), familyIds) };
-  }, { signal });
-
-/** Suggestions for the member's own profile (sample profiles only, never themselves). */
-export const getSuggestions = (profile, { signal } = {}) => mockRequest(() => (
-  profile?.role === 'family' ? suggestAuPairs(auPairs, profile) : suggestFamilies(families, profile)
-), { signal });
-
-// Stories live in ./stories.js; re-exported so existing imports keep working.
-export { getStories, getStory } from './stories';
+/** Up to 3 profiles of the other role, for the signed-in member's saved profile. */
+export const getSuggestions = ({ signal } = {}) => request('GET', '/me/suggestions', { signal });
