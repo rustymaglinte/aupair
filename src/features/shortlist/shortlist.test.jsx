@@ -1,9 +1,24 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import ShortlistProvider from './ShortlistProvider';
 import SessionProvider from '../session/SessionProvider';
 import { useSession } from '../session/sessionContext';
 import { useShortlist } from './shortlistContext';
+
+// The server's session: accounts by email, the token of a confirmation link being the email.
+const server = vi.hoisted(() => ({ current: null }));
+vi.mock('../../api/auth', () => {
+  const account = (email) => ({ id: `id-${email}`, role: 'family', firstName: 'A', lastName: 'B', email });
+  return {
+    getCurrentUser: vi.fn(async () => server.current),
+    onSessionChange: vi.fn(() => () => {}),
+    register: vi.fn(async () => ({ status: 'check_email' })),
+    verifyEmail: vi.fn(async ({ token }) => { server.current = account(token); return server.current; }),
+    login: vi.fn(async ({ email }) => { server.current = account(email); return server.current; }),
+    logout: vi.fn(async () => { server.current = null; }),
+    updateAccount: vi.fn(),
+  };
+});
 
 const wrapper = ({ children }) => <SessionProvider><ShortlistProvider>{children}</ShortlistProvider></SessionProvider>;
 
@@ -38,7 +53,8 @@ describe('shortlist', () => {
 
   it('is separate for each account, and a new account keeps what was saved before signing up', async () => {
     const { result } = renderHook(() => ({ list: useShortlist(), session: useSession() }), { wrapper });
-    const signUp = (email) => act(() => result.current.session.signUp({ role: 'family', firstName: 'A', lastName: 'B', email }));
+    // Signing up signs nobody in: the new account exists once its email is confirmed.
+    const signUp = (email) => act(() => result.current.session.confirmEmail({ token: email, password: 'p' }));
 
     await waitFor(() => expect(result.current.list.ready).toBe(true));
     act(() => result.current.list.toggle('aupairs', 'ap-001'));

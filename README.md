@@ -2,7 +2,7 @@
 
 A Filipino-first site that connects au pairs with host families. Live at https://rustymaglinte.com/aupaircentral/.
 
-The app still runs as a front-end demo. Accounts, profiles and messages are a **demo saved in the browser**: they work end to end, but nothing reaches a server until the backend replaces the modules in `src/api/` (see [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md)). The backend is being built in `server/` (see [`docs/BACKEND_PLAN.md`](docs/BACKEND_PLAN.md), and [`docs/backend/HANDOFF.md`](docs/backend/HANDOFF.md) to work on it). See [`docs/PLAN.md`](docs/PLAN.md) for the roadmap and [`docs/VERIFY.md`](docs/VERIFY.md) for what must be checked before launch.
+The pages run on the server in `server/`: accounts, profiles and messages are stored in Postgres, through the clients in `src/api/` (see [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md)). See [`docs/BACKEND_PLAN.md`](docs/BACKEND_PLAN.md), and [`docs/backend/HANDOFF.md`](docs/backend/HANDOFF.md) to work on it. See [`docs/PLAN.md`](docs/PLAN.md) for the roadmap and [`docs/VERIFY.md`](docs/VERIFY.md) for what must be checked before launch.
 
 ## Stack
 
@@ -21,14 +21,15 @@ Requires Node 22.22.2 or newer (`.nvmrc` pins the version CI uses).
 
 ```bash
 npm install
-npm run dev          # http://localhost:5173/aupaircentral/
+npm run dev          # http://localhost:5173/aupaircentral/ (needs the server below for anything but static pages)
 npm run lint         # ESLint + Stylelint
 npm test             # unit and component tests
 npm run test:watch
-npm run test:e2e     # builds, serves and runs Playwright tests
-npm run build        # outputs to dist/
-npm run preview
+npm run test:e2e     # builds, then runs Playwright against Express and its own Postgres database
+npm run build        # outputs to dist/, which the server serves
 ```
+
+`npm run preview` (Vite's static preview) no longer shows a working app: pages need the API. Run the server (below) and use `npm run dev`, or build and run the server, which serves `dist/` too.
 
 In development, **http://localhost:5173/aupaircentral/styleguide** shows every design token and UI component. It is left out of production builds.
 

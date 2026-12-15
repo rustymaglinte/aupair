@@ -49,7 +49,8 @@ const Dashboard = () => {
 
   const profile = mine.data ? (mine.data.draft ?? mine.data.published) : null;
   const normalized = profile ? normalizeProfile({ ...profile, role: user.role }) : null;
-  const suggestions = useApi((signal) => getSuggestions(normalized, { signal }), [normalized]);
+  // From the member's saved profile, on the server: reloaded when it changes.
+  const suggestions = useApi((signal) => getSuggestions({ signal }), [user.id, mine.data?.published?.id, mine.data?.draft]);
   const unread = useApi((signal) => getUnreadCount({ signal }), [user.id]);
   const isAuPair = user.role === 'aupair';
   const profileCountry = !isAuPair && profile ? countries?.find((c) => c.slug === profile.country) : undefined;
@@ -59,7 +60,7 @@ const Dashboard = () => {
     const c = countries?.find((x) => x.slug === slug);
     return c ? (c.name[lang] ?? c.name.en) : '';
   };
-  const publicPath = `/${isAuPair ? 'au-pairs' : 'families'}/me-${user.id}`;
+  const publicPath = mine.data?.published ? `/${isAuPair ? 'au-pairs' : 'families'}/${mine.data.published.id}` : null;
   const journeyDone = journeySteps.flatMap((s) => s.tasks).filter((task) => journey?.done?.[task]).length;
   const familyCountry = !isAuPair && normalized?.country ? countries?.find((c) => c.slug === normalized.country) : null;
 

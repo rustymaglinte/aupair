@@ -3,14 +3,6 @@
         padding-block: var(--space-8) var(--space-16);
     }
 
-    .sampleNotice {
-        padding: var(--space-3) var(--space-4);
-        margin-bottom: var(--space-6);
-        font-size: var(--text-sm);
-        color: var(--color-warning-text);
-        background: var(--color-warning-subtle);
-        border-radius: var(--radius-md);
-    }
 
     .layout {
         display: grid;
@@ -166,5 +158,18 @@
         flex-direction: column;
         align-items: center;
         gap: var(--space-3);
+    }
+
+    .pages {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-4);
+        margin-top: var(--space-8);
+
+        p {
+            margin: 0;
+            color: var(--color-text-muted);
+        }
     }
 }

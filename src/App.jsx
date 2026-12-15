@@ -22,11 +22,18 @@ const StoryDetail = lazy(() => import('./pages/Stories/StoryDetail'));
 import ShortlistProvider from './features/shortlist/ShortlistProvider';
 import SessionProvider from './features/session/SessionProvider';
 import RequireAuth from './features/session/RequireAuth';
+import ByViewer from './features/session/ByViewer';
 const ProfileBuilder = lazy(() => import('./pages/ProfileBuilder/ProfileBuilder'));
 const Dashboard = lazy(() => import('./pages/Dashboard/Dashboard'));
 const Messages = lazy(() => import('./pages/Messages/Messages'));
+const Settings = lazy(() => import('./pages/Settings/Settings'));
 const Login = lazy(() => import('./pages/Auth/Login'));
 const Register = lazy(() => import('./pages/Auth/Register'));
+const CheckEmail = lazy(() => import('./pages/Auth/CheckEmail'));
+const VerifyEmail = lazy(() => import('./pages/Auth/VerifyEmail'));
+const ForgotPassword = lazy(() => import('./pages/Auth/ForgotPassword'));
+const ResetPassword = lazy(() => import('./pages/Auth/ResetPassword'));
+const ConfirmEmailChange = lazy(() => import('./pages/Auth/ConfirmEmailChange'));
 import NotFound from './components/NotFound';
 
 // Pages load on first visit (code splitting); Home and NotFound stay in the main bundle.
@@ -57,17 +64,24 @@ const App = () => {
               <Route path="journey" element={<Journey />} />
               <Route path="au-pairs" element={<AuPairs />} />
               <Route path="au-pairs/:id" element={<AuPairProfile />} />
-              <Route path="families" element={<Families />} />
-              <Route path="families/:id" element={<FamilyProfile />} />
-              <Route path="shortlist" element={<Shortlist />} />
+              {/* Private fields: remounted for each viewer, so nothing loaded for another stays. */}
+              <Route path="families" element={<ByViewer><Families /></ByViewer>} />
+              <Route path="families/:id" element={<ByViewer><FamilyProfile /></ByViewer>} />
+              <Route path="shortlist" element={<ByViewer><Shortlist /></ByViewer>} />
               <Route path="stories" element={<Stories />} />
               <Route path="stories/:id" element={<StoryDetail />} />
             <Route path="profile/edit" element={<RequireAuth><ProfileBuilder /></RequireAuth>} />
             <Route path="dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
             <Route path="messages" element={<RequireAuth><Messages /></RequireAuth>} />
             <Route path="messages/:id" element={<RequireAuth><Messages /></RequireAuth>} />
+            <Route path="settings" element={<RequireAuth><Settings /></RequireAuth>} />
               <Route path="login" element={<Login />} />
               <Route path="register" element={<Register />} />
+              <Route path="check-email" element={<CheckEmail />} />
+              <Route path="verify-email" element={<VerifyEmail />} />
+              <Route path="forgot-password" element={<ForgotPassword />} />
+              <Route path="reset-password" element={<ResetPassword />} />
+              <Route path="confirm-email-change" element={<ConfirmEmailChange />} />
               {StyleGuide && (
                 <Route path="styleguide" element={<StyleGuide />} />
               )}

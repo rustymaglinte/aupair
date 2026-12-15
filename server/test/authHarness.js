@@ -9,7 +9,7 @@ import { createContentModule } from '../src/modules/content/index.js';
 import { createMessagesModule } from '../src/modules/messages/index.js';
 import { createProfilesModule } from '../src/modules/profiles/index.js';
 import { createSafetyModule } from '../src/modules/safety/index.js';
-import { API_BASE } from '../../src/api/http/request.js';
+import { API_BASE } from '../../src/api/request.js';
 import { ORIGIN, startApp } from './helpers.js';
 
 export const SECRET = 'auth-test-secret-Zq8vW3nR6tY1uI4oP7aS0dF2';

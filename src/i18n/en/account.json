@@ -58,7 +58,6 @@
     "listLabel": "Conversations",
     "empty": "No conversations yet.",
     "choose": "Choose a conversation.",
-    "sample": "Sample conversation",
     "unknownSender": "Not a member profile",
     "you": "You",
     "viewProfile": "View profile",
@@ -83,7 +82,43 @@
     "actions": {
       "report": "Report",
       "block": "Block",
-      "comingSoon": "Reporting and blocking will be available when accounts launch."
+      "unblock": "Unblock"
+    },
+    "formerMember": "Former member",
+    "erased": "Message deleted",
+    "loadOlder": "Load older messages",
+    "cannotSend": "You can't send messages in this conversation.",
+    "block": {
+      "title": "Block {{name}}?",
+      "text": "Neither of you will be able to send messages in this conversation. They won't be told.",
+      "confirm": "Block",
+      "done": "Blocked.",
+      "unblockTitle": "Unblock {{name}}?",
+      "unblockText": "You'll both be able to send messages again.",
+      "unblockConfirm": "Unblock",
+      "undone": "Unblocked.",
+      "failed": "That didn't work. Try again."
+    },
+    "report": {
+      "title": "Report {{name}}",
+      "text": "We read every report. They won't be told who reported them, and you won't hear back about it.",
+      "reason": "What happened?",
+      "chooseReason": "Choose a reason",
+      "details": "Anything else we should know (optional)",
+      "submit": "Send report",
+      "cancel": "Cancel",
+      "reasons": {
+        "money": "Asked for money or fees",
+        "documents": "Asked for documents or bank details",
+        "offPlatform": "Wanted to move to another app",
+        "harassment": "Harassment or abuse",
+        "fake": "A fake profile",
+        "other": "Something else"
+      },
+      "needReason": "Choose a reason.",
+      "sent": "Thank you. Your report was sent.",
+      "offerBlock": "You can also block them, so neither of you can write again.",
+      "failed": "Your report wasn't sent. Try again."
     }
   }
 }

@@ -25,4 +25,9 @@ describe('request', () => {
     reply('{"error":{"code":"invalid","message":"Bad","fields":["age"]}}', 400);
     await expect(request('POST', '/x')).rejects.toMatchObject({ status: 400, code: 'invalid', fields: ['age'] });
   });
+
+  it('passes on how long to wait', async () => {
+    vi.stubGlobal('fetch', async () => new Response('{"error":{"code":"rate_limited"}}', { status: 429, headers: { 'retry-after': '90' } }));
+    await expect(request('POST', '/x')).rejects.toMatchObject({ status: 429, retryAfter: 90 });
+  });
 });

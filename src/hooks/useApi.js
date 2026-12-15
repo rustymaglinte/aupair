@@ -25,10 +25,11 @@ export function useApi(request, deps) {
   useEffect(() => {
     const controller = new AbortController();
 
+    // A reply after the inputs changed is ignored, even from a request that didn't stop.
     request(controller.signal).then(
-      (data) => setState({ key, data, error: undefined, loading: false }),
+      (data) => { if (!controller.signal.aborted) setState({ key, data, error: undefined, loading: false }); },
       (error) => {
-        if (error?.name === 'AbortError') return;
+        if (error?.name === 'AbortError' || controller.signal.aborted) return;
         setState((s) => ({ key, data: s.data, error, loading: false }));
       },
     );

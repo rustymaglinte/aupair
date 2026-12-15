@@ -1,8 +1,8 @@
 // The browser's messages and safety clients against the real server, so they can't drift apart.
 import { randomUUID } from 'node:crypto';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, inject, it, vi } from 'vitest';
-import * as messages from '../../src/api/http/messages.js';
-import * as safety from '../../src/api/http/safety.js';
+import * as messages from '../../src/api/messages.js';
+import * as safety from '../../src/api/safety.js';
 import { fetchThrough, startAuthApp } from './authHarness.js';
 import { publishedMember } from './messagesHarness.js';
 import { createTestDatabase } from './testDatabase.js';

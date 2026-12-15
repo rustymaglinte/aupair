@@ -32,8 +32,9 @@ export async function confirmEmailChange({ token, password }, { signal } = {}) {
 export const exportData = ({ password }, { userId, signal } = {}) =>
   request('POST', '/me/export', { body: { password }, userId, signal });
 
-/** Deletes the account for good and signs out. Reports others made keep their evidence (D10). */
-export async function deleteAccount({ password }, { userId, signal } = {}) {
-  await request('DELETE', '/me', { body: { password }, userId, signal });
-  announce();
-}
+/**
+ * Deletes the account for good and signs out. Reports others made keep their evidence (D10).
+ * Doesn't tell other tabs: this tab hears it too, so the caller leaves the account pages first,
+ * then calls `announce()` from ./auth.js.
+ */
+export const deleteAccount = ({ password }, { userId, signal } = {}) => request('DELETE', '/me', { body: { password }, userId, signal });

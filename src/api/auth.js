@@ -1,74 +1,78 @@
-/**
- * Demo accounts, saved in this browser until a real backend exists.
- *
- * ⚠️ Not real authentication. Passwords are validated by the form but never
- * stored or checked: any password signs in to a registered email. A real
- * backend must replace this module (see docs/API_CONTRACT.md); the functions
- * keep the same shapes and error statuses a server would return.
+/*
+ * Accounts and the session (docs/API_CONTRACT.md). Registering doesn't sign in: confirming the
+ * emailed link does, so there are also functions to confirm and to reset.
  */
-import { ApiError, mockRequest } from './client';
-import { ACCOUNTS_KEY, readAccounts, requireUser, sessionUser, setSession } from './demoSession';
-import { writeStored } from '../utils/storage';
+import { request } from './request.js';
 
-const normalizeEmail = (email) => email.trim().toLowerCase();
+const CHANNEL = 'apc-session';
 
-/** Resolves with the signed-in user, or null. Quick, because the app asks once at start-up. */
-export const getCurrentUser = (options) => mockRequest(() => sessionUser(), { delay: 0, ...options });
+// Other tabs can't see an HttpOnly cookie change, so tell them. Only that it changed, never who.
+export function announce() {
+  if (typeof BroadcastChannel === 'undefined') return;
+  const channel = new BroadcastChannel(CHANNEL);
+  channel.postMessage('changed');
+  channel.close();
+}
+
+/** Resolves with the signed-in user, or null. */
+export const getCurrentUser = ({ signal } = {}) => request('GET', '/auth/me', { signal });
 
 /**
- * Calls `listener` when the session may have changed elsewhere (another tab).
- * Returns a function that stops listening.
+ * Calls `listener` when the session may have changed: in another tab, or while this one
+ * was hidden (it can expire). Returns a function that stops listening.
  */
 export function onSessionChange(listener) {
-  const handle = (event) => {
-    if (event.key === null || event.key === 'apc-session' || event.key === ACCOUNTS_KEY) listener();
+  const onVisible = () => {
+    if (document.visibilityState === 'visible') listener();
   };
-  window.addEventListener('storage', handle);
-  return () => window.removeEventListener('storage', handle);
+  const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(CHANNEL);
+  if (channel) channel.onmessage = () => listener();
+  document.addEventListener('visibilitychange', onVisible);
+  return () => {
+    channel?.close();
+    document.removeEventListener('visibilitychange', onVisible);
+  };
 }
 
-/** Creates an account and signs it in. Rejects with 409 if the email is taken. */
-export function register({ role, firstName, lastName, email }, options) {
-  return mockRequest(() => {
-    const list = readAccounts();
-    const normalized = normalizeEmail(email);
-    if (list.some((a) => a.email === normalized)) throw new ApiError('Email already registered', 409);
-    const user = {
-      id: `user-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
-      role,
-      firstName: firstName.trim(),
-      lastName: lastName.trim(),
-      email: normalized,
-      createdAt: new Date().toISOString(),
-    };
-    writeStored(ACCOUNTS_KEY, [...list, user]);
-    setSession(user.id);
-    return user;
-  }, options);
+/** Resolves { status: 'check_email' }, also when the email is taken. Doesn't sign in. */
+export const register = ({ role, firstName, lastName, email, password, language, isAdult }, { signal } = {}) =>
+  request('POST', '/auth/register', { body: { role, firstName, lastName, email, password, language, isAdult }, signal });
+
+/** Confirms the email from the link and signs in. 400 for a bad link, 401 for a wrong password. */
+export async function verifyEmail({ token, password }, { signal } = {}) {
+  const user = await request('POST', '/auth/verify-email', { body: { token, password }, signal });
+  announce();
+  return user;
 }
 
-/** Signs in to an existing account. Rejects with 401 if no account has this email. */
-export function login({ email }, options) {
-  return mockRequest(() => {
-    const user = readAccounts().find((a) => a.email === normalizeEmail(email));
-    if (!user) throw new ApiError('No account with this email', 401);
-    setSession(user.id);
-    return user;
-  }, options);
+export const resendVerification = (email, { signal } = {}) =>
+  request('POST', '/auth/verify-email/resend', { body: { email }, signal });
+
+/** 401 for a wrong email or password, and the same until the email is confirmed: offer to resend the link. */
+export async function login({ email, password }, { signal } = {}) {
+  const user = await request('POST', '/auth/login', { body: { email, password }, signal });
+  announce();
+  return user;
 }
 
-export function logout(options) {
-  // Forget the session on this device immediately, not after the (simulated) server reply.
-  setSession(null);
-  return mockRequest(() => true, options);
+export async function logout({ signal } = {}) {
+  await request('POST', '/auth/logout', { signal });
+  announce();
+  return true;
 }
 
-/** Updates the signed-in user's account fields (name, role). */
-export function updateAccount(changes, options) {
-  return mockRequest(() => {
-    const current = requireUser();
-    const updated = { ...current, ...changes, id: current.id, email: current.email };
-    writeStored(ACCOUNTS_KEY, readAccounts().map((a) => (a.id === current.id ? updated : a)));
-    return updated;
-  }, options);
+export const forgotPassword = (email, { signal } = {}) =>
+  request('POST', '/auth/forgot-password', { body: { email }, signal });
+
+/** Signs out every device. 400 for a bad link. */
+export async function resetPassword({ token, password }, { signal } = {}) {
+  await request('POST', '/auth/reset-password', { body: { token, password }, signal });
+  announce();
+}
+
+/** Changes names only. The role and email can't change here. */
+export async function updateAccount({ firstName, lastName }, { userId, signal } = {}) {
+  const user = await request('PATCH', '/me', { body: { firstName, lastName }, userId, signal });
+  announce();
+  return user;
 }

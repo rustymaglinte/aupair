@@ -144,6 +144,8 @@ export const StoriesSection = () => {
     return c ? (c.name[lang] ?? c.name.en) : '';
   };
 
+  // Production starts with no stories: then there is no section.
+  if (stories?.length === 0) return null;
   return (
     <Section tone="subtle" eyebrow={t('stories.eyebrow')} title={t('stories.title')} intro={t('stories.intro')}>
       {error && <LoadError onRetry={reload} />}
@@ -154,7 +156,7 @@ export const StoriesSection = () => {
           </Reveal>
         ))}
       </ul>
-      <p className={styles.note}>{t('stories.note')}</p>
+      {stories?.some((story) => story.isSample) && <p className={styles.note}>{t('stories.note')}</p>}
       <div className={styles.more}>
         <Button as={Link} to="/stories" variant="secondary">
           {t('stories.more')} <FontAwesomeIcon icon={faArrowRight} aria-hidden="true" />

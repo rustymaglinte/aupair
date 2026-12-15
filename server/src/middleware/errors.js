@@ -17,9 +17,11 @@ export function notFound() {
   throw new HttpError(404, 'not_found', 'Not found');
 }
 
-// What express.json() and the router report, in our words.
+// What express.json(), express.static() and the router report, in our words.
 const CLIENT_ERRORS = {
   400: ['bad_request', 'The request could not be read'],
+  403: ['forbidden', 'Forbidden'],
+  404: ['not_found', 'Not found'],
   413: ['too_large', 'The request is too large'],
   415: ['unsupported_media_type', 'Unsupported content type'],
 };

@@ -1,18 +1,13 @@
-# Sample data
+# Static data
 
-Data used until a backend exists. Pages don't import these files directly (except the static `journey.js` and
-`helpContacts.js`): they call functions in `src/api/`, which wrap this data with `mockRequest`.
+Content the pages import directly, because it must show even when the server can't be reached:
+the journey steps (`journey.js`) and the emergency contacts (`helpContacts.js`).
 
-Countries, exchange rates and stories live in [`shared/src/`](../../shared/src/) instead, because the server
-serves them too. The same conventions apply to them.
+Everything else comes from the server through `src/api/`. Countries, exchange rates and stories live
+in [`shared/src/`](../../shared/src/), because the server serves them; the same conventions apply.
 
 ## Conventions
 
-- One file per collection (`auPairs.js`, `families.js`, …), exporting a plain array.
-- Every record has a stable string `id` (or `slug` for countries).
-- **Sample people** (au pairs, families, stories) are fictional. Mark them with
-  `isSample: true` so the UI can label them, and use illustrated avatars, never
-  photos of real people.
 - **Facts about rules, money or government steps** must carry:
   - `sources`: `[{ label, url }]` pointing to official pages (CFO, DFA, DMW, embassies)
   - `lastVerified`: ISO date (`'2026-12-14'`) of the last check against those sources
@@ -24,3 +19,5 @@ serves them too. The same conventions apply to them.
 
   The UI shows the source and date next to each fact, and flags anything still
   needing verification.
+- **Sample stories** (`shared/src/stories.js`) are fictional, marked `isSample: true`, and never served in
+  production (D14). Use illustrated avatars, never photos of real people.

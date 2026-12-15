@@ -41,6 +41,12 @@ const MultiCheck = ({ legend, hint, error, options, values, onChange, inline = t
   </FieldGroup>
 );
 
+/**
+ * Only the builder's own fields of a saved draft or published profile: a published profile also
+ * has what the server adds (`joined`, say), which a draft may not hold.
+ */
+const builderFields = (empty, source) => Object.fromEntries(Object.keys(empty).filter((key) => source && key in source).map((key) => [key, source[key]]));
+
 const Builder = ({ user, initial, initialPublished, countries }) => {
   // 'countries' is loaded up front: suspending mid-edit would hide the form.
   const { t, i18n } = useTranslation(['builder', 'profile', 'browse', 'countries']);
@@ -59,7 +65,8 @@ const Builder = ({ user, initial, initialPublished, countries }) => {
   const { beforeSignOut } = useSession();
   // Is the form still on screen, and what does it hold? For work that finishes later.
   const live = useRef({ mounted: true, values, step });
-  const save = useCallback((draft) => saveDraft(draft, { userId: user.id }).catch((error) => {
+  // Leaving: sent with keepalive, so it completes while the page closes.
+  const save = useCallback((draft, { leaving = false } = {}) => saveDraft(draft, { userId: user.id, keepalive: leaving }).catch((error) => {
     // On screen the status line says so; after leaving, only a toast can.
     if (!live.current.mounted) toast({ title: t('status.error'), tone: 'danger' });
     throw error;
@@ -414,7 +421,7 @@ const Builder = ({ user, initial, initialPublished, countries }) => {
         {published && (
           <p className={styles.publishedState}>
             {hasChanges ? t('status.unpublished') : t('status.published')}{' · '}
-            <Link to={`/${values.role === 'aupair' ? 'au-pairs' : 'families'}/me-${user.id}`}>{t('actions.view')}</Link>
+            <Link to={`/${values.role === 'aupair' ? 'au-pairs' : 'families'}/${published.id}`}>{t('actions.view')}</Link>
           </p>
         )}
       </aside>
@@ -443,7 +450,7 @@ const ProfileBuilder = () => {
         ) : (
           <Builder
             user={user}
-            initial={{ ...empty, ...(mine.data.draft ?? mine.data.published ?? {}), role: user.role }}
+            initial={{ ...empty, ...builderFields(empty, mine.data.draft ?? mine.data.published), role: user.role }}
             initialPublished={mine.data.published}
             countries={countries}
           />

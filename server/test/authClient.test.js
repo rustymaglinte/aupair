@@ -1,7 +1,7 @@
 // The browser's fetch client against the real server, so the two can't drift apart.
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, inject, it, vi } from 'vitest';
-import * as client from '../../src/api/http/auth.js';
-import { API_BASE } from '../../src/api/http/request.js';
+import * as client from '../../src/api/auth.js';
+import { API_BASE } from '../../src/api/request.js';
 import { API_PATH } from '../src/config.js';
 import { fetchThrough, person, startAuthApp } from './authHarness.js';
 import { createTestDatabase } from './testDatabase.js';

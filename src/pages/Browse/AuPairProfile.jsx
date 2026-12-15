@@ -47,7 +47,7 @@ const AuPairProfile = () => {
       actions={p && (
         <>
           <SaveButton type="aupairs" id={p.id} name={name} size="lg" />
-          <MessageButton id={p.id} role="aupair" name={p.firstName} />
+          <MessageButton id={p.id} role="aupair" name={p.firstName} isOwn={p.isOwn} />
         </>
       )}
     >

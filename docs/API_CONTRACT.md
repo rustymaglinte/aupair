@@ -1,16 +1,16 @@
 # API contract
 
-Every page gets its data through the functions in [`src/api/`](../src/api/). Today they run against sample data and the browser's `localStorage` (via `mockRequest`, which adds a small delay and returns deep copies). A real backend should replace **only these modules**, keeping the same inputs, return shapes and error statuses, so no page needs to change.
+Every page gets its data through the functions in [`src/api/`](../src/api/), which call the server in [`server/`](../server/) through `request()` (`src/api/request.js`). Since Backend Phase 5 there is no demo: accounts, profiles and messages live in Postgres.
 
-This document describes each function as the HTTP endpoint it should become. Paths are suggestions. Where a phase spec in [backend/](backend/HANDOFF.md) differs (pagination, private fields, ids), the spec wins; that phase updates this file.
+Each function is described with its endpoint. The sections headed **On the server** are what the server does; where an older description above one of them differs (pagination, private fields, ids), the server section is right.
 
 ## Conventions
 
 - **Async:** every function returns a Promise. Pages pass an `AbortSignal` (`{ signal }`) so stale requests can be cancelled; a real client should forward it to `fetch`.
-- **Errors:** functions reject with `ApiError` (`src/api/client.js`) carrying an HTTP-style `status`:
+- **Errors:** functions reject with `ApiError` (`src/api/request.js`) carrying the HTTP `status`, and from the server `code`, `fields` and `retryAfter` (seconds, on 429 and 503):
   - `401` not signed in (or no account for a sign-in email)
   - `404` record not found (pages show the 404 page)
-  - `409` conflict (email already registered)
+  - `409 account_changed` (another account signed in on this device meanwhile)
   Network or unexpected errors may reject with anything else; pages show a retry state.
 - **Writes name their account:** they take `userId`, and must answer `409` if a different member is signed in (another tab signed in meanwhile).
 - **Text:** user-written text (bios, stories, messages) is stored as written, with a `bioLang`/`lang` code. Interface text is translated in the frontend; the API never returns translated UI strings.
@@ -144,7 +144,7 @@ Cannot change `id` or `email` (email changes need verification).
 User { id, role: 'aupair' | 'family', firstName, lastName, email, createdAt }
 ```
 
-#### On the server (built in Backend Phase 1; the app switches in Phase 5)
+#### On the server (Backend Phase 1; the app uses it since Phase 5)
 
 Client: [`src/api/http/auth.js`](../src/api/http/auth.js). Writes need this site's `Origin` and a JSON body. Errors are `{ error: { code, message, fields? } }`; any of them can also be `429` or `503 busy`, which carry `Retry-After`.
 
@@ -162,9 +162,9 @@ While someone is guessing an email's password from many addresses, sign-ins to t
 | `resetPassword({ token, password })` | `POST /auth/reset-password` | `204`, every device signed out | `400 invalid_token` |
 | `updateAccount({ firstName?, lastName? }, { userId })` | `PATCH /me` with `X-APC-User: userId` | `User` | `400`, `401`, `409 account_changed` |
 
-Links in emails open `/verify-email#token=…`, `/reset-password#token=…`, `/forgot-password` and `/register`: screens to build in Phase 5. Take the token from the fragment, then clear it from the address bar. Confirming needs the password as well as the link, and sign-up needs a box to confirm being 18 or older.
+Links in emails open `/verify-email#token=…`, `/reset-password#token=…`, `/confirm-email-change#token=…`, `/forgot-password` and `/register` (screens built in Phase 5, with `/check-email` and `/settings`). They take the token from the fragment, then clear it from the address bar at once. Confirming needs the password as well as the link, and sign-up needs a box to confirm being 18 or older.
 
-#### Account and privacy on the server (built in Backend Phase 4; the app switches in Phase 5)
+#### Account and privacy on the server (Backend Phase 4; the app uses it since Phase 5)
 
 Client: [`src/api/http/account.js`](../src/api/http/account.js). The session alone is never enough for these, as the app shares an origin with the portfolio: each takes the password again. A wrong one is **`403 wrong_password`**, not `401`, so don't treat it as a lost session. After 5 wrong ones in 10 minutes, `429`. Only wrong passwords count; a password reset that commits meanwhile wins, and the operation answers `403`.
 
@@ -179,10 +179,10 @@ Client: [`src/api/http/account.js`](../src/api/http/account.js). The session alo
 - Changing the email: the link (`/confirm-email-change#token=…`, valid 1 hour) goes to the new address, and the old one is told a change was requested, without the new address. Confirming needs no session (the link may open elsewhere) but needs the password. Both addresses are told once it changed. A new request replaces the last; a new password cancels it.
 - Export holds the account, the draft and published profile, every conversation with the member's messages and those received under the sender's public name, their blocks, the reports they made (reason, details, date, status) and their sessions (times, IP, browser). Never another member's email, ids or private fields, who blocked them, report evidence, moderators' notes or reports about them.
 - Deletion erases the text of the messages the member sent; the other member keeps the conversation with "Former member" (D9). Reports and their evidence stay until 12 months after they are closed (D10): say so on the confirmation screen. A confirmation email goes to the old address. The same email can sign up again, to a new, empty account.
-- Screens to build in Phase 5: confirm email change, and the password prompts for these actions.
+- Screens: `/confirm-email-change`, and `/settings` (Phase 5), which asks for the password for each of these.
 
-**What the demo does not do (a backend must):**
-- Store passwords only as salted hashes (e.g. Argon2id/bcrypt); the demo stores no password at all and accepts any password.
+**Done by the server (the demo did none of it):**
+- Store passwords only as salted hashes.
 - Keep sessions in HttpOnly, Secure, SameSite cookies, not `localStorage`.
 - Rate-limit sign-in and sign-up, and verify email addresses.
 - Validate every field server-side (the rules in `shared/src/validation.js` and `shared/src/profileModel.js` are the minimum).
@@ -231,7 +231,7 @@ Message { id, from: 'me' | 'them', text, at }
 - Make **Report** and **Block** work (currently they only explain they're coming), with a moderation queue.
 - Never let a member message themselves or a deleted account.
 
-#### On the server (built in Backend Phase 3; the app switches in Phase 5)
+#### On the server (Backend Phase 3; the app uses it since Phase 5)
 
 Clients: [`src/api/http/messages.js`](../src/api/http/messages.js) and [`src/api/http/safety.js`](../src/api/http/safety.js). Every route needs a session; writes need `X-APC-User`. Someone else's conversation, or a malformed id, answers `404` exactly like one that doesn't exist.
 
@@ -275,8 +275,8 @@ These don't need a backend at first (they're per-device conveniences), but could
 | Journey tracker progress | `apc-journey-<userId>` (`apc-journey` signed out) | `/journey`, dashboard |
 | Shortlist | `apc-shortlist-<userId>` (`apc-shortlist` signed out) | save buttons, `/shortlist` |
 
-Signed-out data moves into a new account at sign-up. A backend should delete `src/api/demoSession.js`; no file outside `src/api/` reads the demo session.
+Signed-out data moves into a new account when its email is confirmed, never on an ordinary sign-in.
 
 Static content is imported directly, not served by the API: journey step ids (`src/data/journey.js`) and emergency contacts (`src/data/helpContacts.js`, so they show even if the API is down).
 
-Demo-only keys that disappear with a real backend: `apc-accounts`, `apc-session`, `apc-profile-draft-*`, `apc-profile-published-*`, `apc-messages-*`.
+The demo's keys (`apc-accounts`, `apc-session`, `apc-profile-draft-*`, `apc-profile-published-*`, `apc-messages-*`, and demo accounts' shortlists and journeys) held personal data on an origin the portfolio shares: `src/utils/clearDemoStorage.js` deletes exactly those, once, on each visit that finds them.

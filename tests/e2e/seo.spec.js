@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.js';
 
 const ldJson = (page) => page.locator('script[type="application/ld+json"]').evaluateAll(
   (scripts) => scripts.map((s) => JSON.parse(s.textContent)),

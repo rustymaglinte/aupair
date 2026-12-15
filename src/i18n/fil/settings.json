@@ -1,0 +1,68 @@
+{
+  "title": "Settings",
+  "intro": "Ang iyong account, password at data.",
+  "passwordLabel": "Ang kasalukuyan mong password",
+  "names": {
+    "heading": "Ang iyong pangalan",
+    "firstName": "Pangalan",
+    "lastName": "Apelyido",
+    "submit": "I-save ang pangalan",
+    "saved": "Na-save ang iyong pangalan."
+  },
+  "password": {
+    "heading": "Password",
+    "intro": "Masa-sign out ang lahat ng iba mong device.",
+    "newPassword": "Bagong password",
+    "confirm": "Kumpirmahin ang bagong password",
+    "submit": "Palitan ang password",
+    "saved": "Napalitan ang iyong password. Na-sign out ang iba mong device."
+  },
+  "email": {
+    "heading": "Email",
+    "current": "Ang email mo ay {{email}}.",
+    "newEmail": "Bagong email",
+    "submit": "Palitan ang email",
+    "sent": "Nagpadala kami ng link sa {{email}}. Mapapalitan ang iyong email kapag binuksan mo ito at inilagay ang iyong password. Gagana ito nang 1 oras."
+  },
+  "blocks": {
+    "heading": "Mga naka-block",
+    "none": "Wala kang na-block.",
+    "since": "Na-block noong {{date}}",
+    "unblock": "I-unblock",
+    "unblockTitle": "I-unblock si {{name}}?",
+    "unblockText": "Makakapagpadala ulit kayo ng mensahe sa isa't isa.",
+    "unblocked": "Na-unblock na.",
+    "formerMember": "Dating miyembro"
+  },
+  "export": {
+    "heading": "I-download ang iyong data",
+    "intro": "Isang file na may iyong account, profile, mga mensahe, mga na-block, mga report na ginawa mo at ang iyong mga pag-sign in. Hanggang 5 bawat araw.",
+    "submit": "I-download"
+  },
+  "unpublish": {
+    "heading": "Itago ang iyong profile",
+    "intro": "Aalisin ang iyong profile sa lahat ng listahan. Mananatili ang iyong draft, kaya maipa-publish mo ito ulit. Magkakaroon ito ng bagong link kapag in-publish ulit.",
+    "submit": "Itago ang profile",
+    "confirmTitle": "Itago ang iyong profile?",
+    "done": "Nakatago na ang iyong profile.",
+    "notPublished": "Hindi naka-publish ang iyong profile."
+  },
+  "delete": {
+    "heading": "Burahin ang iyong account",
+    "intro": "Buburahin nito ang iyong account at profile, at ang mga mensaheng ipinadala mo. \"Dating miyembro\" ang makikita ng mga sinulatan mo. Kung may nag-report ng usapan ninyo, may kopyang itatago kasama ng report para sa kaligtasan hanggang 12 buwan matapos itong isara.",
+    "typeEmail": "I-type ang iyong email address para kumpirmahin",
+    "mismatch": "I-type ang iyong email address nang eksakto.",
+    "submit": "Burahin ang aking account",
+    "done": "Nabura na ang iyong account."
+  },
+  "cancel": "Kanselahin",
+  "errors": {
+    "required": "Kailangan ito.",
+    "passwordLength": "Gumamit ng hindi bababa sa {{min}} na character.",
+    "passwordMatch": "Hindi magkatugma ang mga password.",
+    "sameEmail": "Iyan na ang email mo.",
+    "emailInvalid": "Maglagay ng tamang email address.",
+    "name": "Maglagay ng pangalan.",
+    "accountChanged": "May ibang account na nag-sign in sa device na ito. I-reload ang page."
+  }
+}

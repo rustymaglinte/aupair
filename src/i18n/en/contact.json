@@ -21,7 +21,9 @@
       "partnership": "Partnerships",
       "press": "Press"
     },
-    "notConnected": "Thanks! Our contact form isn't connected yet, so this message wasn't sent. Please email us at {{email}} for now."
+    "sent": "Thank you. Your message was sent; we reply by email.",
+    "failed": "Your message wasn't sent. Try again, or email us at",
+    "tooMany": "You've sent several messages already. Try again later, or email us at"
   },
   "errors": {
     "name": "Enter your name.",

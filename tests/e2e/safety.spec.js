@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures.js';
 
 const question = (page, n) => page.getByRole('group', { name: new RegExp(`^${n}\\.`) });
 const answer = (page, n, label) => question(page, n).getByLabel(label, { exact: true }).check();

@@ -1,10 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// Dedicated port, never reused: every run builds and serves the current code.
+// Dedicated port, never reused: every run serves the current build (`npm run test:e2e` builds first).
 const PORT = 4321;
 
-// End-to-end tests run against the production build served by `vite preview`.
-// First run on a new machine: `npx playwright install --with-deps chromium`.
+// End-to-end tests run against what production runs: Express serving the build, on Postgres
+// (tests/e2e/server.js). First run on a new machine: `npx playwright install --with-deps chromium`.
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
@@ -20,9 +20,11 @@ export default defineConfig({
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
   ],
   webServer: {
-    command: `npm run build && npx vite preview --port ${PORT} --strictPort`,
-    url: `http://localhost:${PORT}/aupaircentral/`,
+    command: 'node tests/e2e/server.js',
+    url: `http://localhost:${PORT}/aupaircentral/api/health`,
     reuseExistingServer: false,
     timeout: 120_000,
+    // So it drops its database on the way out.
+    gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 },
   },
 });

@@ -55,7 +55,7 @@
     "bioHint": "At least {{min}} characters. Write in English so every family can read it.",
     "bioCount": "{{count}} characters",
     "video": "Video introduction",
-    "videoNote": "Uploading a video will be possible when accounts launch.",
+    "videoNote": "Uploading a video isn't available yet.",
     "familyName": "Family name",
     "country": "Country",
     "chooseCountry": "Choose a country",
@@ -83,7 +83,7 @@
     "complete": "Complete",
     "incomplete": "Needs attention",
     "fix": "Fix",
-    "notice": "Publishing makes your profile visible in the browse lists. In this demo it's saved only in this browser."
+    "notice": "Publishing makes your profile visible in the browse lists. Only signed-in members see a family's city and children's ages. Don't put addresses, phone numbers or children's names in your profile."
   },
   "published": "Your profile is published.",
   "errors": {

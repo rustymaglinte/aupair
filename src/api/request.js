@@ -1,8 +1,16 @@
 /*
- * The fetch client for the real server. Nothing imports src/api/http/ yet: the app switches
- * over in Backend Phase 5 (docs/BACKEND_PLAN.md).
+ * The fetch client for the server (server/, docs/API_CONTRACT.md). Every function in src/api/
+ * goes through it.
  */
-import { ApiError } from '../client.js';
+
+/** A failed request: `status`, and from our server `code`, `fields` and `retryAfter`. */
+export class ApiError extends Error {
+  constructor(message, status) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
 
 export const API_BASE = '/aupaircentral/api';
 
@@ -43,5 +51,7 @@ export async function request(method, path, { body, userId, signal, keepalive } 
   const error = new ApiError(data?.error?.message ?? 'Request failed', response.ok ? 502 : response.status);
   error.code = data?.error?.code;
   error.fields = data?.error?.fields;
+  // Seconds to wait, on 429 and 503.
+  error.retryAfter = Number(response.headers.get('retry-after')) || undefined;
   throw error;
 }

@@ -3,18 +3,24 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPersonWalkingLuggage, faHouseChimneyUser } from '@fortawesome/free-solid-svg-icons';
-import { Button, Field, Input } from '../../ui';
+import { Button, Checkbox, Field, Input } from '../../ui';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { MIN_PASSWORD_LENGTH, ROLES, validateRegister, validateRole } from '@aupair/shared/validation';
 import { safeNext, useSession } from '../../features/session/sessionContext';
+import { authError } from './authErrors';
 import AuthLayout from './AuthLayout';
 import styles from './Auth.module.css';
 
 const ROLE_ICONS = { aupair: faPersonWalkingLuggage, family: faHouseChimneyUser };
 const TOTAL_STEPS = 2;
+// The server's field names, as this form's error messages.
+const SERVER_FIELDS = {
+  role: 'errors.role', firstName: 'errors.firstName', lastName: 'errors.lastName', email: 'errors.emailInvalid',
+  password: 'errors.passwordLength', isAdult: 'errors.isAdult',
+};
 
 const Register = () => {
-  const { t } = useTranslation('auth');
+  const { t, i18n } = useTranslation('auth');
   usePageMeta(t('register.title'), t('register.metaDescription'));
 
   const { user, signUp } = useSession();
@@ -22,14 +28,12 @@ const Register = () => {
   const [busy, setBusy] = useState(false);
   // ?role=aupair or ?role=family skips the role step.
   const [params] = useSearchParams();
-  // New accounts go to the profile builder unless they were on their way somewhere.
-  const next = safeNext(params.get('next'), '/profile/edit?welcome=1');
   const loginPath = params.get('next') ? `/login?next=${encodeURIComponent(safeNext(params.get('next')))}` : '/login';
   const urlRole = ROLES.includes(params.get('role')) ? params.get('role') : '';
 
   const [step, setStep] = useState(urlRole ? 2 : 1);
   const [values, setValues] = useState({
-    role: urlRole, firstName: '', lastName: '', email: '', password: '', confirmPassword: '',
+    role: urlRole, firstName: '', lastName: '', email: '', password: '', confirmPassword: '', isAdult: false,
   });
   const [errors, setErrors] = useState({});
   const stepRef = useRef(null);
@@ -43,7 +47,8 @@ const Register = () => {
   };
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
+    const { name, type } = e.target;
+    const value = type === 'checkbox' ? e.target.checked : e.target.value;
     setValues((v) => ({ ...v, [name]: value }));
     setErrors((errs) => ({ ...errs, [name]: undefined }));
   };
@@ -58,22 +63,32 @@ const Register = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     const found = validateRegister(values);
+    if (!values.isAdult) found.isAdult = 'errors.isAdult';
     setErrors(found);
     if (Object.keys(found).length) return;
     setBusy(true);
+    const { role, firstName, lastName, password } = values;
+    const email = values.email.trim();
     try {
-      await signUp(values);
-      navigate(next, { replace: true });
+      // The same answer whether or not the email is taken: the inbox tells the owner which.
+      await signUp({ role, firstName: firstName.trim(), lastName: lastName.trim(), email, password, language: i18n.resolvedLanguage === 'fil' ? 'fil' : 'en', isAdult: true });
+      navigate('/check-email', { replace: true, state: { email } });
     } catch (err) {
       setBusy(false);
-      if (err?.status === 409) setErrors({ email: 'errors.emailTaken' });
-      else setErrors({ form: 'errors.failed' });
+      // The server's own checks, on the fields the form shows; its English message never.
+      const fields = (err?.status === 400 && err.fields) || [];
+      const mapped = Object.fromEntries(fields.filter((field) => SERVER_FIELDS[field]).map((field) => [field, SERVER_FIELDS[field]]));
+      setErrors(Object.keys(mapped).length ? mapped : { form: authError(err) });
     }
   };
 
   if (user && !busy) return <Navigate to={safeNext(params.get('next'))} replace />;
 
-  const errorText = (key) => (errors[key] ? t(errors[key]) : undefined);
+  const errorText = (key) => {
+    const error = errors[key];
+    if (!error) return undefined;
+    return Array.isArray(error) ? t(...error) : t(error);
+  };
 
   return (
     <AuthLayout heading={t('register.heading')}>
@@ -110,11 +125,6 @@ const Register = () => {
         </form>
       ) : (
         <>
-          {errors.email === 'errors.emailTaken' && (
-            <p className={styles.notice}>
-              <Link to={loginPath}>{t('signInInstead')}</Link>
-            </p>
-          )}
           <form noValidate onSubmit={handleSubmit} className={styles.form}>
             <div className={styles.summary}>
               <p>{t('register.signingUpAs')} <strong>{t(`roleNames.${values.role}`)}</strong></p>
@@ -141,13 +151,19 @@ const Register = () => {
             <Field label={t('register.confirmPassword')} error={errorText('confirmPassword')}>
               <Input type="password" name="confirmPassword" autoComplete="new-password" value={values.confirmPassword} onChange={handleChange} />
             </Field>
+            <div>
+              <Checkbox
+                name="isAdult" label={t('register.isAdult')} checked={values.isAdult} onChange={handleChange} required
+                aria-invalid={errors.isAdult ? true : undefined} aria-describedby={errors.isAdult ? 'register-adult-error' : undefined}
+              />
+              {errors.isAdult && <p id="register-adult-error" className={styles.roleError}>{errorText('isAdult')}</p>}
+            </div>
             {errors.form && <p className={styles.roleError} role="alert">{errorText('form')}</p>}
             <Button type="submit" size="lg" fullWidth loading={busy}>{t('register.submit')}</Button>
           </form>
         </>
       )}
 
-      <p className={styles.demoNote}>{t('demoNote')}</p>
       <p className={styles.switch}>
         {t('register.haveAccount')} <Link to={loginPath}>{t('register.login')}</Link>
       </p>

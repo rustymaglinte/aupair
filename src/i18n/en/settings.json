@@ -1,0 +1,68 @@
+{
+  "title": "Settings",
+  "intro": "Your account, your password and your data.",
+  "passwordLabel": "Your current password",
+  "names": {
+    "heading": "Your name",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "submit": "Save name",
+    "saved": "Your name was saved."
+  },
+  "password": {
+    "heading": "Password",
+    "intro": "Every other device will be signed out.",
+    "newPassword": "New password",
+    "confirm": "Confirm new password",
+    "submit": "Change password",
+    "saved": "Your password was changed. Other devices were signed out."
+  },
+  "email": {
+    "heading": "Email",
+    "current": "Your email is {{email}}.",
+    "newEmail": "New email",
+    "submit": "Change email",
+    "sent": "We sent a link to {{email}}. Your email changes when you open it and enter your password. It works for 1 hour."
+  },
+  "blocks": {
+    "heading": "Blocked members",
+    "none": "You haven't blocked anyone.",
+    "since": "Blocked on {{date}}",
+    "unblock": "Unblock",
+    "unblockTitle": "Unblock {{name}}?",
+    "unblockText": "You'll both be able to send messages again.",
+    "unblocked": "Unblocked.",
+    "formerMember": "Former member"
+  },
+  "export": {
+    "heading": "Download your data",
+    "intro": "A file with your account, profile, messages, blocks, the reports you made and your sign-ins. At most 5 a day.",
+    "submit": "Download"
+  },
+  "unpublish": {
+    "heading": "Hide your profile",
+    "intro": "Takes your profile out of every list. Your draft stays, so you can publish it again. Publishing again gives it a new link.",
+    "submit": "Hide profile",
+    "confirmTitle": "Hide your profile?",
+    "done": "Your profile is hidden.",
+    "notPublished": "Your profile isn't published."
+  },
+  "delete": {
+    "heading": "Delete your account",
+    "intro": "This deletes your account and profile and erases the messages you sent. The people you wrote to see \"Former member\". If someone reported a conversation with you, a copy stays with the report for safety until 12 months after it is closed.",
+    "typeEmail": "Type your email address to confirm",
+    "mismatch": "Type your email address exactly as it is.",
+    "submit": "Delete my account",
+    "done": "Your account was deleted."
+  },
+  "cancel": "Cancel",
+  "errors": {
+    "required": "This is required.",
+    "passwordLength": "Use at least {{min}} characters.",
+    "passwordMatch": "Passwords do not match.",
+    "sameEmail": "That is already your email.",
+    "emailInvalid": "Enter a valid email address.",
+    "name": "Enter a name.",
+    "accountChanged": "Another account signed in on this device. Reload the page."
+  }
+}

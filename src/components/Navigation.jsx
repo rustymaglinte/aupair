@@ -44,6 +44,7 @@ const ACCOUNT_ITEMS = [
   { to: '/dashboard', labelKey: 'nav.dashboard' },
   { to: '/profile/edit', labelKey: 'nav.myProfile' },
   { to: '/messages', labelKey: 'nav.messages' },
+  { to: '/settings', labelKey: 'nav.settings' },
 ];
 
 // Must match the desktop breakpoint in Navigation.module.css.

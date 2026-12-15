@@ -1,8 +1,8 @@
 // The browser's account and contact clients against the real server, so they can't drift apart.
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, inject, it, vi } from 'vitest';
-import * as account from '../../src/api/http/account.js';
-import { sendContact } from '../../src/api/http/contact.js';
-import { getMyProfile, unpublishProfile } from '../../src/api/http/myProfile.js';
+import * as account from '../../src/api/account.js';
+import { sendContact } from '../../src/api/contact.js';
+import { getMyProfile, unpublishProfile } from '../../src/api/myProfile.js';
 import { CONTACT_EMAIL, fetchThrough, member, startAuthApp } from './authHarness.js';
 import { publishedMember } from './messagesHarness.js';
 import { createTestDatabase } from './testDatabase.js';
