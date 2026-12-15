@@ -22,22 +22,63 @@ const MAX_PRINTED = 500;
  * are shown as \u{…}, and a backslash as \\, so nothing can pass for an escape. Capped, so
  * padding can't wrap a fake line into view.
  */
-export function printable(text, max = MAX_PRINTED) {
+function printedPieces(text, max) {
   const chars = [...String(text ?? '')];
-  let shown = '';
-  let used = 0;
+  const pieces = [];
+  let length = 0;
+  let previous = '';
+  let marks = 0;
   for (const char of chars) {
     // A space after a space, and blank symbols (braille blank), too: padding can't wrap.
-    const blank = (char === ' ' && shown.endsWith(' ')) || char === '\u2800';
-    const piece = blank || /[\\\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}]|[^\P{Zs} ]/u.test(char)
+    let blank = (char === ' ' && previous === ' ') || char === '\u2800';
+    // A mark with no letter under it, or a third one stacked, can print as nothing.
+    if (/\p{M}/u.test(char)) {
+      marks += 1;
+      blank ||= marks > 2 || !/[\p{L}\p{N}\p{M}]/u.test(previous);
+    } else marks = 0;
+    const piece = blank || /[\\\p{Cc}\p{Cf}\p{Co}\p{Cn}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}]|[^\P{Zs} ]/u.test(char)
       ? (char === '\\' ? '\\\\' : `\\u{${char.codePointAt(0).toString(16)}}`)
       : char;
     // The cap is on what is printed, escapes included.
-    if (shown.length + piece.length > max) break;
-    shown += piece;
-    used += 1;
+    if (length + piece.length > max) break;
+    pieces.push(piece);
+    length += piece.length;
+    previous = piece === char ? char : '';
   }
-  return used < chars.length ? `${shown}…(${chars.length - used} more)` : shown;
+  return { pieces, more: chars.length - pieces.length };
+}
+
+export function printable(text, max = MAX_PRINTED) {
+  const { pieces, more } = printedPieces(text, max);
+  return more ? `${pieces.join('')}…(${more} more)` : pieces.join('');
+}
+
+// Every line of member text starts with this, so none can pass for a line of the output.
+const MEMBER_LINE = '    | ';
+
+/**
+ * Member text on lines of its own, each short enough not to wrap in a terminal `columns` wide,
+ * so a long text can't wrap a made-up line into view. Anything but ASCII counts as two columns.
+ */
+function memberLines(text, { max = MAX_PRINTED, columns = 80 } = {}) {
+  const width = Math.max(10, columns - MEMBER_LINE.length);
+  const { pieces, more } = printedPieces(text, max);
+  if (more) pieces.push(`…(${more} more)`);
+  const lines = [];
+  let line = '';
+  let used = 0;
+  for (const piece of pieces) {
+    const size = [...piece].reduce((sum, char) => sum + (char.codePointAt(0) < 0x80 ? 1 : 2), 0);
+    if (used + size > width && line) {
+      lines.push(line);
+      line = '';
+      used = 0;
+    }
+    line += piece;
+    used += size;
+  }
+  lines.push(line);
+  return lines.map((part) => MEMBER_LINE + part);
 }
 
 function age(date) {
@@ -80,21 +121,34 @@ const COMMANDS = {
     }
   },
 
-  async show(db, write, [reportId]) {
+  async show(db, write, [reportId], { columns }) {
     const report = await db.selectFrom('report').selectAll().where('id', '=', id(reportId, 'report')).executeTakeFirst();
     if (!report) throw new UsageError('No such report.');
     const { reporter, reported, messages } = report.evidence;
+    // Whatever a member wrote is on lines of its own after "    | ", so it can't pass for output.
+    const member = (text, max) => memberLines(text, { max, columns }).forEach((line) => write(line));
     write(`Report ${report.id}: ${report.reason}, ${report.status}, ${age(report.created_at)} ago`);
-    // Whatever a member wrote comes after "| ", so it can't pass for a line of this output.
-    write(`Reported: user ${reported?.id ?? 'deleted'} (${reported?.role ?? '?'}) | ${printable(reported?.name ?? 'former member', 100)}`);
-    write(`Reporter: user ${reporter?.id ?? 'deleted'} | ${printable(reporter?.name ?? 'former member', 100)}`);
-    if (report.details) write(`Details | ${printable(report.details)}`);
-    if (reported?.bio) write(`Their bio | ${printable(reported.bio)}`);
+    write(`Reported: user ${reported?.id ?? 'deleted'} (${reported?.role ?? '?'})`);
+    member(reported?.name ?? 'former member', 100);
+    write(`Reporter: user ${reporter?.id ?? 'deleted'}`);
+    member(reporter?.name ?? 'former member', 100);
+    if (report.details) {
+      write('Details:');
+      member(report.details);
+    }
+    if (reported?.bio) {
+      write('Their bio:');
+      member(reported.bio);
+    }
     write(`Last ${messages.length} messages:`);
     for (const m of messages) {
-      write(`  ${m.at} ${m.from.padEnd(8)} ${m.risks.length ? `[${m.risks.join(',')}] ` : ''}| ${m.text == null ? '(erased)' : printable(m.text)}`);
+      write(`  ${m.at} ${m.from}${m.risks.length ? ` [${m.risks.join(',')}]` : ''}${m.text == null ? ' (erased)' : ''}`);
+      if (m.text != null) member(m.text);
     }
-    if (report.resolution) write(`Resolution | ${printable(report.resolution)}`);
+    if (report.resolution) {
+      write('Resolution:');
+      member(report.resolution);
+    }
   },
 
   async dismiss(db, write, [reportId, text]) {
@@ -138,15 +192,15 @@ const COMMANDS = {
   },
 };
 
-/** Runs one command. Resolves to the exit code; `write` prints a line. */
-export async function moderate(db, args, { write, writeError = write }) {
+/** Runs one command. Resolves to the exit code; `write` prints a line, `columns` is the terminal's width. */
+export async function moderate(db, args, { write, writeError = write, columns }) {
   const [name, ...rest] = args;
   if (!Object.hasOwn(COMMANDS, name ?? '')) {
     writeError(USAGE);
     return 2;
   }
   try {
-    await COMMANDS[name](db, write, rest);
+    await COMMANDS[name](db, write, rest, { columns });
     return 0;
   } catch (error) {
     if (!(error instanceof UsageError)) throw error;

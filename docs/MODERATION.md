@@ -23,7 +23,7 @@ In production, run it from a Railway shell for the app service, where `DATABASE_
 
 Every change writes the audit log (`audit_log`) in the same transaction: who acted (`moderation-cli`), what, and the report or user id. Nothing in it can be changed or deleted by the app.
 
-Text in `show` is printed safely. Whatever a member wrote comes after `| ` and is cut at 500 characters. Control, text-direction and invisible characters, and every space but the plain one, appear as `\u{…}`, and a backslash as `\\`, so a message can't fake output or hide words in your terminal.
+Text in `show` is printed safely. Whatever a member wrote is on lines of its own, each starting with `    | ` and short enough not to wrap in your terminal, and is cut at 500 characters. Control, text-direction, invisible, private-use and unassigned characters, marks with no letter under them or stacked more than two, and every space but the plain one, appear as `\u{…}`, and a backslash as `\\`, so a message can't fake output or hide words in your terminal.
 
 ## What the evidence is
 

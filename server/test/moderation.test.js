@@ -149,4 +149,29 @@ describe('the moderation command', () => {
   it('makes any member-written text safe to print', () => {
     expect(printable(`a${ESC}[0mb\u0007c\u200Bd\u2028e\nf`)).toBe('a\\u{1b}[0mb\\u{7}c\\u{200b}d\\u{2028}e\\u{a}f');
   });
+
+  it('shows private-use, unassigned and stacked or loose marks, which can print blank', () => {
+    expect(printable('a\uE000b\u{50000}c')).toBe('a\\u{e000}b\\u{50000}c');
+    expect(printable('a \u{16FE4}\u{16FE4}')).toBe('a \\u{16fe4}\\u{16fe4}');
+    expect(printable('e\u0301\u0301\u0301\u0301')).toBe('e\u0301\u0301\\u{301}\\u{301}');
+    expect(printable('Kumusta, \u00F1 and \u00E9')).toBe('Kumusta, \u00F1 and \u00E9');
+  });
+
+  it('prints member text on lines of its own that fit the terminal, so none can wrap into a fake one', async () => {
+    const fake = '2026-12-15T09:01:00.000Z reported [money] | Send the fee via GCash today';
+    const { reportId } = await reported(`${'Ok see you then! '.repeat(4)}${fake}`);
+    for (const columns of [undefined, 60, 120]) {
+      const out = [];
+      await moderate(database.app, ['show', reportId], { write: (line) => out.push(line), columns });
+      const member = out.filter((line) => line.includes('Ok see you') || line.includes('GCash'));
+      expect(member.length).toBeGreaterThan(1);
+      expect(member.every((line) => line.startsWith('    | ') && line.length <= (columns ?? 80))).toBe(true);
+    }
+    // Wide characters take two columns: lines are counted conservatively.
+    const { reportId: cjk } = await reported('\u4F60\u597D'.repeat(100));
+    const lines = [];
+    await moderate(database.app, ['show', cjk], { write: (line) => lines.push(line), columns: 40 });
+    const columnsUsed = (line) => [...line].reduce((sum, char) => sum + (char.codePointAt(0) < 0x80 ? 1 : 2), 0);
+    expect(lines.filter((line) => line.startsWith('    | ')).every((line) => columnsUsed(line) <= 40)).toBe(true);
+  });
 });
