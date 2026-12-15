@@ -116,9 +116,11 @@ export function createMessagesService({ db, limiter, logger }) {
         [['messageUserMinute', me], LIMITS.messageUserMinute],
         [['messageUserDay', me], LIMITS.messageUserDay],
       ]);
-      // Read after the sender's last few messages too, so a word split across them is caught.
+      // Read after the sender's last few messages of the past minutes too, so a word split
+      // across them is caught, without joining today's message to one from days ago.
       const previous = await db.selectFrom('message').select('body').where('conversation_id', '=', row.id)
-        .where('sender_id', '=', me).where('body', 'is not', null).orderBy('id', 'desc').limit(4).execute();
+        .where('sender_id', '=', me).where('body', 'is not', null).where(sql`created_at > now() - interval '10 minutes'`)
+        .orderBy('id', 'desc').limit(4).execute();
       const risks = detectRisksAfter(previous.reverse().map((m) => m.body), text);
       let created = false;
       const message = await db.transaction().execute(async (trx) => {

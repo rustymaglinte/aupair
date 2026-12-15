@@ -187,6 +187,13 @@ describe('sending', () => {
     expect((await send(family, id, 'Thank you!')).body.risks).toEqual([]);
   });
 
+  it("doesn't join a message to one from long ago", async () => {
+    const { family, id } = await pair();
+    await send(family, id, 'Please send me your pass');
+    await database.app.updateTable('message').set({ created_at: new Date(Date.now() - 3600000) }).where('conversation_id', '=', id).execute();
+    expect((await send(family, id, 'port copy and we are done')).body.risks).toEqual([]);
+  });
+
   it('takes no flags from the sender', async () => {
     const { family, id } = await pair();
     const response = await family.browser.post(`/me/conversations/${id}/messages`, { text: 'Pay me', clientId: randomUUID(), risks: [] }, as(family));
