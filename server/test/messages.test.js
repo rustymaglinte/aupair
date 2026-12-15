@@ -179,6 +179,14 @@ describe('sending', () => {
     expect((await family.browser.get(`/me/conversations/${id}`)).body.risks).toEqual([]);
   });
 
+  it('flags a word split across messages, on the message that completes it', async () => {
+    const { maria, family, id } = await pair();
+    expect((await send(family, id, 'Please send me your pass')).body.risks).toEqual([]);
+    expect((await send(family, id, 'port copy and we are done')).body.risks).toEqual(['documents']);
+    expect((await maria.browser.get(`/me/conversations/${id}`)).body.risks).toEqual(['documents']);
+    expect((await send(family, id, 'Thank you!')).body.risks).toEqual([]);
+  });
+
   it('takes no flags from the sender', async () => {
     const { family, id } = await pair();
     const response = await family.browser.post(`/me/conversations/${id}/messages`, { text: 'Pay me', clientId: randomUUID(), risks: [] }, as(family));

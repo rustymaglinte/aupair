@@ -1,4 +1,4 @@
-import { detectRisks } from '@aupair/shared/safetyCheck';
+import { detectRisksAfter } from '@aupair/shared/safetyCheck';
 import { sql } from 'kysely';
 import { HttpError } from '../../middleware/errors.js';
 import { visibleRows } from '../profiles/queries.js';
@@ -110,7 +110,10 @@ export function createMessagesService({ db, limiter, logger }) {
         [['messageUserDay', me], await limiter.consume(['messageUserDay', me], LIMITS.messageUserDay)],
       ];
       const refund = () => Promise.all(spent.map(([key, window]) => limiter.refund(key, window)));
-      const risks = detectRisks(text);
+      // Read after the sender's last few messages too, so a word split across them is caught.
+      const previous = await db.selectFrom('message').select('body').where('conversation_id', '=', row.id)
+        .where('sender_id', '=', me).where('body', 'is not', null).orderBy('id', 'desc').limit(4).execute();
+      const risks = detectRisksAfter(previous.reverse().map((m) => m.body), text);
       let created = false;
       const message = await db.transaction().execute(async (trx) => {
         await lockPair(trx, me, row.other_id);
