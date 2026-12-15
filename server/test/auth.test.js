@@ -415,6 +415,52 @@ describe('rate limits', () => {
     expect(await app.emailsTo(email)).toHaveLength(5);
   });
 
+  it('count plus-aliases and Gmail dots as one inbox', async () => {
+    const tag = Date.now();
+    const statuses = [];
+    for (const local of [`m${tag}`, `m${tag}+a`, `m.${tag}`, `m${tag}+b`, `m.${tag}+c`, `m${tag}+d`]) {
+      statuses.push((await app.browser().post('/auth/register', person({ email: `${local}@gmail.com` }))).status);
+    }
+    expect(statuses).toEqual([202, 202, 202, 202, 202, 429]);
+  });
+
+  it("can't be used up to block a member's recovery", async () => {
+    const maria = await member(app);
+    for (let i = 0; i < 6; i += 1) await app.browser().post('/auth/register', person({ email: maria.email }));
+    await app.browser().post('/auth/forgot-password', { email: maria.email });
+    expect((await app.emailsTo(maria.email)).at(-1).subject).toContain('Reset your');
+  });
+
+  it('stop reset emails quietly, leaving the links already sent working', async () => {
+    const maria = await member(app);
+    const statuses = [];
+    for (let i = 0; i < 8; i += 1) statuses.push((await app.browser().post('/auth/forgot-password', { email: maria.email })).status);
+    expect(new Set(statuses)).toEqual(new Set([202]));
+    expect((await app.emailsTo(maria.email)).filter((email) => email.subject.includes('Reset your'))).toHaveLength(5);
+    const token = await app.tokenFor(maria.email);
+    expect((await app.browser().post('/auth/reset-password', { token, password: 'a-new-password' })).status).toBe(204);
+  });
+
+  it('count an IPv6 /48 together when guessing one password', async () => {
+    const { email } = await member(app);
+    let last;
+    for (let i = 1; i <= 11; i += 1) {
+      last = await app.browser({ ip: `2001:db8:9:${i}::1` }).post('/auth/login', { email, password: 'wrong-password' });
+    }
+    expect(last.status).toBe(429);
+  });
+
+  it('let a member locked out by guessing back in after a reset', async () => {
+    const maria = await member(app);
+    for (let i = 0; i < 101; i += 1) {
+      await app.browser().postOnly('/auth/login', { email: maria.email, password: `wrong-password-${i}` });
+    }
+    expect((await app.browser().post('/auth/login', { email: maria.email, password: maria.password })).status).toBe(429);
+    await app.browser().post('/auth/forgot-password', { email: maria.email });
+    await app.browser().post('/auth/reset-password', { token: await app.tokenFor(maria.email), password: 'a-new-password' });
+    expect((await app.browser().post('/auth/login', { email: maria.email, password: 'a-new-password' })).status).toBe(200);
+  }, 40000);
+
   it('apply to guessing the password on a confirmation link', async () => {
     const details = person();
     await app.browser().post('/auth/register', details);

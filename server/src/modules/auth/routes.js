@@ -1,7 +1,7 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { Router } from 'express';
-import { ipKey } from '../../middleware/rateLimit.js';
-import { LIMITS } from './limits.js';
+import { ipBlockKey, ipKey } from '../../middleware/rateLimit.js';
+import { LIMITS, mailboxKey } from './limits.js';
 import { parse, schemas } from './schemas.js';
 import { authHeaders, loadUser, passOnCookies, requireUser, toUser } from './session.js';
 
@@ -37,15 +37,11 @@ export function authRouter({ auth, service, limiter, work, minResponseMs }) {
   const limit = (name, ...key) => limiter.consume([name, ...key], LIMITS[name]);
   const anonymous = (req) => authHeaders(req, { withCookie: false });
 
-  async function limitEmail(req, email) {
-    await limit('emailIp', ipKey(req.clientIp));
-    await limit('emailTo', email);
-  }
-
   router.post('/auth/register', async (req, res) => {
     const input = parse(schemas.register, req.body);
     await limit('registerIp', ipKey(req.clientIp));
-    await limit('emailTo', input.email);
+    await limit('registerBlock', ipBlockKey(req.clientIp));
+    await limit('registerMailbox', mailboxKey(input.email));
     const headers = anonymous(req);
     await acceptThenDo(res, 'register', () => service.register(input, headers));
   });
@@ -62,7 +58,8 @@ export function authRouter({ auth, service, limiter, work, minResponseMs }) {
 
   router.post('/auth/verify-email/resend', async (req, res) => {
     const { email } = parse(schemas.emailOnly, req.body);
-    await limitEmail(req, email);
+    await limit('resendIp', ipKey(req.clientIp));
+    await limit('resendMailbox', mailboxKey(email));
     const headers = anonymous(req);
     await acceptThenDo(res, 'resend', () => service.resendVerification(email, headers));
   });
@@ -72,6 +69,7 @@ export function authRouter({ auth, service, limiter, work, minResponseMs }) {
     const ip = ipKey(req.clientIp);
     await limit('loginIp', ip);
     await limit('loginEmailIp', input.email, ip);
+    await limit('loginEmailBlock', input.email, ipBlockKey(req.clientIp));
     await limit('loginEmail', input.email);
     const { user, headers } = await evenTiming(() => work.run(() => service.signIn(input, anonymous(req))));
     passOnCookies(res, headers);
@@ -91,9 +89,12 @@ export function authRouter({ auth, service, limiter, work, minResponseMs }) {
 
   router.post('/auth/forgot-password', async (req, res) => {
     const { email } = parse(schemas.emailOnly, req.body);
-    await limitEmail(req, email);
+    await limit('forgotIp', ipKey(req.clientIp));
+    const send = await limiter.allow(['forgotMailbox', mailboxKey(email)], LIMITS.forgotMailbox);
     const headers = anonymous(req);
-    await acceptThenDo(res, 'forgot', () => service.forgotPassword(email, headers));
+    await acceptThenDo(res, 'forgot', async () => {
+      if (send) await service.forgotPassword(email, headers);
+    });
   });
 
   router.post('/auth/reset-password', async (req, res) => {

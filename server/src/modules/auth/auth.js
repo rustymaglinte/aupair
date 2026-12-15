@@ -17,7 +17,7 @@ export const AUTH_IP_HEADER = 'x-apc-verified-ip';
  * deliberately never mounted: routes.js exposes only the flows we use, so endpoints
  * like /update-user, and any added by an upgrade, can't be reached.
  */
-export function authOptions({ db, secret, origin, production, mail, logger }) {
+export function authOptions({ db, secret, origin, production, mail, logger, afterPasswordReset }) {
   return {
     appName: 'Au Pair Central',
     secret,
@@ -44,6 +44,7 @@ export function authOptions({ db, secret, origin, production, mail, logger }) {
       // The database has already ended their sessions and links (migration 0003).
       onPasswordReset: async ({ user }) => {
         mail?.passwordChanged(user);
+        await afterPasswordReset?.(user);
       },
     },
     emailVerification: {

@@ -8,9 +8,12 @@ import { createAuthService } from './service.js';
 const MIN_RESPONSE_MS = 600;
 
 export function createAuthModule({ db, secret, origin, production, mail, logger, minResponseMs = MIN_RESPONSE_MS }) {
-  const auth = createAuth({ db, secret, origin, production, mail, logger });
   const limiter = createRateLimiter({ db, secret });
   const work = createWork({ logger });
+  // Whoever ran up the guesses, the member has now proven the inbox is theirs.
+  const afterPasswordReset = (user) => limiter.clear(['loginEmail', user.email])
+    .catch((error) => logger.error({ err: error }, 'Could not clear the sign-in limit'));
+  const auth = createAuth({ db, secret, origin, production, mail, logger, afterPasswordReset });
   const service = createAuthService({ auth, db, mail, secret });
   return { auth, settled: work.settled, router: authRouter({ auth, service, limiter, work, minResponseMs }) };
 }
