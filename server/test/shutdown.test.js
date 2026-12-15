@@ -33,6 +33,7 @@ it('sends every email it accepted before exiting on SIGTERM', async () => {
       PROXY_SECRET,
       RESEND_API_KEY: 'unused',
       EMAIL_FROM: 'unused@example.com',
+      CONTACT_EMAIL: 'unused@example.com',
       // Longer than the old 10 seconds the process had to stop.
       SEND_MS: '12000',
     },
