@@ -58,7 +58,7 @@ These numbers are not verified yet (`docs/VERIFY.md` §3). The site has no way t
 
 ## Alerts
 
-The server logs `A member's messages were flagged in several conversations today` when one sender's messages are flagged in 3 conversations in a day. It holds counts and flag names only. Alert on it (Backend Phase 6) and check `list` when it fires.
+The server logs `A member's messages were flagged in several conversations today` once a day per sender, when their messages are flagged in 3 conversations. It holds the sender's user id, counts and flag names, never text. Alert on it (Backend Phase 6). There may be no report yet: look the member up by that id in the database, and suspend only on what their messages show.
 
 ## Still to decide (owner)
 

@@ -238,16 +238,21 @@ describe('sending', () => {
     expect(statuses.at(-1)).toBe(429);
   }, 30000);
 
-  it('alerts when a sender is flagged in three conversations a day, without the text', async () => {
+  it('alerts once when a sender is flagged in three conversations a day, naming them, without the text', async () => {
     const family = await publishedMember(app, 'family');
-    for (let i = 0; i < 3; i += 1) {
+    const ids = [];
+    for (let i = 0; i < 5; i += 1) {
       const maria = await publishedMember(app, 'aupair');
-      const { id } = (await start(family, maria)).body;
-      await send(family, id, 'Send the placement fee by GCash today SECRET-WORDING');
+      ids.push((await start(family, maria)).body.id);
     }
-    const logs = app.allLogs();
-    expect(logs).toContain('flagged in several conversations');
-    expect(logs).not.toContain('SECRET-WORDING');
+    await send(family, ids[0], 'Send the placement fee by GCash today SECRET-WORDING');
+    await send(family, ids[1], 'Send the placement fee by GCash today SECRET-WORDING');
+    // The third and fourth at the same moment: neither may skip the alert.
+    await Promise.all(ids.slice(2).map((id) => send(family, id, 'Send the placement fee by GCash today SECRET-WORDING')));
+    const alerts = app.allLogs().split('\n').filter((line) => line.includes('flagged in several conversations'));
+    expect(alerts).toHaveLength(1);
+    expect(alerts[0]).toContain(family.user.id);
+    expect(app.allLogs()).not.toContain('SECRET-WORDING');
   });
 
   it('leaves no message text in the logs, even when the database fails', async () => {

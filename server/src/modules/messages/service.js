@@ -35,13 +35,19 @@ export function createMessagesService({ db, limiter, logger }) {
     .where('conversation_id', '=', conversationId).where('sender_id', '=', me).where('client_id', '=', clientId)
     .executeTakeFirst();
 
-  /** Warns when a sender's messages were flagged in several conversations today. Counts only. */
+  /**
+   * Warns, once a day per sender, when their messages were flagged in several conversations:
+   * the sender's user id, counts and flag names, never text. The count only claims the alert,
+   * so sends at the same moment can't skip it, nor repeat it.
+   */
   async function watchFlags(me, risks) {
     const { rows: [{ conversations: count }] } = await sql`
       select count(distinct conversation_id)::int as conversations from message
       where sender_id = ${me} and risks <> '{}' and created_at > now() - interval '1 day'
     `.execute(db);
-    if (count === ALERT_CONVERSATIONS) logger?.warn({ conversations: count, risks }, 'A member\'s messages were flagged in several conversations today');
+    if (count < ALERT_CONVERSATIONS) return;
+    const { count: alerts } = await limiter.tally(['flagAlert', me], { seconds: 24 * 60 * 60 });
+    if (alerts === 1) logger?.warn({ userId: me, conversations: count, risks }, 'A member\'s messages were flagged in several conversations today');
   }
 
   return {
