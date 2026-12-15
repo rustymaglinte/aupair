@@ -26,7 +26,12 @@ if (config.production) {
   }
 }
 
-const app = createApp({ logger, checkDatabase: () => checkDatabase(db) });
+const app = createApp({
+  logger,
+  origin: config.origin,
+  proxySecret: config.proxySecret,
+  checkDatabase: () => checkDatabase(db),
+});
 const server = app.listen({ port: config.port, host: config.host }, (error) => {
   if (error) {
     logger.fatal({ err: error }, 'Could not start listening');

@@ -2,12 +2,12 @@ import { Router } from 'express';
 import { afterEach, describe, expect, it } from 'vitest';
 import { API_PATH } from '../src/config.js';
 import { HttpError } from '../src/middleware/errors.js';
-import { startApp } from './helpers.js';
+import { ORIGIN, startApp } from './helpers.js';
 
 let app;
 afterEach(() => app?.close());
 
-const postJson = (body) => ({ method: 'POST', headers: { 'content-type': 'application/json' }, body });
+const postJson = (body) => ({ method: 'POST', headers: { 'content-type': 'application/json', origin: ORIGIN }, body });
 
 function probe() {
   const router = Router();

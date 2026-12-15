@@ -11,7 +11,17 @@ const schema = z.object({
   HOST: z.string().min(1).optional(),
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'silent']).default('info'),
+  APP_ORIGIN: z.url({ protocol: /^https?$/ }).optional(),
+  PROXY_SECRET: z.string().min(32).optional(),
+}).superRefine((env, ctx) => {
+  const require = (name, message = 'required in production') => ctx.addIssue({ code: 'custom', path: [name], message });
+  if (env.APP_ORIGIN && env.APP_ORIGIN !== new URL(env.APP_ORIGIN).origin) require('APP_ORIGIN', 'an origin only, without a path');
+  if (env.NODE_ENV !== 'production') return;
+  if (!env.PROXY_SECRET) require('PROXY_SECRET');
+  if (env.APP_ORIGIN && !env.APP_ORIGIN.startsWith('https://')) require('APP_ORIGIN', 'https in production');
 });
+
+const DEFAULT_ORIGIN = { production: 'https://rustymaglinte.com', development: 'http://localhost:5173' };
 
 /** Reads settings from the environment. Throws naming what is wrong, never echoing the values. */
 export function loadConfig(env = process.env) {
@@ -20,7 +30,7 @@ export function loadConfig(env = process.env) {
     const problems = result.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`);
     throw new Error(`Invalid configuration: ${problems.join('; ')}`);
   }
-  const { NODE_ENV, PORT, HOST, DATABASE_URL, LOG_LEVEL } = result.data;
+  const { NODE_ENV, PORT, HOST, DATABASE_URL, LOG_LEVEL, APP_ORIGIN, PROXY_SECRET } = result.data;
   return Object.freeze({
     production: NODE_ENV === 'production',
     port: PORT,
@@ -28,5 +38,8 @@ export function loadConfig(env = process.env) {
     host: HOST ?? (NODE_ENV === 'development' ? '127.0.0.1' : undefined),
     databaseUrl: DATABASE_URL,
     logLevel: LOG_LEVEL,
+    // The only origin writes are accepted from.
+    origin: APP_ORIGIN ?? DEFAULT_ORIGIN[NODE_ENV],
+    proxySecret: PROXY_SECRET,
   });
 }
