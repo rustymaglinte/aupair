@@ -26,5 +26,5 @@ export function createAuthModule({ db, secret, origin, production, mail, logger,
   const mailer = { ...mail, verifyEmail: capped('verifyEmail'), alreadyRegistered: capped('alreadyRegistered') };
   const auth = createAuth({ db, secret, origin, production, mail: mailer, logger, afterPasswordReset });
   const service = createAuthService({ auth, db, mail: mailer, secret, limiter });
-  return { auth, settled: work.settled, router: authRouter({ auth, service, limiter, work, minResponseMs, limits: { ...LIMITS, ...limits } }) };
+  return { auth, settled: work.settled, stop: work.stop, router: authRouter({ auth, service, limiter, work, minResponseMs, limits: { ...LIMITS, ...limits } }) };
 }

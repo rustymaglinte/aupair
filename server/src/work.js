@@ -7,9 +7,13 @@ import { HttpError } from './middleware/errors.js';
  *   of the slots, so `now` always has one free.
  * Within a lane each client (a network: see ipBlockKey) holds at most `perClient` places,
  * and clients take turns, so one network can neither fill a lane nor make others wait long.
+ * Once a lane is mostly full, a client already holding `crowded` places gets no more, so it
+ * takes many networks, not a few, to keep a newcomer out.
  */
 const LANES = { now: { size: 100, active: 6 }, later: { size: 100, active: 4 } };
 const PER_CLIENT = 15;
+const CROWDED = 2;
+const MOSTLY_FULL = 0.8;
 
 const busy = () => new HttpError(503, 'busy', 'Busy. Try again shortly.', { retryAfter: 2 });
 
@@ -19,8 +23,11 @@ const busy = () => new HttpError(503, 'busy', 'Busy. Try again shortly.', { retr
  *
  * Keep `active` below the database pool's size, so other routes always get a connection.
  */
-export function createWork({ active = 6, lanes = LANES, perClient = PER_CLIENT, logger } = {}) {
+export function createWork({ active = 6, lanes = LANES, perClient = PER_CLIENT, crowded = CROWDED, logger } = {}) {
   let running = 0;
+  let stopped = false;
+  // Places taken and not yet used or released: their handlers may still start background work.
+  let unused = 0;
   const state = Object.fromEntries(Object.entries(lanes).map(([name, rule]) => [name, {
     ...rule,
     held: 0,
@@ -65,15 +72,18 @@ export function createWork({ active = 6, lanes = LANES, perClient = PER_CLIENT, 
   function reserve(laneName, client) {
     const lane = state[laneName];
     const mine = lane.byClient.get(client) ?? 0;
-    if (lane.held >= lane.size || mine >= perClient) throw busy();
+    const full = lane.held >= lane.size || (lane.held >= lane.size * MOSTLY_FULL && mine >= crowded);
+    if (stopped || full || mine >= perClient) throw busy();
     lane.held += 1;
     lane.byClient.set(client, mine + 1);
+    unused += 1;
 
     let used = false;
     let freed = false;
     const free = () => {
       if (freed) return;
       freed = true;
+      if (!used) unused -= 1;
       lane.held -= 1;
       const left = lane.byClient.get(client) - 1;
       if (left) lane.byClient.set(client, left);
@@ -81,8 +91,9 @@ export function createWork({ active = 6, lanes = LANES, perClient = PER_CLIENT, 
     };
 
     function run(task) {
-      if (used) throw new Error('This place was already used');
+      if (used || freed) throw new Error('This place was already used');
       used = true;
+      unused -= 1;
       return new Promise((resolve, reject) => {
         const jobs = lane.waiting.get(client) ?? [];
         jobs.push({ task, resolve, reject, done: free });
@@ -108,8 +119,16 @@ export function createWork({ active = 6, lanes = LANES, perClient = PER_CLIENT, 
 
   return {
     reserve,
+    /** Takes no more work. */
+    stop() {
+      stopped = true;
+    },
+    /** Waits for the background work, including any that handlers holding a place may still start. */
     async settled() {
-      while (background.size) await Promise.all([...background]);
+      while (background.size || unused) {
+        if (background.size) await Promise.all([...background]);
+        else await new Promise((resolve) => { setTimeout(resolve, 20); });
+      }
     },
   };
 }

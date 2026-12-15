@@ -100,6 +100,29 @@ it('runs waiting work someone waits for first', async () => {
   expect(order).toEqual(['now', 'later']);
 });
 
+it('keeps room near full for clients holding little', () => {
+  const work = createWork({ lanes: { now: { size: 10, active: 1 } }, perClient: 15, crowded: 2 });
+  for (let i = 0; i < 4; i += 1) work.reserve('now', 'a');
+  for (let i = 0; i < 4; i += 1) work.reserve('now', 'b');
+  // 8 of 10 held: those holding 2 or more get no more, a newcomer still does.
+  expect(() => work.reserve('now', 'a')).toThrow(expect.objectContaining({ status: 503 }));
+  work.reserve('now', 'c');
+  work.reserve('now', 'd');
+  expect(() => work.reserve('now', 'e')).toThrow(expect.objectContaining({ status: 503 }));
+});
+
+it('takes no work once stopped, and settles places taken before', async () => {
+  const work = createWork();
+  const place = work.reserve('later', 'a');
+  work.stop();
+  expect(() => work.reserve('later', 'b')).toThrow(expect.objectContaining({ status: 503 }));
+  let ran = false;
+  const settled = work.settled();
+  setTimeout(() => place.inBackground('late', () => { ran = true; }), 50);
+  await settled;
+  expect(ran).toBe(true);
+});
+
 it('waits for background work to settle', async () => {
   const work = createWork();
   const { opened, open } = gate();

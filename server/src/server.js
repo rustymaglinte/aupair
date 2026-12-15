@@ -84,6 +84,8 @@ export async function startServer({ config, logger, send, exit = (code) => proce
     const drain = setTimeout(() => server.closeAllConnections(), DRAIN_MS);
     server.close(async () => {
       clearTimeout(drain);
+      // Handlers of connections closed by force may still be running: they get no new work.
+      auth.stop();
       await auth.settled();
       await mail.flush();
       await db.destroy();
