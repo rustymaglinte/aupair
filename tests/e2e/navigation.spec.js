@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test';
 
 // Returns the place nav links live: the slide-out menu on phones, the header on desktop.
 async function openNav(page) {
+  // isVisible() doesn't wait, so let the header render before looking for the toggle.
+  await page.getByRole('banner').first().waitFor();
   const toggle = page.getByRole('button', { name: 'Open menu' });
   if (await toggle.isVisible()) {
     await toggle.click();
