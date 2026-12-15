@@ -458,12 +458,36 @@ describe('rate limits', () => {
     expect(last.status).toBe(429);
   });
 
-  it("can't be used to flood an inbox", async () => {
+  it("can't be used to flood an inbox from one network", async () => {
     const { email } = person();
     const statuses = [];
-    for (let i = 0; i < 6; i += 1) statuses.push((await app.browser().post('/auth/register', person({ email }))).status);
-    expect(statuses).toEqual([202, 202, 202, 202, 202, 429]);
-    expect(await app.emailsTo(email)).toHaveLength(5);
+    for (let i = 0; i < 6; i += 1) {
+      statuses.push((await app.browser({ ip: `2001:db8:5:${i}::1` }).post('/auth/register', person({ email }))).status);
+      statuses.push((await app.browser({ ip: `2001:db8:5:${i}::2` }).post('/auth/verify-email/resend', { email })).status);
+    }
+    expect(statuses).toEqual([202, 202, 202, 202, 202, 202, 202, 202, 202, 202, 429, 429]);
+    expect(await app.emailsTo(email)).toHaveLength(10);
+  });
+
+  it("can't be used up from other networks to block someone's sign-up or resend", async () => {
+    const details = person();
+    for (let i = 0; i < 6; i += 1) {
+      await app.browser().post('/auth/register', person({ email: details.email }));
+      await app.browser().post('/auth/verify-email/resend', { email: details.email });
+    }
+    const before = (await app.emailsTo(details.email)).length;
+    const owner = app.browser();
+    expect((await owner.post('/auth/register', details)).status).toBe(202);
+    expect((await owner.post('/auth/verify-email/resend', { email: details.email })).status).toBe(202);
+    expect(await app.emailsTo(details.email)).toHaveLength(before + 2);
+  });
+
+  it("can't be silenced with aliases, many or few", async () => {
+    const details = person();
+    const flood = app.browser();
+    for (let i = 0; i < 20; i += 1) await flood.post('/auth/register', person({ email: details.email.replace('@', `+a${i}@`) }));
+    expect((await app.browser().post('/auth/register', details)).status).toBe(202);
+    expect(await app.emailsTo(details.email)).toHaveLength(1);
   });
 
   it('cap the sign-up emails one inbox gets, counting plus-aliases and Gmail dots', async () => {

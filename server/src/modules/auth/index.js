@@ -16,10 +16,11 @@ export function createAuthModule({ db, secret, origin, production, mail, logger,
   // and the reset voided every link they were sent.
   const afterPasswordReset = (user) => Promise.all(['loginFailures', 'loginPace', 'forgotEmail'].map((name) => limiter.clear([name, user.email])))
     .catch((error) => logger.error({ err: error }, 'Could not clear the limits after a reset'));
-  // Sign-up emails to one inbox, whatever the aliases, are capped when they are sent.
+  // Sign-up emails to aliases of one inbox are capped when they are sent (limits.js).
   const capped = (kind) => async (user, token) => {
     try {
-      if (await limiter.allow(['signUpMailbox', mailboxKey(user.email)], LIMITS.signUpMailbox)) mail[kind](user, token);
+      const inbox = mailboxKey(user.email);
+      if (user.email === inbox || await limiter.allow(['signUpMailbox', inbox], LIMITS.signUpMailbox)) mail[kind](user, token);
     } catch (error) {
       logger.error({ err: error, email: kind }, 'Could not check the limit, so the email was not sent');
     }

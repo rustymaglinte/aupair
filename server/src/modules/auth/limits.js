@@ -16,12 +16,14 @@ const HOUR = 60 * MINUTE;
 export const LIMITS = {
   registerIp: { max: 60, seconds: HOUR },
   registerBlock: { max: 120, seconds: HOUR },
-  registerEmail: { max: 5, seconds: HOUR },
+  // Per address and network, so that requests from elsewhere can't use up yours.
+  registerEmailBlock: { max: 5, seconds: HOUR },
   resendIp: { max: 60, seconds: HOUR },
   resendBlock: { max: 120, seconds: HOUR },
-  resendEmail: { max: 5, seconds: HOUR },
-  // Confirmation and "you already have an account" emails, from sign-up and resend together.
-  // Above the exact address's limits, so aliases must be many to reach it.
+  resendEmailBlock: { max: 5, seconds: HOUR },
+  // Confirmation and "you already have an account" emails, from sign-up and resend together,
+  // to aliases of one inbox. Not to the address itself (mailboxKey's spelling), so aliases
+  // can't silence it. A Gmail address written with dots counts as an alias.
   signUpMailbox: { max: 15, seconds: HOUR },
   // High, as most requests send nothing, and a carrier address can stand for many people.
   forgotIp: { max: 300, seconds: HOUR },
