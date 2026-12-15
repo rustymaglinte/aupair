@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { betterAuth } from 'better-auth';
 import { API_PATH } from '../../config.js';
 
@@ -74,7 +75,8 @@ export function authOptions({ db, secret, origin, production, mail, logger }) {
       disableOriginCheck: false,
       defaultCookieAttributes: { path: API_PATH, httpOnly: true, sameSite: 'lax', secure: production },
       ipAddress: { ipAddressHeaders: [AUTH_IP_HEADER] },
-      database: { generateId: 'uuid' },
+      // Not 'uuid': on Postgres that omits the id and expects a column default.
+      database: { generateId: () => randomUUID() },
     },
   };
 }

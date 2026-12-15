@@ -1,9 +1,14 @@
 import { createApp } from './app.js';
 import { loadConfig } from './config.js';
 import { assertRestrictedRole, checkDatabase, createDatabase } from './db/database.js';
+import { deleteExpired } from './db/cleanup.js';
+import { createMailer } from './email/mailer.js';
+import { consoleTransport, resendTransport } from './email/transports.js';
 import { createLogger } from './logger.js';
+import { createAuthModule } from './modules/auth/index.js';
 
 const SHUTDOWN_MS = 10000;
+const CLEANUP_MS = 60 * 60 * 1000;
 
 let config;
 try {
@@ -26,12 +31,32 @@ if (config.production) {
   }
 }
 
+const mail = createMailer({
+  origin: config.origin,
+  logger,
+  send: config.production ? resendTransport(config.email) : consoleTransport(),
+});
+const auth = createAuthModule({
+  db,
+  secret: config.authSecret,
+  origin: config.origin,
+  production: config.production,
+  mail,
+  logger,
+});
+
 const app = createApp({
   logger,
   origin: config.origin,
   proxySecret: config.proxySecret,
   checkDatabase: () => checkDatabase(db),
+  routers: [auth.router],
 });
+
+const cleanup = setInterval(() => {
+  deleteExpired(db).catch((error) => logger.error({ err: error }, 'Cleanup failed'));
+}, CLEANUP_MS);
+cleanup.unref();
 const server = app.listen({ port: config.port, host: config.host }, (error) => {
   if (error) {
     logger.fatal({ err: error }, 'Could not start listening');
@@ -47,7 +72,9 @@ function shutDown(signal) {
   stopping = true;
   logger.info({ signal }, 'Shutting down');
   setTimeout(() => process.exit(1), SHUTDOWN_MS).unref();
+  clearInterval(cleanup);
   server.close(async () => {
+    await mail.flush();
     await db.destroy();
     logger.info('Stopped');
   });

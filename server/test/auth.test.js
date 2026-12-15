@@ -1,0 +1,540 @@
+import { signJWT } from 'better-auth/crypto';
+import { sql } from 'kysely';
+import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest';
+import { deleteExpired } from '../src/db/cleanup.js';
+import { member, person, SECRET, startAuthApp } from './authHarness.js';
+import { createTestDatabase } from './testDatabase.js';
+
+let database;
+let app;
+
+beforeAll(async () => {
+  database = await createTestDatabase(inject('databaseUrl'));
+  app = await startAuthApp(database);
+});
+afterAll(async () => {
+  await app?.close();
+  await database?.drop();
+});
+beforeEach(() => database.app.deleteFrom('rate_limit').execute());
+
+const row = (email) => database.app.selectFrom('user').selectAll().where('email', '=', email.toLowerCase()).executeTakeFirst();
+const sessionsOf = (id) => database.app.selectFrom('session').selectAll().where('userId', '=', id).execute();
+
+describe('sign-up and confirmation', () => {
+  it('signs nobody in until confirmed, then signs in', async () => {
+    const maria = person();
+    const browser = app.browser();
+
+    const registered = await browser.post('/auth/register', maria);
+    expect(registered.status).toBe(202);
+    expect(registered.body).toEqual({ status: 'check_email' });
+    expect(registered.cookies).toEqual([]);
+    expect((await row(maria.email)).emailVerified).toBe(false);
+
+    const confirmed = await browser.post('/auth/verify-email', { token: await app.tokenFor(maria.email), password: maria.password });
+    expect(confirmed.status).toBe(200);
+    expect(confirmed.body).toEqual({
+      id: expect.any(String), role: 'aupair', firstName: 'Maria', lastName: 'Santos', email: maria.email, createdAt: expect.any(String),
+    });
+    expect((await browser.get('/auth/me')).body).toEqual(confirmed.body);
+  });
+
+  it('normalizes the email and the names', async () => {
+    const details = person({ firstName: '  Niño ', email: ` MiXed.${Date.now()}@Example.COM ` });
+    expect((await app.browser().post('/auth/register', details)).status).toBe(202);
+    expect(await row(details.email.trim())).toMatchObject({ firstName: 'Niño', name: 'Niño Santos', email: details.email.trim().toLowerCase() });
+  });
+
+  it('records when the age was confirmed', async () => {
+    const { email } = await member(app);
+    expect((await row(email)).adultConfirmedAt).toBeInstanceOf(Date);
+  });
+
+  it('writes in the chosen language', async () => {
+    const details = person({ language: 'fil' });
+    await app.browser().post('/auth/register', details);
+    expect((await app.emailsTo(details.email))[0].subject).toContain('Kumpirmahin');
+  });
+
+  it.each([
+    ['an admin role', { role: 'admin' }, 'role'],
+    ['accountType', { accountType: 'admin' }, 'accountType'],
+    ['emailVerified', { emailVerified: true }, 'emailVerified'],
+    ['a chosen confirmation time', { adultConfirmedAt: '2001-01-01' }, 'adultConfirmedAt'],
+    ['an image', { image: 'https://evil.example/x.png' }, 'image'],
+    ['a redirect', { callbackURL: 'https://evil.example' }, 'callbackURL'],
+    ['no age confirmation', { isAdult: undefined }, 'isAdult'],
+    ['a false age confirmation', { isAdult: false }, 'isAdult'],
+    ['a truthy age confirmation', { isAdult: 'true' }, 'isAdult'],
+    ['an enormous name', { lastName: 'x'.repeat(50000) }, 'lastName'],
+    ['an 81-letter name', { lastName: 'x'.repeat(81) }, 'lastName'],
+    ['a blank name', { firstName: '  ' }, 'firstName'],
+    ['a newline in a name', { firstName: 'Maria\nSantos' }, 'firstName'],
+    ['a NUL in a name', { firstName: 'Ma\u0000ria' }, 'firstName'],
+    ['reversed text in a name', { firstName: 'Maria‮evil' }, 'firstName'],
+    ['a short password', { password: 'short' }, 'password'],
+    ['a 129-character password', { password: 'x'.repeat(129) }, 'password'],
+    ['a look-alike email', { email: 'mariа@example.com' }, 'email'],
+    ['an object as the email', { email: { $ne: null } }, 'email'],
+    ['another language', { language: 'xx' }, 'language'],
+  ])('refuses %s', async (_name, change, field) => {
+    const response = await app.browser().post('/auth/register', person(change));
+    expect(response.status).toBe(400);
+    expect(response.body.error).toMatchObject({ code: 'invalid', fields: [field] });
+  });
+
+  it('survives two sign-ups at the same moment', async () => {
+    const details = person();
+    const results = await Promise.all([1, 2, 3].map(() => app.browser().post('/auth/register', details)));
+    expect(results.map((result) => result.status)).toEqual([202, 202, 202]);
+    const { rows } = await sql`
+      select count(*)::int as n from "user" u join account a on a."userId" = u.id where u.email = ${details.email}
+    `.execute(database.app);
+    expect(rows[0].n).toBe(1);
+  });
+});
+
+describe('account pre-hijacking', () => {
+  it("the inbox's owner can't be made to activate an attacker's password", async () => {
+    const attack = person({ password: 'attacker-password' });
+    await app.browser().post('/auth/register', attack);
+    const token = await app.tokenFor(attack.email);
+
+    const victim = await app.browser().post('/auth/verify-email', { token, password: 'victims-own-password' });
+    expect(victim.status).toBe(401);
+    expect(victim.cookies).toEqual([]);
+    expect((await row(attack.email)).emailVerified).toBe(false);
+  });
+
+  it('signing up again replaces what an attacker left', async () => {
+    const attack = person({ role: 'family', firstName: 'Mallory', password: 'attacker-password' });
+    await app.browser().post('/auth/register', attack);
+    const oldToken = await app.tokenFor(attack.email);
+
+    const mine = { ...attack, role: 'aupair', firstName: 'Maria', password: 'victims-own-password' };
+    await app.browser().post('/auth/register', mine);
+
+    expect((await app.browser().post('/auth/verify-email', { token: oldToken, password: attack.password })).status).toBe(400);
+    const confirmed = await app.browser().post('/auth/verify-email', { token: await app.tokenFor(mine.email), password: mine.password });
+    expect(confirmed.body).toMatchObject({ role: 'aupair', firstName: 'Maria' });
+    expect((await app.browser().post('/auth/login', { email: mine.email, password: attack.password })).status).toBe(401);
+  });
+
+  it("a reset can't confirm a sign-up someone else made", async () => {
+    const attack = person({ role: 'family' });
+    await app.browser().post('/auth/register', attack);
+    await app.browser().post('/auth/forgot-password', { email: attack.email });
+
+    const latest = (await app.emailsTo(attack.email)).at(-1);
+    expect(latest.subject).toContain('Finish signing up');
+    expect(latest.text).not.toContain('#token=');
+    expect((await row(attack.email)).emailVerified).toBe(false);
+  });
+
+  it('signing up again never touches a confirmed account', async () => {
+    const maria = await member(app);
+    const again = person({ email: maria.email, role: 'family', password: 'attacker-password' });
+    expect((await app.browser().post('/auth/register', again)).status).toBe(202);
+    expect(await row(maria.email)).toMatchObject({ id: maria.user.id, accountType: 'aupair', emailVerified: true });
+    expect((await app.browser().post('/auth/login', { email: maria.email, password: again.password })).status).toBe(401);
+    expect((await maria.browser.get('/auth/me')).body.id).toBe(maria.user.id);
+  });
+});
+
+describe('confirmation links', () => {
+  const claimsFor = async () => {
+    const details = person();
+    await app.browser().post('/auth/register', details);
+    return { details, claims: { email: details.email, userId: (await row(details.email)).id } };
+  };
+
+  it.each([
+    ['signed with another secret', (claims) => signJWT(claims, 'another-secret-another-secret-another-0001', 3600)],
+    ['expired', (claims) => signJWT(claims, SECRET, -10)],
+    ['for an email change', (claims) => signJWT({ ...claims, updateTo: 'evil@example.com' }, SECRET, 3600)],
+    ['of another kind', (claims) => signJWT({ ...claims, requestType: 'change-email-verification' }, SECRET, 3600)],
+    ['without a user', ({ email }) => signJWT({ email }, SECRET, 3600)],
+    ['unsigned', (claims) => `${btoa('{"alg":"none"}')}.${btoa(JSON.stringify(claims))}.`],
+    ['not a token', () => 'garbage'],
+  ])('refuses a link %s', async (_name, forge) => {
+    const { details, claims } = await claimsFor();
+    const response = await app.browser().post('/auth/verify-email', { token: await forge(claims), password: details.password });
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('invalid_token');
+    expect((await row(details.email)).emailVerified).toBe(false);
+  });
+
+  it('are not confirmed just by being opened', async () => {
+    const { details } = await claimsFor();
+    const token = await app.tokenFor(details.email);
+    expect((await app.browser().get(`/auth/verify-email?token=${token}`)).status).toBe(404);
+    expect((await row(details.email)).emailVerified).toBe(false);
+  });
+});
+
+describe('who has an account stays private', () => {
+  it('sign-up answers the same for new, waiting and taken emails', async () => {
+    const taken = await member(app);
+    const waiting = person();
+    await app.browser().post('/auth/register', waiting);
+
+    const seen = [];
+    for (const email of [taken.email, waiting.email, person().email]) {
+      const { status, body, cookies } = await app.browser().post('/auth/register', person({ email }));
+      seen.push({ status, body, cookies });
+    }
+    expect(seen[1]).toEqual(seen[0]);
+    expect(seen[2]).toEqual(seen[0]);
+  });
+
+  it('tells the owner of a taken email, in their language', async () => {
+    const taken = await member(app, { language: 'fil' });
+    await app.browser().post('/auth/register', person({ email: taken.email, firstName: 'PAY GCASH NOW' }));
+    const latest = (await app.emailsTo(taken.email)).at(-1);
+    expect(latest.subject).toContain('May account ka na');
+    expect(latest.text).not.toContain('GCASH');
+  });
+
+  it.each(['/auth/forgot-password', '/auth/verify-email/resend'])('%s answers the same', async (path) => {
+    const taken = await member(app);
+    const waiting = person();
+    await app.browser().post('/auth/register', waiting);
+
+    const seen = [];
+    for (const email of [taken.email, waiting.email, person().email]) {
+      const { status, body } = await app.browser().post(path, { email });
+      seen.push({ status, body });
+    }
+    expect(seen[1]).toEqual(seen[0]);
+    expect(seen[2]).toEqual(seen[0]);
+  });
+
+  it('sign-in answers the same for a wrong password and no account', async () => {
+    const taken = await member(app);
+    const waiting = person();
+    await app.browser().post('/auth/register', waiting);
+
+    const seen = [];
+    for (const email of [taken.email, waiting.email, person().email]) {
+      const { status, body } = await app.browser().post('/auth/login', { email, password: 'wrong-password' });
+      seen.push({ status, body });
+    }
+    expect(seen[0].status).toBe(401);
+    expect(seen[1]).toEqual(seen[0]);
+    expect(seen[2]).toEqual(seen[0]);
+  });
+
+  it('takes as long either way', async () => {
+    const slow = await startAuthApp(database, { minResponseMs: 700 });
+    try {
+      const taken = await member(slow);
+      for (const path of ['/auth/register', '/auth/login', '/auth/forgot-password', '/auth/verify-email/resend']) {
+        for (const email of [taken.email, person().email]) {
+          let body = { email };
+          if (path === '/auth/register') body = person({ email });
+          if (path === '/auth/login') body = { email, password: 'wrong-password' };
+          const started = performance.now();
+          await slow.browser().post(path, body);
+          expect(performance.now() - started, path).toBeGreaterThanOrEqual(690);
+        }
+      }
+    } finally {
+      await slow.close();
+    }
+  }, 30000);
+
+  it('never waits for the email to be sent', async () => {
+    let release;
+    const stuck = new Promise((resolve) => { release = resolve; });
+    const hanging = await startAuthApp(database, { send: () => stuck });
+    try {
+      expect((await hanging.browser().post('/auth/register', person())).status).toBe(202);
+    } finally {
+      release();
+      await hanging.close();
+    }
+  });
+});
+
+describe('sign-in', () => {
+  it('works whatever the capitals in the email', async () => {
+    const maria = await member(app);
+    const response = await app.browser().post('/auth/login', { email: maria.email.toUpperCase(), password: maria.password });
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual(maria.user);
+  });
+
+  it('asks an unconfirmed member to confirm, only after the right password', async () => {
+    const details = person();
+    await app.browser().post('/auth/register', details);
+    const response = await app.browser().post('/auth/login', { email: details.email, password: details.password });
+    expect(response.status).toBe(403);
+    expect(response.body.error.code).toBe('email_not_verified');
+    expect(response.cookies).toEqual([]);
+  });
+
+  it('sets one hardened cookie, with no data cached in it', async () => {
+    const maria = await member(app);
+    const { cookies } = await app.browser().post('/auth/login', { email: maria.email, password: maria.password });
+    expect(cookies).toHaveLength(1);
+    const [cookie] = cookies;
+    expect(cookie).toMatch(/^__Secure-apc\.session_token=/);
+    for (const part of ['HttpOnly', 'Secure', 'SameSite=Lax', 'Path=/aupaircentral/api', 'Max-Age=604800']) expect(cookie).toContain(part);
+    expect(cookie).not.toContain('Domain=');
+  });
+
+  it('returns no token in the body', async () => {
+    const maria = await member(app);
+    const { body } = await app.browser().post('/auth/login', { email: maria.email, password: maria.password });
+    expect(Object.keys(body).sort()).toEqual(['createdAt', 'email', 'firstName', 'id', 'lastName', 'role']);
+  });
+
+  it('stores passwords hashed', async () => {
+    const maria = await member(app);
+    const { rows } = await sql`select password from account where "userId" = ${maria.user.id}`.execute(database.app);
+    expect(rows[0].password).not.toContain(maria.password);
+    expect(rows[0].password.length).toBeGreaterThan(100);
+  });
+
+  it('records the address the proxy gave, not one the client claimed', async () => {
+    const maria = await member(app);
+    const browser = app.browser({ ip: '198.51.100.7', headers: { 'x-forwarded-for': '6.6.6.6', 'x-apc-verified-ip': '6.6.6.6' } });
+    await browser.post('/auth/login', { email: maria.email, password: maria.password });
+    const addresses = (await sessionsOf(maria.user.id)).map((session) => session.ipAddress);
+    expect(addresses).toContain('198.51.100.7');
+    expect(addresses).not.toContain('6.6.6.6');
+  });
+});
+
+describe('rate limits', () => {
+  it('stop guessing, whatever addresses the client claims', async () => {
+    const { email } = await member(app);
+    const statuses = [];
+    for (let i = 0; i < 8; i += 1) {
+      const browser = app.browser({ ip: '198.51.100.20', headers: { 'x-forwarded-for': `9.9.9.${i}`, 'x-apc-verified-ip': `8.8.8.${i}` } });
+      statuses.push((await browser.post('/auth/login', { email, password: 'wrong-password' })).status);
+    }
+    expect(statuses).toEqual([401, 401, 401, 401, 401, 429, 429, 429]);
+  });
+
+  it("don't lock the member out from another address", async () => {
+    const maria = await member(app);
+    const attacker = app.browser();
+    for (let i = 0; i < 7; i += 1) await attacker.post('/auth/login', { email: maria.email, password: 'wrong-password' });
+    expect((await app.browser().post('/auth/login', { email: maria.email, password: maria.password })).status).toBe(200);
+  });
+
+  it('count addresses in one IPv6 /64 together', async () => {
+    const { email } = await member(app);
+    let last;
+    for (let i = 1; i <= 6; i += 1) {
+      last = await app.browser({ ip: `2001:db8:7:7::${i}` }).post('/auth/login', { email, password: 'wrong-password' });
+    }
+    expect(last.status).toBe(429);
+  });
+
+  it("can't be used to flood an inbox", async () => {
+    const { email } = person();
+    const statuses = [];
+    for (let i = 0; i < 6; i += 1) statuses.push((await app.browser().post('/auth/register', person({ email }))).status);
+    expect(statuses).toEqual([202, 202, 202, 202, 202, 429]);
+    expect(await app.emailsTo(email)).toHaveLength(5);
+  });
+
+  it('apply to guessing the password on a confirmation link', async () => {
+    const details = person();
+    await app.browser().post('/auth/register', details);
+    const token = await app.tokenFor(details.email);
+    let last;
+    for (let i = 0; i < 11; i += 1) last = await app.browser().post('/auth/verify-email', { token, password: `guess-${i}` });
+    expect(last.status).toBe(429);
+  });
+});
+
+describe('sessions', () => {
+  it('are null when signed out', async () => {
+    const response = await app.browser().get('/auth/me');
+    expect(response.status).toBe(200);
+    expect(response.body).toBeNull();
+  });
+
+  it('refuse a forged cookie', async () => {
+    const { browser } = await member(app);
+    const [name, value] = [...browser.jar][0];
+    const forged = await app.browser().get('/auth/me', { cookie: `${name}=${value.split('.')[0]}.forged-signature` });
+    expect(forged.body).toBeNull();
+  });
+
+  it('refuse an expired one', async () => {
+    const { user, browser } = await member(app);
+    await database.app.updateTable('session').set({ expiresAt: new Date(Date.now() - 1000) }).where('userId', '=', user.id).execute();
+    expect((await browser.get('/auth/me')).body).toBeNull();
+  });
+
+  it('are extended after a day of use', async () => {
+    const { user, browser } = await member(app);
+    await database.app.updateTable('session').set({ expiresAt: new Date(Date.now() + 5 * 864e5) }).where('userId', '=', user.id).execute();
+    expect((await browser.get('/auth/me')).cookies[0]).toContain('Max-Age=604800');
+    expect((await sessionsOf(user.id))[0].expiresAt.getTime()).toBeGreaterThan(Date.now() + 6.9 * 864e5);
+  });
+
+  it('end at sign-out, so a copied cookie is useless', async () => {
+    const { user, browser } = await member(app);
+    const copy = [...browser.jar].map((pair) => pair.join('=')).join('; ');
+    const response = await browser.post('/auth/logout');
+    expect(response.status).toBe(204);
+    expect(browser.jar.size).toBe(0);
+    expect(await sessionsOf(user.id)).toEqual([]);
+    expect((await app.browser().get('/auth/me', { cookie: copy })).body).toBeNull();
+  });
+
+  it('sign-out works when already signed out', async () => {
+    expect((await app.browser().post('/auth/logout')).status).toBe(204);
+  });
+
+  it('sign-out admits a failed delete', async () => {
+    const { user, browser } = await member(app);
+    await sql`revoke delete on "session" from aupair_app`.execute(database.owner);
+    try {
+      expect((await browser.post('/auth/logout')).status).toBe(500);
+      expect(await sessionsOf(user.id)).toHaveLength(1);
+    } finally {
+      await sql`grant delete on "session" to aupair_app`.execute(database.owner);
+    }
+  });
+});
+
+describe('password reset', () => {
+  async function requested() {
+    const maria = await member(app);
+    await app.browser().post('/auth/forgot-password', { email: maria.email });
+    return { maria, token: await app.tokenFor(maria.email) };
+  }
+
+  it('changes the password, ends every session and tells the member', async () => {
+    const { maria, token } = await requested();
+    expect((await app.browser().post('/auth/reset-password', { token, password: 'a-new-password' })).status).toBe(204);
+
+    expect(await sessionsOf(maria.user.id)).toEqual([]);
+    expect((await maria.browser.get('/auth/me')).body).toBeNull();
+    expect((await app.browser().post('/auth/login', { email: maria.email, password: maria.password })).status).toBe(401);
+    expect((await app.browser().post('/auth/login', { email: maria.email, password: 'a-new-password' })).status).toBe(200);
+    expect((await app.emailsTo(maria.email)).at(-1).subject).toContain('was changed');
+  });
+
+  it('works once, even for requests at the same moment', async () => {
+    const { token } = await requested();
+    const results = await Promise.all([1, 2, 3].map((i) => app.browser().post('/auth/reset-password', { token, password: `new-password-${i}` })));
+    expect(results.map((result) => result.status).sort()).toEqual([204, 400, 400]);
+  });
+
+  it('cancels the other links that were sent', async () => {
+    const { maria, token: first } = await requested();
+    await app.browser().post('/auth/forgot-password', { email: maria.email });
+    const second = await app.tokenFor(maria.email);
+    expect(second).not.toBe(first);
+    await app.browser().post('/auth/reset-password', { token: second, password: 'a-new-password' });
+    expect((await app.browser().post('/auth/reset-password', { token: first, password: 'attacker-password' })).status).toBe(400);
+  });
+
+  it('refuses an expired link', async () => {
+    const { maria, token } = await requested();
+    await database.app.updateTable('verification').set({ expiresAt: new Date(Date.now() - 1000) }).where('value', '=', maria.user.id).execute();
+    expect((await app.browser().post('/auth/reset-password', { token, password: 'a-new-password' })).status).toBe(400);
+  });
+
+  it('stores the token hashed', async () => {
+    const { token } = await requested();
+    const { rows } = await sql`select * from verification`.execute(database.app);
+    expect(rows.length).toBeGreaterThan(0);
+    expect(JSON.stringify(rows)).not.toContain(token);
+  });
+});
+
+describe('account changes', () => {
+  const as = (user) => ({ 'x-apc-user': user.id });
+
+  it('update the names', async () => {
+    const { user, browser, email } = await member(app);
+    expect((await browser.patch('/me', { firstName: 'Ria' }, as(user))).body).toEqual({ ...user, firstName: 'Ria' });
+    expect((await row(email)).name).toBe('Ria Santos');
+  });
+
+  it.each([{ role: 'family' }, { accountType: 'family' }, { email: 'new@example.com' }, { id: 'other' }, { emailVerified: false }, {}])('refuse %o', async (change) => {
+    const { user, browser, email } = await member(app);
+    expect((await browser.patch('/me', change, as(user))).status).toBe(400);
+    expect(await row(email)).toMatchObject({ id: user.id, accountType: 'aupair', emailVerified: true });
+  });
+
+  it('need a session', async () => {
+    expect((await app.browser().patch('/me', { firstName: 'Ria' }, { 'x-apc-user': 'anyone' })).status).toBe(401);
+  });
+
+  it('must name their account', async () => {
+    const { browser } = await member(app);
+    expect((await browser.patch('/me', { firstName: 'Ria' })).status).toBe(400);
+  });
+
+  it("can't land in another account", async () => {
+    const maria = await member(app);
+    const ana = await member(app, { firstName: 'Ana' });
+    expect((await ana.browser.patch('/me', { firstName: 'Pwned' }, as(maria.user))).status).toBe(409);
+    expect((await row(ana.email)).firstName).toBe('Ana');
+  });
+});
+
+describe("Better Auth's own endpoints", () => {
+  it.each([
+    'update-user', 'sign-up/email', 'sign-in/email', 'change-email', 'change-password', 'delete-user', 'get-session',
+    'list-sessions', 'request-password-reset', 'send-verification-email', 'sign-in/social', 'link-social', 'revoke-sessions', 'update-session',
+  ])('/auth/%s is not reachable', async (path) => {
+    const { browser } = await member(app);
+    expect((await browser.post(`/auth/${path}`)).status).toBe(404);
+  });
+
+  it.each(['ok', 'error', 'get-session', 'callback/google', 'reset-password/some-token', 'verify-email'])('GET /auth/%s is not reachable', async (path) => {
+    expect((await app.browser().get(`/auth/${path}`)).status).toBe(404);
+  });
+});
+
+describe('CSRF', () => {
+  it.each([['another site', 'https://evil.example'], ['a null origin', 'null']])('refuses writes from %s with a real session', async (_name, origin) => {
+    const { user, browser, email } = await member(app);
+    expect((await browser.patch('/me', { firstName: 'Pwned' }, { origin, 'x-apc-user': user.id })).status).toBe(403);
+    expect((await browser.post('/auth/logout', {}, { origin })).status).toBe(403);
+    expect((await row(email)).firstName).toBe('Maria');
+    expect(await sessionsOf(user.id)).toHaveLength(1);
+  });
+});
+
+describe('logs', () => {
+  it('hold no emails, passwords, tokens or addresses', async () => {
+    const maria = await member(app);
+    await app.browser().post('/auth/register', person({ email: maria.email }));
+    await app.browser().post('/auth/forgot-password', { email: maria.email });
+    const token = await app.tokenFor(maria.email);
+    await app.browser({ ip: '198.51.100.99' }).post('/auth/login', { email: maria.email, password: 'wrong-password' });
+
+    const logs = app.allLogs();
+    expect(logs.length).toBeGreaterThan(0);
+    for (const secret of [maria.email, maria.password, token, '198.51.100.99', '@example.com']) expect(logs).not.toContain(secret);
+  });
+});
+
+describe('cleanup', () => {
+  it('deletes old unconfirmed sign-ups, and nothing else', async () => {
+    const confirmed = await member(app);
+    const old = person();
+    const recent = person();
+    await app.browser().post('/auth/register', old);
+    await app.browser().post('/auth/register', recent);
+    await database.app.updateTable('user').set({ createdAt: new Date(Date.now() - 8 * 864e5) })
+      .where('email', 'in', [old.email, confirmed.email]).execute();
+
+    await deleteExpired(database.app);
+    expect(await row(old.email)).toBeUndefined();
+    expect(await row(recent.email)).toBeDefined();
+    expect(await row(confirmed.email)).toBeDefined();
+  });
+});
