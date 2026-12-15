@@ -115,6 +115,16 @@ describe('sign-up and confirmation', () => {
     expect((await app.browser().post(path, body)).status).toBe(400);
   });
 
+  it('doesn\'t say "you already have an account" when the one found is unconfirmed', async () => {
+    const details = person();
+    await app.browser().post('/auth/register', details);
+    // What a sign-up that lost the race sees: the winner's row, not yet confirmed.
+    const { email, password, firstName, lastName, language, role } = details;
+    await app.auth.api.signUpEmail({ body: { email, password, firstName, lastName, language, name: 'Maria Santos', accountType: role } });
+    await app.browser().post('/auth/logout');
+    expect((await app.emailsTo(details.email)).filter((mail) => mail.subject.includes('already have'))).toEqual([]);
+  });
+
   it('survives two sign-ups at the same moment', async () => {
     const details = person();
     const results = await Promise.all([1, 2, 3].map(() => app.browser().post('/auth/register', details)));

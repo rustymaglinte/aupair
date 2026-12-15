@@ -43,7 +43,9 @@ export function authOptions({ db, secret, origin, production, mail, logger, afte
       // None of these waits for the email to be sent: how long that takes would reveal who has
       // an account. Some wait for the check of the inbox's limit (index.js).
       sendResetPassword: async ({ user, token }) => { mail?.resetPassword(user, token); },
-      onExistingUserSignUp: async ({ user }) => { await mail?.alreadyRegistered(user); },
+      // An unconfirmed one is found only when two sign-ups race (service.js replaces it
+      // otherwise), and its owner has no account to be told about.
+      onExistingUserSignUp: async ({ user }) => { if (user.emailVerified) await mail?.alreadyRegistered(user); },
       // The database has already ended their sessions and links (migration 0003).
       onPasswordReset: async ({ user }) => {
         mail?.passwordChanged(user);
