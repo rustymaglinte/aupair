@@ -57,8 +57,9 @@ for (const [role, empty] of [['aupair', emptyAuPair()], ['family', emptyFamily()
 
 const editor = z.strictObject({ id: z.uuid(), seq: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER) });
 
-// A filter's value: unknown ones are applied as browse.js applies them (most match nobody).
-const filter = z.string().max(40).optional();
+// A filter's value: unknown ones are applied as browse.js applies them (most match nobody),
+// but one Postgres can't take is refused.
+const filter = z.string().max(40).refine(storable).optional();
 const page = (max) => z.string().regex(/^\d{1,3}$/).transform(Number).pipe(z.number().int().min(1).max(max)).optional();
 const paging = { page: page(200), pageSize: page(48) };
 const ids = z.array(z.string().max(100)).max(100).default([]);

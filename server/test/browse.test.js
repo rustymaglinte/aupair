@@ -144,8 +144,12 @@ describe('browse paging', () => {
     expect(body.items).toHaveLength(24);
   });
 
-  it.each(['page=0', 'page=201', 'pageSize=49', 'pageSize=0', 'page=abc', 'page=1&page=2', 'country=a&country=b', 'colour=red', 'country[x]=1', `country=${'x'.repeat(41)}`])('refuses %s', async (q) => {
+  it.each(['available=%00', 'country=%00', 'region=%00', 'language=%00', 'kids=%00', 'page=0', 'page=201', 'pageSize=49', 'pageSize=0', 'page=abc', 'page=1&page=2', 'country=a&country=b', 'colour=red', 'country[x]=1', `country=${'x'.repeat(41)}`])('refuses %s', async (q) => {
     expect((await app.browser().get(`/au-pairs?${q}`)).status).toBe(400);
+  });
+
+  it.each(['country=%00', 'start=%00'])('refuses families with %s', async (q) => {
+    expect((await viewer.browser.get(`/families?${q}`)).status).toBe(400);
   });
 
   it('limits reads to 600 per 10 minutes per address', async () => {
