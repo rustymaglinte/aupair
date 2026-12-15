@@ -18,7 +18,7 @@
  *
  * `issues` lists every finding (an offer can be both too low and too long).
  */
-import { amountOn, findArea, minimumForStay, pocketMoneyRule } from './countryRules.js';
+import { amountOn, findArea, minimumForStay, pocketMoneyRule, todayIn } from './countryRules.js';
 
 // Offers at or above this multiple of the legal minimum get a scam warning.
 export const UNUSUALLY_HIGH_FACTOR = 2;
@@ -35,7 +35,7 @@ const round = (value) => Math.round(value * 100) / 100;
 const isNumber = (value) => typeof value === 'number' && Number.isFinite(value);
 
 export function checkOffer(country, {
-  pocketMoney, hoursPerWeek, currency, period, area, startDate, durationMonths, today,
+  pocketMoney, hoursPerWeek, currency, period, area, startDate, durationMonths, today = todayIn(country),
 } = {}) {
   const issues = [];
   const rule = pocketMoneyRule(country, area);

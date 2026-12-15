@@ -8,7 +8,7 @@ import { getCountries } from '../../api/countries';
 import { getExchangeRates } from '../../api/exchangeRates';
 import { useApi } from '../../hooks/useApi';
 import { usePageMeta } from '../../hooks/usePageMeta';
-import { amountOn } from '@aupair/shared/countryRules';
+import { amountOn, todayIn } from '@aupair/shared/countryRules';
 import { formatDate, toPhp } from '@aupair/shared/currency';
 import PageHeader from '../../components/PageHeader';
 import StatusBadge from '../../components/StatusBadge';
@@ -51,7 +51,7 @@ const Countries = () => {
       (!status || c.statusForFilipinos === status)
       && (!needle || localName(c, lang).toLowerCase().includes(needle) || c.name.en.toLowerCase().includes(needle)));
     const phpOf = (c) => (c.pocketMoney
-      ? toPhp(amountOn(c.pocketMoney) * (c.pocketMoney.period === 'week' ? 52 / 12 : 1), c.pocketMoney.currency, rates.data?.rates) ?? -1
+      ? toPhp(amountOn(c.pocketMoney, todayIn(c)) * (c.pocketMoney.period === 'week' ? 52 / 12 : 1), c.pocketMoney.currency, rates.data?.rates) ?? -1
       : -1);
     return [...list].sort((a, b) => (sort === 'pocketMoney'
       ? phpOf(b) - phpOf(a)

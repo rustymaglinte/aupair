@@ -50,4 +50,9 @@ describe('countries API', () => {
     expect((await getCountry('norway')).name.en).toBe('Norway');
     await expect(getCountry('atlantis')).rejects.toMatchObject({ status: 404 });
   });
+
+  it.each(countries.map((c) => [c.slug, c.timeZone]))('%s has a real time zone (%s)', (_slug, zone) => {
+    expect(() => new Intl.DateTimeFormat('en-US', { timeZone: zone })).not.toThrow();
+    expect(zone).toMatch(/^[A-Z][a-z]+\/[A-Za-z_]+$/);
+  });
 });

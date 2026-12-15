@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { checkOffer, UNUSUALLY_HIGH_FACTOR } from './checkOffer.js';
 
 // Made-up rules: tests must not depend on real (changeable) figures.
@@ -162,5 +162,27 @@ describe('checkOffer', () => {
     const local = { ...country, pocketMoney: { ...country.pocketMoney, mayBeHigher: true } };
     expect(checkOffer(local, { pocketMoney: 1400, hoursPerWeek: 20 }).result).toBe('unconfirmed');
     expect(checkOffer(local, { pocketMoney: 2000, hoursPerWeek: 20 }).result).toBe('unusually_high');
+  });
+});
+
+describe("checkOffer on the destination's day", () => {
+  afterEach(() => { vi.useRealTimers(); });
+  const denmark = {
+    statusForFilipinos: 'open',
+    timeZone: 'Europe/Copenhagen',
+    pocketMoney: { amount: 500, currency: 'EUR', period: 'month', changes: [{ from: '2027-01-01', amount: 600 }] },
+    maxHoursPerWeek: { hours: 30 },
+  };
+  const offer = { pocketMoney: 550, hoursPerWeek: 30 };
+
+  it('applies a new rate from midnight there, whatever the viewer\'s clock says', () => {
+    // 23:30 in Copenhagen on 31 December: the rise is still ahead.
+    vi.useFakeTimers({ now: new Date('2026-12-31T22:30:00Z') });
+    expect(checkOffer(denmark, offer).issues[0]).toMatchObject({ type: 'below_minimum', minimum: 600, from: '2027-01-01' });
+    // 00:30 there on 1 January, though still 31 December in New York: already in force.
+    vi.setSystemTime(new Date('2026-12-31T23:30:00Z'));
+    const after = checkOffer(denmark, offer).issues[0];
+    expect(after).toMatchObject({ type: 'below_minimum', minimum: 600 });
+    expect(after).not.toHaveProperty('from');
   });
 });
