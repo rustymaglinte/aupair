@@ -6,6 +6,8 @@
 import { findArea } from './countryRules.js';
 
 export const MIN_BIO_LENGTH = 50;
+/** Nobody younger may have an account, even where a country allows 17. */
+export const MIN_AGE = 18;
 
 export const emptyAuPair = (user) => ({
   role: 'aupair',
@@ -78,7 +80,7 @@ export function validateStep(profile, step, country) {
   if (profile.role === 'aupair') {
     if (step === 'basics') {
       const age = Number(profile.age);
-      if (blank(profile.age) || !Number.isInteger(age) || age < 17 || age > 35) e.age = 'errors.age';
+      if (blank(profile.age) || !Number.isInteger(age) || age < MIN_AGE || age > 35) e.age = 'errors.age';
       if (!profile.region) e.region = 'errors.region';
       if (!profile.province.trim()) e.province = 'errors.province';
       if (profile.languages.length === 0) e.languages = 'errors.languages';

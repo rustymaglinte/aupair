@@ -2,12 +2,12 @@ import { Router } from 'express';
 import { afterEach, describe, expect, it } from 'vitest';
 import { API_PATH } from '../src/config.js';
 import { HttpError } from '../src/middleware/errors.js';
-import { startApp } from './helpers.js';
+import { ORIGIN, startApp } from './helpers.js';
 
 let app;
 afterEach(() => app?.close());
 
-const postJson = (body) => ({ method: 'POST', headers: { 'content-type': 'application/json' }, body });
+const postJson = (body) => ({ method: 'POST', headers: { 'content-type': 'application/json', origin: ORIGIN }, body });
 
 function probe() {
   const router = Router();
@@ -32,6 +32,23 @@ describe('health', () => {
     const response = await app.request('/health');
     expect(response.status).toBe(503);
     expect(await response.text()).not.toContain('10.0.0.7');
+  });
+
+  it('asks the database once, however often it is called', async () => {
+    let calls = 0;
+    app = await startApp({ checkDatabase: async () => { calls += 1; } });
+    await Promise.all(Array.from({ length: 30 }, () => app.request('/health')));
+    expect(calls).toBe(1);
+  });
+
+  it('answers 503 when the check hangs, and tries again afresh', async () => {
+    let calls = 0;
+    app = await startApp({ readyTimeoutMs: 100, checkDatabase: () => { calls += 1; return new Promise(() => {}); } });
+    const first = await app.request('/health', { signal: AbortSignal.timeout(2000) });
+    expect(first.status).toBe(503);
+    await new Promise((resolve) => { setTimeout(resolve, 1100); });
+    expect((await app.request('/health', { signal: AbortSignal.timeout(2000) })).status).toBe(503);
+    expect(calls).toBe(2);
   });
 
   it('has a public liveness check under the base path that skips the database', async () => {

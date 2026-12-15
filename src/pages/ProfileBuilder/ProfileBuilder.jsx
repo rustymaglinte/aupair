@@ -12,7 +12,7 @@ import { usePageMeta } from '../../hooks/usePageMeta';
 import { upcomingMonths } from '../../hooks/useUrlFilters';
 import { useSession } from '../../features/session/sessionContext';
 import {
-  emptyAuPair, emptyFamily, firstIncompleteStep, hasUnpublishedChanges, MIN_BIO_LENGTH, normalizeProfile, STEPS, validateStep,
+  emptyAuPair, emptyFamily, firstIncompleteStep, hasUnpublishedChanges, MIN_AGE, MIN_BIO_LENGTH, normalizeProfile, STEPS, validateStep,
 } from '@aupair/shared/profileModel';
 import { AU_PAIR_LANGUAGES, KID_GROUPS, REGIONS } from '@aupair/shared/browse';
 import { familyOfferResult } from '../../components/profiles/profileUtils';
@@ -169,7 +169,7 @@ const Builder = ({ user, initial, initialPublished, countries }) => {
       <>
         <div className={styles.row}>
           <Field label={t('fields.age')} error={err('age')}>
-            <Input type="number" inputMode="numeric" min="17" max="35" value={values.age} onChange={(e) => set('age', e.target.value)} />
+            <Input type="number" inputMode="numeric" min={MIN_AGE} max="35" value={values.age} onChange={(e) => set('age', e.target.value)} />
           </Field>
           <Field label={t('fields.region')} error={err('region')}>
             <Select value={values.region} onChange={(e) => set('region', e.target.value)}>

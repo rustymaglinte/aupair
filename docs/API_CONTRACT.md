@@ -2,7 +2,7 @@
 
 Every page gets its data through the functions in [`src/api/`](../src/api/). Today they run against sample data and the browser's `localStorage` (via `mockRequest`, which adds a small delay and returns deep copies). A real backend should replace **only these modules**, keeping the same inputs, return shapes and error statuses, so no page needs to change.
 
-This document describes each function as the HTTP endpoint it should become. Paths are suggestions.
+This document describes each function as the HTTP endpoint it should become. Paths are suggestions. Where a phase spec in [backend/](backend/HANDOFF.md) differs (pagination, private fields, ids), the spec wins; that phase updates this file.
 
 ## Conventions
 
@@ -132,6 +132,26 @@ Cannot change `id` or `email` (email changes need verification).
 ```
 User { id, role: 'aupair' | 'family', firstName, lastName, email, createdAt }
 ```
+
+#### On the server (built in Backend Phase 1; the app switches in Phase 5)
+
+Client: [`src/api/http/auth.js`](../src/api/http/auth.js). Writes need this site's `Origin` and a JSON body. Errors are `{ error: { code, message, fields? } }`; any of them can also be `429` or `503 busy`, which carry `Retry-After`.
+
+While someone is guessing an email's password from many addresses, sign-ins to that email are spaced out: one every 15 seconds, the rest `429` with the seconds to the next turn in `Retry-After`. Show a wait, not an error. A browser that has signed in to that email before, or confirmed it, isn't spaced out: an HttpOnly cookie sent only to `/auth/login`, void everywhere once that browser signs out, and after a new password or 5 wrong ones.
+
+| Function | Endpoint | Success | Errors |
+|---|---|---|---|
+| `register({ role, firstName, lastName, email, password, language?, isAdult: true })` | `POST /auth/register` | `202 { status: 'check_email' }`, also when the email is taken; no session | `400` |
+| `verifyEmail({ token, password })` | `POST /auth/verify-email` | `User`, signed in | `400 invalid_token`, `401 invalid_credentials` |
+| `resendVerification(email)` | `POST /auth/verify-email/resend` | `202`, whatever the email | `400` |
+| `login({ email, password })` | `POST /auth/login` | `User` | `401 invalid_credentials`, also until the email is confirmed (a different answer would reveal members): show a resend link |
+| `logout()` | `POST /auth/logout` | `204` | |
+| `getCurrentUser()` | `GET /auth/me` | `User` or `null` | |
+| `forgotPassword(email)` | `POST /auth/forgot-password` | `202`, whatever the email | `400` |
+| `resetPassword({ token, password })` | `POST /auth/reset-password` | `204`, every device signed out | `400 invalid_token` |
+| `updateAccount({ firstName?, lastName? }, { userId })` | `PATCH /me` with `X-APC-User: userId` | `User` | `400`, `401`, `409 account_changed` |
+
+Links in emails open `/verify-email#token=…`, `/reset-password#token=…`, `/forgot-password` and `/register`: screens to build in Phase 5. Take the token from the fragment, then clear it from the address bar. Confirming needs the password as well as the link, and sign-up needs a box to confirm being 18 or older.
 
 **What the demo does not do (a backend must):**
 - Store passwords only as salted hashes (e.g. Argon2id/bcrypt); the demo stores no password at all and accepts any password.

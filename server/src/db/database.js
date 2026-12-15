@@ -8,9 +8,18 @@ export function createDatabase(connectionString, { logger } = {}) {
     connectionTimeoutMillis: 5000,
     statement_timeout: 10000,
     idle_in_transaction_session_timeout: 15000,
+    // The server's timeouts can't help when the network drops a connection silently: then only
+    // the client notices, by its own timeout, and keep-alive probes find dead idle connections.
+    query_timeout: 15000,
+    keepAlive: true,
+    keepAliveInitialDelayMillis: 10000,
   });
   // Without a listener, a dropped idle connection crashes the process.
   pool.on('error', (error) => logger?.error({ err: error }, 'Idle database connection failed'));
+  // The same while one is checked out: the pool only listens to idle ones. The query still rejects.
+  pool.on('connect', (client) => {
+    client.on('error', (error) => logger?.error({ err: error }, 'Database connection failed'));
+  });
   return new Kysely({ dialect: new PostgresDialect({ pool }) });
 }
 

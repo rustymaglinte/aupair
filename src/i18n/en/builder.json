@@ -87,7 +87,7 @@
   },
   "published": "Your profile is published.",
   "errors": {
-    "age": "Enter your age (17 to 35).",
+    "age": "Enter your age (18 to 35).",
     "region": "Choose your region.",
     "province": "Enter your province or city.",
     "languages": "Choose at least one language.",

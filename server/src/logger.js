@@ -11,7 +11,8 @@ export function createLogger(level = 'info', destination) {
 export function safeError(error) {
   return {
     type: error?.name,
-    code: error?.code,
+    // Better Auth's errors keep theirs in the body.
+    code: error?.code ?? error?.body?.code,
     // The first line of a stack repeats the message, which can quote input.
     stack: error?.stack?.split('\n').filter((line) => /^\s+at /.test(line)).join('\n'),
   };

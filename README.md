@@ -2,7 +2,7 @@
 
 A Filipino-first site that connects au pairs with host families. Live at https://rustymaglinte.com/aupaircentral/.
 
-The app still runs as a front-end demo. Accounts, profiles and messages are a **demo saved in the browser**: they work end to end, but nothing reaches a server until the backend replaces the modules in `src/api/` (see [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md)). The backend is being built in `server/` (see [`docs/BACKEND_PLAN.md`](docs/BACKEND_PLAN.md)). See [`docs/PLAN.md`](docs/PLAN.md) for the roadmap and [`docs/VERIFY.md`](docs/VERIFY.md) for what must be checked before launch.
+The app still runs as a front-end demo. Accounts, profiles and messages are a **demo saved in the browser**: they work end to end, but nothing reaches a server until the backend replaces the modules in `src/api/` (see [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md)). The backend is being built in `server/` (see [`docs/BACKEND_PLAN.md`](docs/BACKEND_PLAN.md), and [`docs/backend/HANDOFF.md`](docs/backend/HANDOFF.md) to work on it). See [`docs/PLAN.md`](docs/PLAN.md) for the roadmap and [`docs/VERIFY.md`](docs/VERIFY.md) for what must be checked before launch.
 
 ## Stack
 
@@ -13,7 +13,7 @@ The app still runs as a front-end demo. Accounts, profiles and messages are a **
 - Radix UI primitives (unstyled) for accessible dialogs, tabs, accordions and toasts
 - `react-i18next` for English / Filipino
 - Vitest + React Testing Library, Playwright for end-to-end tests
-- Server: Express 5, Kysely and Postgres 18
+- Server: Express 5, Better Auth, Kysely and Postgres 18
 
 Requires Node 22.22.2 or newer (`.nvmrc` pins the version CI uses).
 
@@ -40,6 +40,10 @@ Needs Docker for Postgres. The server reads its settings from the environment, o
 |---|---|---|
 | `NODE_ENV` | server | `development` (unset means production) |
 | `DATABASE_URL` | server | `postgres://aupair_api:aupair@127.0.0.1:54329/aupair` |
+| `AUTH_SECRET` | server | any 32+ random characters (`openssl rand -base64 48`) |
+| `PROXY_SECRET` | server | production only: shared with the Cloudflare Worker |
+| `RESEND_API_KEY`, `EMAIL_FROM` | server | production only: development prints emails in the terminal |
+| `APP_ORIGIN` | server | optional: `http://localhost:5173` in development, `https://rustymaglinte.com` in production |
 | `MIGRATION_DATABASE_URL` | migrations | `postgres://postgres:postgres@127.0.0.1:54329/aupair` |
 | `PORT` | server | `3000` (the default, and where Vite's proxy looks) |
 | `HOST` | server | optional: `127.0.0.1` in development, every interface in production |
@@ -48,7 +52,7 @@ Needs Docker for Postgres. The server reads its settings from the environment, o
 ```bash
 npm run db:up        # Postgres 18 on 127.0.0.1:54329
 npm run db:migrate   # needs MIGRATION_DATABASE_URL
-npm run dev:server   # needs DATABASE_URL; http://localhost:5173/aupaircentral/api/health through Vite
+npm run dev:server   # needs DATABASE_URL and AUTH_SECRET; http://localhost:5173/aupaircentral/api/health through Vite
 npm run test:server  # needs db:up; creates and drops its own databases
 npm run db:down      # stops Postgres and keeps its data
 ```
@@ -109,7 +113,7 @@ src/
                    session (demo sign-in, RequireAuth)
   i18n/            setup + en/ and fil/ strings
   api/             fake async API: countries, exchangeRates, profiles, auth, myProfile, messages
-                   (demoSession is private to this folder)
+                   (demoSession is private to this folder; http/ is the client for the server)
   hooks/           useApi, useAutosave, useInView, usePageMeta, useStoredState, useUrlFilters
   data/            countries, journey steps, help contacts, exchange rates,
                    sample au pairs, families and stories
@@ -118,7 +122,9 @@ src/
 shared/            @aupair/shared: rules used by browser and server (country rules, offer
                    check, scam check, profile model, search, validation, money and dates)
 server/            @aupair/server: Express app
-  src/             config, logger, app, middleware/, modules/, db/ (migrations)
+  src/             index (process), server (startup and shutdown), config, logger, app, work
+                   (queue for slow work), middleware/, modules/ (health, auth), email/,
+                   db/ (migrations, cleanup)
   test/            server tests (need Postgres)
   dev/             local database setup
 public/            favicon, touch icon, social preview image
@@ -132,4 +138,5 @@ docs/
   API_CONTRACT.md  what a real backend must provide
   DEPLOY.md        build, upload and server setup
   BACKEND_PLAN.md  backend decisions and phases
+  backend/         HANDOFF.md and a spec for each remaining phase
 ```
