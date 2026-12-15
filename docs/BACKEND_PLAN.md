@@ -112,6 +112,10 @@ Phases 1–4 each include their fetch client. The switch happens at once in Phas
 
 - Set `RAILPACK_NODE_VERSION=24`. Railpack reads `engines` before `.nvmrc`, and ours allows newer versions.
 - Pre-deploy: `npm run db:migrate`. Start: `node server/src/index.js`. Health check: `/health`.
+- `DATABASE_URL` is the restricted login and `MIGRATION_DATABASE_URL` the owner; the server refuses to start in production as the owner. Create the login once, after the first migration:
+  ```sql
+  create role aupair_api login password '<generated>' in role aupair_app;
+  ```
 - Don't add `railway.toml` or `railway.json`: config-as-code is deprecated, and existing files work only until 1 January 2027.
 - A `Dockerfile` at the repository root replaces Railpack automatically.
 - Volume backups and point-in-time recovery reportedly need the Pro plan (Railway community answer; confirm before Phase 6).

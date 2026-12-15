@@ -1,0 +1,23 @@
+# Local development only: these passwords are public.
+name: aupair
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: aupair
+    ports:
+      - "127.0.0.1:54329:5432"
+    volumes:
+      # Postgres 18 images keep data one level above the path older versions used.
+      - postgres-data:/var/lib/postgresql
+      - ./server/dev/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      # Over TCP: while init scripts run, the server only answers on its socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  postgres-data:
