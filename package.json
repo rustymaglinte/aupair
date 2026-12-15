@@ -13,6 +13,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:server": "npm test --workspace @aupair/server",
+    "db:migrate": "npm run db:migrate --workspace @aupair/server",
     "test:e2e": "playwright test"
   },
   "dependencies": {
