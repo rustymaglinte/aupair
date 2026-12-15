@@ -1,0 +1,21 @@
+// The Worker that puts the app at rustymaglinte.com/aupaircentral (docs/DEPLOY.md, step 4).
+// Deployed by the owner from this folder with `npx wrangler deploy`. No secrets here: set
+// PROXY_SECRET with `npx wrangler secret put PROXY_SECRET`, the same value as Railway's.
+{
+  "name": "aupaircentral-proxy",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  // No second door to the API: the route below is the only way in.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    // Also matches /aupaircentralX: the Worker passes anything outside /aupaircentral/ through untouched.
+    { "pattern": "rustymaglinte.com/aupaircentral*", "zone_name": "rustymaglinte.com" }
+  ],
+  "vars": {
+    // The Railway service's public origin, without a path. Replace before the first deploy.
+    "ORIGIN_URL": "https://REPLACE-ME.up.railway.app",
+    // "on" answers 503 with a maintenance page (docs/RUNBOOK.md, "Take it offline").
+    "MAINTENANCE": "off"
+  }
+}

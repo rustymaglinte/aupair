@@ -36,7 +36,9 @@ A suspended member can't sign in, so can't delete their account here. The owner 
 
 ## Logs
 
-Logs are written to standard output and kept by the host. They hold no message text, email addresses, names, tokens or IP addresses: one line per request with a request id, method, route pattern and status. One kind of line holds a user id: the daily alert about a member whose messages were flagged in several conversations (Phase 3). Email errors name the kind of email, never the address. How long the host keeps logs: can't confirm yet (Phase 6).
+Logs are written to standard output and kept by the host. They hold no message text, email addresses, names, tokens or IP addresses: one line per request with a request id, method, route pattern and status. One kind of line holds a user id: the daily alert about a member whose messages were flagged in several conversations (Phase 3). Email errors name the kind of email, never the address. How long the host keeps logs: can't confirm yet.
+
+**Cloudflare's own logs** see every request to the app, with the visitor's IP address and the path (ids in paths included), before the Worker passes it on. How long it keeps them depends on the plan: can't confirm.
 
 ## Processors
 

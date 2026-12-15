@@ -120,7 +120,7 @@ Other functions in [API_CONTRACT.md](API_CONTRACT.md) keep their shapes.
 | [3 — Messages](backend/PHASE_3_MESSAGES.md) ✅ | conversations, scam flags, report, block | L | Every endpoint has a "someone else's data" test |
 | [4 — Account and privacy](backend/PHASE_4_ACCOUNT.md) ✅ | export, deletion, contact form | M | Deletion verified across all tables |
 | [5 — Cutover](backend/PHASE_5_CUTOVER.md) ✅ (some items deferred: HANDOFF.md) | switch `src/api`, remove demo code | L | All e2e runs against Express and Postgres, including two members messaging |
-| [6 — Production](backend/PHASE_6_PRODUCTION.md) | Railway, Worker, backups, monitoring | M | A backup restore has been rehearsed |
+| [6 — Production](backend/PHASE_6_PRODUCTION.md) (code and docs done; the owner's platform steps and the backup drill to do) | Railway, Worker, backups, monitoring | M | A backup restore has been rehearsed |
 
 Phases 1–4 each include their fetch client. Phase 5 also builds the screens the emails link to (check email, confirm, forgot and reset password) and the age box on sign-up. The switch happens at once in Phase 5: the demo modules share one fake session, so they can't be replaced one by one.
 

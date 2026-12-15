@@ -36,7 +36,7 @@ A snapshot taken when the report was made. It survives the messages being erased
 - Stops anyone messaging them, and them messaging anyone. Their conversations stay, marked so nobody can reply.
 - Sends them no password-reset email.
 
-It doesn't delete the account or its data. Deleting is the member's own choice (Backend Phase 4), but a suspended member can't sign in to do it. If one asks you to delete their account (through the contact form, say), check the request comes from the account's email address, then delete it by hand in one transaction, as `deleteAccount` in `server/src/modules/account/service.js` does: erase their sent messages, delete their `verification` rows and the user, delete conversations left with no participant, and add `account.deleted` with their id to `audit_log`. Reports about them keep their evidence until retention ends.
+It doesn't delete the account or its data. Deleting is the member's own choice (Backend Phase 4), but a suspended member can't sign in to do it. If one asks you to delete their account (through the contact form, say), check the request comes from the account's email address, then delete it by hand in one transaction, as `deleteAccount` in `server/src/modules/account/service.js` does: erase their sent messages, clear them from `conversation` (`member_low`, `member_high`, `created_by`) in one statement, delete their `verification` rows and the user, delete conversations left with no participant, and add `account.deleted` with their id to `audit_log`. Reports about them keep their evidence until retention ends.
 
 ## Deciding
 

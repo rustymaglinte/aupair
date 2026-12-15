@@ -90,7 +90,7 @@ Until a backend exists, pages call functions in `src/api/`, which wrap data in `
 
 ## Deployment
 
-`npm run build` writes the site to `dist/`, built to be served from `/aupaircentral/` (`base` in `vite.config.js`; routes pick it up automatically). The server must serve `index.html` for any path under `/aupaircentral/` so deep links work on refresh. [`docs/DEPLOY.md`](docs/DEPLOY.md) has the steps, rewrite rules for Cloudflare, nginx and Apache, caching, and the robots.txt lines for the domain root.
+`npm run build` writes the site to `dist/`, built to be served from `/aupaircentral/` (`base` in `vite.config.js`; routes pick it up automatically). The Express server serves it, with the API, on Railway, behind a Cloudflare Worker: [`docs/DEPLOY.md`](docs/DEPLOY.md) has the steps and the robots.txt lines for the domain root, and [`docs/RUNBOOK.md`](docs/RUNBOOK.md) how to operate it.
 
 ## Performance and accessibility
 
@@ -118,7 +118,7 @@ src/
   api/             fake async API: countries, exchangeRates, profiles, auth, myProfile, messages
                    (demoSession is private to this folder; http/ is the client for the server)
   hooks/           useApi, useAutosave, useInView, usePageMeta, useStoredState, useUrlFilters
-  data/            journey steps, help contacts, sample au pairs and families
+  data/            journey steps, help contacts
   utils/           storage with fallback
   config.js        site-wide settings
 shared/            @aupair/shared: content and rules used by browser and server (countries,
@@ -127,20 +127,23 @@ shared/            @aupair/shared: content and rules used by browser and server 
 server/            @aupair/server: Express app
   src/             index (process), server (startup and shutdown), config, logger, app, work
                    (queue for slow work), middleware/, modules/ (health, auth, content,
-                   profiles, messages, safety), moderation/ (the owner's command), email/,
+                   profiles, messages, safety, account, contact, web), moderation/ (the
+                   owner's command), email/,
                    db/ (migrations, cleanup)
   test/            server tests (need Postgres)
   dev/             local database setup
+worker/            the Cloudflare Worker that puts the app at rustymaglinte.com/aupaircentral
 public/            favicon, touch icon, social preview image
 scripts/           sitemap.xml generator (runs during the build)
 tests/
   setup.js         Vitest setup
-  e2e/             Playwright specs
+  e2e/             Playwright specs, and the server they run against (server.js)
 docs/
   PLAN.md          execution plan
   VERIFY.md        pre-launch checklist
   API_CONTRACT.md  what a real backend must provide
-  DEPLOY.md        build, upload and server setup
+  DEPLOY.md        Railway, Resend, the Worker, monitoring, going live
+  RUNBOOK.md       rolling back, going offline, rotating secrets, incidents, backup drill
   BACKEND_PLAN.md  backend decisions and phases
   backend/         HANDOFF.md and a spec for each remaining phase
 ```

@@ -75,7 +75,10 @@ describe('serving the app', () => {
     expect(policy).toContain("font-src 'self' data:");
     expect(policy).toContain("style-src 'self' 'unsafe-inline'");
     expect(policy).toContain('upgrade-insecure-requests');
-    expect(response.headers.get('strict-transport-security')).not.toContain('includeSubDomains');
+    // The portfolio shares the domain: HSTS for its subdomains can't be taken back for a year.
+    for (const path of ['/aupaircentral/', '/aupaircentral/api/health']) {
+      expect((await app.request(path)).headers.get('strict-transport-security')).toBe('max-age=31536000');
+    }
     expect(response.headers.get('clear-site-data')).toBeNull();
   });
 
