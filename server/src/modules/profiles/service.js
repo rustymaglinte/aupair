@@ -7,8 +7,8 @@ import {
 } from '@aupair/shared/profileModel';
 import { sql } from 'kysely';
 import { HttpError } from '../../middleware/errors.js';
-import { draftOut, ownOut } from './present.js';
-import { ownProfile, TABLE } from './queries.js';
+import { auPairOut, draftOut, familyOut, ownOut } from './present.js';
+import { filtersFor, NAMES, orderFor, ownProfile, TABLE, visibleProfiles, visibleRows } from './queries.js';
 
 export const LISTS = {
   regions: REGIONS,
@@ -67,8 +67,47 @@ function toRow(role, profile) {
   };
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+export const PAGE_SIZE = 24;
+
+/** A profile as `viewer` (a signed-in member, or null) may see it. */
+export const shown = (role, row, viewer) => (role === 'aupair'
+  ? auPairOut(row, { viewerId: viewer?.id })
+  : familyOut(row, { viewerId: viewer?.id, signedIn: Boolean(viewer) }));
+
 export function createProfilesService({ db }) {
   return {
+    /** One page of a role's profiles, filtered and sorted as browse.js does. */
+    async browse(role, { page = 1, pageSize = PAGE_SIZE, sort, ...filters }, viewer) {
+      const matching = filtersFor(role, filters).reduce((query, condition) => query.where(condition), visibleProfiles(db, role));
+      const [{ total }, rows] = await Promise.all([
+        matching.select(sql`count(*)::int`.as('total')).executeTakeFirst(),
+        orderFor(role, sort).reduce((query, order) => query.orderBy(order), matching.selectAll('p').select(NAMES))
+          .limit(pageSize).offset((page - 1) * pageSize).execute(),
+      ]);
+      return { items: rows.map((row) => shown(role, row, viewer)), total, page, pageSize };
+    },
+
+    /** One profile by its public id, or a 404, like a missing one. */
+    async detail(role, id, viewer) {
+      const row = UUID.test(id) ? await visibleRows(db, role).where('p.id', '=', id).executeTakeFirst() : null;
+      if (!row) throw new HttpError(404, 'not_found', 'Not found');
+      return shown(role, row, viewer);
+    },
+
+    /** Profiles by id, in the order asked for. Unknown or malformed ids are skipped. */
+    async lookup({ aupairs, families }, viewer) {
+      const find = async (role, ids) => {
+        const wanted = [...new Set(ids)].filter((id) => UUID.test(id));
+        if (!wanted.length) return [];
+        const rows = await visibleRows(db, role).where('p.id', 'in', wanted).execute();
+        const byId = new Map(rows.map((row) => [row.id, row]));
+        return wanted.filter((id) => byId.has(id)).map((id) => shown(role, byId.get(id), viewer));
+      };
+      const [foundAuPairs, foundFamilies] = await Promise.all([find('aupair', aupairs), find('family', families)]);
+      return { aupairs: foundAuPairs, families: foundFamilies };
+    },
+
     async getMine(user) {
       const role = user.accountType;
       const [draft, published] = await Promise.all([

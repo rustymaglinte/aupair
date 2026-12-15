@@ -57,8 +57,22 @@ for (const [role, empty] of [['aupair', emptyAuPair()], ['family', emptyFamily()
 
 const editor = z.strictObject({ id: z.uuid(), seq: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER) });
 
+// A filter's value: unknown ones are applied as browse.js applies them (most match nobody).
+const filter = z.string().max(40).optional();
+const page = (max) => z.string().regex(/^\d{1,3}$/).transform(Number).pipe(z.number().int().min(1).max(max)).optional();
+const paging = { page: page(200), pageSize: page(48) };
+const ids = z.array(z.string().max(100)).max(100).default([]);
+
 export const schemas = {
   noQuery: z.strictObject({}),
+  browse: {
+    aupair: z.strictObject({
+      country: filter, region: filter, language: filter, age: filter, experience: filter, kids: filter, available: filter, sort: filter, ...paging,
+    }),
+    family: z.strictObject({ country: filter, kids: filter, start: filter, sort: filter, ...paging }),
+  },
+  // Old shortlists hold ids like `ap-001`: those find nothing rather than fail.
+  lookup: z.strictObject({ aupairs: ids, families: ids }),
   saveDraft: (role) => z.strictObject({
     draft: z.strictObject({ ...draftFields[role], ...ignored }).partial(),
     editor,
