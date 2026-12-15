@@ -8,7 +8,17 @@
  * claims come from search extracts. See docs/VERIFY.md before launch.
  *
  * statusForFilipinos: 'open' | 'restricted' | 'suspended' | 'not_available'
- * pocketMoney: legal MINIMUM ({ amount, currency, period: 'month' | 'week', asOf, note? }) or null
+ * pocketMoney: legal MINIMUM, or null:
+ *   { amount, currency, period: 'month' | 'week', asOf, note?,
+ *     changes?:     [{ from: 'YYYY-MM-DD', amount: number | null }]  dated changes, oldest first;
+ *                                                                     null = not published yet
+ *     knownUntil?:  'YYYY-MM-DD'     last day the figures hold; later starts can't be confirmed
+ *     announced?:   { amount }   a decided rise with no start date yet
+ *     mayBeHigher?: true }       local law can require more than `amount`
+ * regions?: [{ id, name, pocketMoney?: { …only what differs } }] where rules differ inside a country.
+ *   The country's own `amount` is then the lowest of them.
+ * Never guess a figure: use `amount: null` in a change, or `mayBeHigher`, so the checker says it can't confirm.
+ * A country only shows as verified with a `lastVerified` date AND `needsVerification: false`.
  * Text fields are { en, fil }.
  */
 export const countries = [
@@ -21,7 +31,7 @@ export const countries = [
       fil: 'Maaaring makakuha ng residence permit ang mga au pair mula sa labas ng EU, at walang nakitang suspensyon mula sa Pilipinas.',
     },
     pocketMoney: {
-      amount: 551.1, currency: 'EUR', period: 'month', asOf: '2026-01-01',
+      amount: 551.1, currency: 'EUR', period: 'month', asOf: '2026-01-01', knownUntil: '2027-12-31',
       note: {
         en: 'In Austria this is a wage, paid 15 times a year (including holiday and Christmas pay).',
         fil: 'Sa Austria, sahod ito na ibinibigay nang 15 beses sa isang taon (kasama ang holiday at Christmas pay).',
@@ -54,10 +64,17 @@ export const countries = [
     pocketMoney: {
       amount: 450, currency: 'EUR', period: 'month', asOf: '2026',
       note: {
-        en: 'Flanders and Brussels: €450. Wallonia: €750. Flanders has announced a rise to €1,000 that is not yet in force.',
-        fil: 'Flanders at Brussels: €450. Wallonia: €750. Inanunsyo ng Flanders ang pagtaas sa €1,000 na hindi pa ipinatutupad.',
+        en: 'The minimum depends on where the family lives. On 17 November 2026 Flanders announced a rise to €1,000; we found no start date.',
+        fil: 'Depende ang minimum sa tirahan ng pamilya. Noong 17 Nobyembre 2026, inanunsyo ng Flanders ang pagtaas sa €1,000; wala kaming nakitang petsa ng simula.',
       },
     },
+    regions: [
+      { id: 'flanders', name: { en: 'Flanders', fil: 'Flanders' }, pocketMoney: { announced: { amount: 1000 } } },
+      { id: 'brussels', name: { en: 'Brussels', fil: 'Brussels' } },
+      { id: 'wallonia', name: { en: 'Wallonia (French-speaking)', fil: 'Wallonia (nagsasalita ng French)' }, pocketMoney: { amount: 750 } },
+      // Issues its own work permits. Its form was only seen in a search extract (€450), so don't confirm it.
+      { id: 'ostbelgien', name: { en: 'German-speaking Community', fil: 'Komunidad na nagsasalita ng German' }, pocketMoney: { mayBeHigher: true } },
+    ],
     ageRange: { min: 18, max: 25 },
     maxHoursPerWeek: { hours: 20, perDay: 4 },
     contractDuration: { maxMonths: 12 },
@@ -71,6 +88,8 @@ export const countries = [
     sources: [
       { label: 'FPS Employment: Au pair work in Belgium', url: 'https://employment.belgium.be/en/themes/international/foreign-workers/au-pair-work-belgium' },
       { label: 'Vlaanderen.be: Au pair', url: 'https://www.vlaanderen.be/werken/een-buitenlander-in-vlaanderen-tewerkstellen/categorieen/au-pair' },
+      { label: 'Wallonie.be: Host family rules (€750, ages 18 to 30)', url: 'https://www.wallonie.be/fr/demarches/autorisation-doccuper-un-jeune-au-pair-de-nationalite-etrangere' },
+      { label: 'VRT NWS: Flanders raises the minimum to €1,000 (2026)', url: 'https://www.vrt.be/vrtnws/nl/2026/11/17/minimumzakgeld-voor-au-pairs-stijgt-van-450-naar-1-000-euro-per/' },
       { label: 'Wallonie.be: Devenir jeune au pair', url: 'https://wallonie.be/fr/demarches/devenir-jeune-au-pair' },
       { label: 'Philippine Embassy in Brussels: Guidelines for Filipino au pairs', url: 'https://brusselspe.dfa.gov.ph/sample-sites/guidelines-for-filipino-au-pairs' },
     ],
@@ -87,7 +106,11 @@ export const countries = [
     },
     pocketMoney: {
       amount: 5250, currency: 'DKK', period: 'month', asOf: '2026-01-01',
-      note: { en: 'The rate changes every 1 January.', fil: 'Nagbabago ang halaga tuwing 1 Enero.' },
+      changes: [{ from: '2027-01-01', amount: null }],
+      note: {
+        en: 'The rate changes every 1 January. The date you apply decides which rate you get.',
+        fil: 'Nagbabago ang halaga tuwing 1 Enero. Ang petsa ng iyong aplikasyon ang batayan ng halaga.',
+      },
     },
     ageRange: { min: 18, max: 29 },
     maxHoursPerWeek: { hours: 30, perDay: 5 },
@@ -217,6 +240,9 @@ export const countries = [
     },
     pocketMoney: {
       amount: 554.27, currency: 'EUR', period: 'month', asOf: '2026-06-01',
+      // 1/5 of €2,876.60, voted by the Chamber on 8 December 2026.
+      changes: [{ from: '2027-01-01', amount: 575.32 }],
+      knownUntil: '2027-03-31', // an indexation is expected in spring 2027
       note: { en: 'Set as one fifth of the social minimum wage, so it rises with it.', fil: 'Isang-kalima ng social minimum wage, kaya tumataas ito kasabay nito.' },
     },
     ageRange: { min: 18, max: 30 },
@@ -230,6 +256,7 @@ export const countries = [
     embassy: { name: { en: 'Embassy of the Philippines in Brussels (covers Luxembourg)', fil: 'Embahada ng Pilipinas sa Brussels (sumasaklaw sa Luxembourg)' }, url: 'https://brusselspe.dfa.gov.ph', auPairPage: 'https://brusselspe.dfa.gov.ph/sample-sites/guidelines-for-filipino-au-pairs' },
     sources: [
       { label: 'Guichet.lu: Hosting an au pair', url: 'https://guichet.public.lu/en/citoyens/famille-education/parents/garde-enfants/accueil-au-pair.html' },
+      { label: 'Le Quotidien: Minimum wage rise voted for 1 January 2027', url: 'https://www.lequotidien.lu/politique-societe/le-salaire-minimum-augmentera-de-38-au-1er-janvier/1684589' },
       { label: 'Guichet.lu: Visa for au pairs (third-country nationals)', url: 'https://guichet.public.lu/en/citoyens/immigration/vivre/non-luxembourg/immigration/pays-tiers/jeune-au-pair/au-pair-tiers.html' },
     ],
     lastVerified: null,
@@ -294,6 +321,9 @@ export const countries = [
     },
     pocketMoney: {
       amount: 5920, currency: 'SEK', period: 'month', asOf: '2026-01-01',
+      // 10% of SEK 59,600, set by the government on 24 September 2026.
+      changes: [{ from: '2027-01-01', amount: 5960 }],
+      knownUntil: '2027-12-31',
       note: { en: 'Set as 10% of the yearly price base amount, so it changes every January.', fil: '10% ng taunang price base amount, kaya nagbabago ito tuwing Enero.' },
     },
     ageRange: { min: 18, max: 30 },
@@ -308,6 +338,7 @@ export const countries = [
     sources: [
       { label: 'Migrationsverket: Au pairs', url: 'https://www.migrationsverket.se/English/Private-individuals/Working-in-Sweden/Au-pair.html' },
       { label: 'Migrationsverket: Employing an au pair', url: 'https://www.migrationsverket.se/en/employers/you-want-to-employ/employing-someone-from-outside-the-eu-eea/temporary-employment/au-pair/flikar/important-to-know.html' },
+      { label: 'Government of Sweden: Price base amount 2027', url: 'https://www.regeringen.se/pressmeddelanden/2026/09/prisbasbeloppfor-2027-faststallt/' },
       { label: 'SCB: Price base amount 2026', url: 'https://scb.se/hitta-statistik/statistik-efter-amne/priser-och-ekonomiska-tendenser/priser/konsumentprisindex-kpi/pong/statistiknyhet/prisbasbeloppet-for-ar-2026' },
     ],
     lastVerified: null,
@@ -322,7 +353,7 @@ export const countries = [
       fil: 'Sinuspinde ng Embahada ng Pilipinas sa Bern ang pag-authenticate ng mga kontrata ng au pair mula 1 Pebrero 2017, at sinusuri pa rin ang programa.',
     },
     pocketMoney: {
-      amount: 700, currency: 'CHF', period: 'month', asOf: null,
+      amount: 700, currency: 'CHF', period: 'month', asOf: null, mayBeHigher: true,
       note: { en: 'Set by each canton; this is the Basel-Stadt minimum.', fil: 'Itinatakda ng bawat canton; ito ang minimum sa Basel-Stadt.' },
     },
     ageRange: { min: 18, max: 25 },
@@ -374,8 +405,11 @@ export const countries = [
       fil: 'Maaaring sumali ang mga Pilipino sa J-1 au pair program sa pamamagitan ng sponsor na itinalaga ng US State Department. Online ang pagpaparehistro sa CFO para sa mga au pair sa US.',
     },
     pocketMoney: {
-      amount: 195.75, currency: 'USD', period: 'week', asOf: null,
-      note: { en: 'The federal minimum stipend; some states require more.', fil: 'Ang pederal na minimum na stipend; mas mataas ang hinihingi ng ilang estado.' },
+      amount: 195.75, currency: 'USD', period: 'week', asOf: null, mayBeHigher: true,
+      note: {
+        en: 'The federal minimum stipend. Some states require much more: in Massachusetts, state minimum wage law applies to au pairs.',
+        fil: 'Ang pederal na minimum na stipend. Mas mataas ang hinihingi ng ilang estado: sa Massachusetts, sakop ng batas ng estado sa minimum wage ang mga au pair.',
+      },
     },
     ageRange: { min: 18, max: 26 },
     maxHoursPerWeek: { hours: 45, perDay: 10 },

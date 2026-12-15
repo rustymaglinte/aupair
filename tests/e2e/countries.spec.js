@@ -3,7 +3,9 @@ import { countries } from '../../src/data/countries.js';
 
 // Assertions are derived from the data file so they survive data updates.
 const byStatus = (status) => countries.filter((c) => c.statusForFilipinos === status);
-const withRules = countries.find((c) => c.pocketMoney && c.maxHoursPerWeek && c.statusForFilipinos === 'open');
+// A country whose offers can be confirmed outright, whatever today's date is.
+const canConfirm = (c) => !c.regions && !['changes', 'knownUntil', 'mayBeHigher', 'announced'].some((k) => c.pocketMoney?.[k]);
+const withRules = countries.find((c) => c.pocketMoney && c.maxHoursPerWeek && c.statusForFilipinos === 'open' && canConfirm(c));
 
 test('lists every country, and the status filter narrows the list', async ({ page }) => {
   await page.goto('./countries');

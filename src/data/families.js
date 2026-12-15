@@ -118,7 +118,7 @@ export const families = [
       "arts"
     ],
     "pocketMoney": {
-      "amount": 5920,
+      "amount": 5960,
       "currency": "SEK",
       "period": "month"
     },
@@ -135,6 +135,7 @@ export const families = [
     "isSample": true,
     "name": "The Peeters family",
     "country": "belgium",
+    "area": "flanders",
     "city": "Ghent",
     "childrenAges": [
       3,
@@ -166,6 +167,7 @@ export const families = [
     "isSample": true,
     "name": "The Dubois family",
     "country": "belgium",
+    "area": "wallonia",
     "city": "Namur",
     "childrenAges": [
       6
@@ -211,7 +213,7 @@ export const families = [
       "cooking"
     ],
     "pocketMoney": {
-      "amount": 560,
+      "amount": 580,
       "currency": "EUR",
       "period": "month"
     },

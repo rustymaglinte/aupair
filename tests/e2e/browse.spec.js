@@ -56,7 +56,8 @@ test('family offers are checked against the country rules', async ({ page }) => 
   await expect(cards(page)).toHaveCount(families.length);
   await expect(cards(page).filter({ hasText: 'The Huber family' })).toContainText('Too many hours');
   await expect(cards(page).filter({ hasText: 'The Korhonen family' })).toContainText('Below legal minimum');
-  await expect(cards(page).filter({ hasText: 'The Jensen family' })).toContainText('Meets the rules');
+  await expect(cards(page).filter({ hasText: 'The Virtanen family' })).toContainText('Meets the rules');
+  await expect(cards(page).filter({ hasText: 'The Jensen family' })).toContainText("Can't confirm yet");
 
   await page.goto('./families/fam-korhonen');
   await expect(page.getByRole('region', { name: 'The offer' })).toContainText('below the legal minimum');

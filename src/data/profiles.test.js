@@ -3,6 +3,8 @@ import { auPairs } from './auPairs';
 import { families } from './families';
 import { stories } from './stories';
 import { countries } from './countries';
+import { familyOfferResult } from '../components/profiles/profileUtils';
+import { detectRisks } from '../features/messages/safetyCheck';
 import en from '../i18n/en/profile.json';
 import fil from '../i18n/fil/profile.json';
 import { getAuPair, getAuPairs, getProfilesByIds, getStories } from '../api/profiles';
@@ -37,6 +39,18 @@ describe('sample data', () => {
     auPairs.forEach((p) => p.preferredCountries.forEach((c) => expect(openSlugs, `${p.id} → ${c}`).toContain(c)));
     families.forEach((f) => expect(openSlugs, f.id).toContain(f.country));
     stories.forEach((s) => expect(slugs, s.id).toContain(s.country));
+  });
+
+  it('only the two demo families break the rules', () => {
+    const broken = families.filter((f) => {
+      const { result } = familyOfferResult(f, countries.find((c) => c.slug === f.country));
+      return !['ok', 'unconfirmed'].includes(result);
+    });
+    expect(broken.map((f) => f.id).sort()).toEqual(['fam-huber', 'fam-korhonen']);
+  });
+
+  it('would not set off the scam warning with ordinary bios', () => {
+    for (const p of [...auPairs, ...families]) expect(detectRisks(p.bio), p.id).toEqual([]);
   });
 });
 

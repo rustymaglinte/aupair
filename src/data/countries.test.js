@@ -22,6 +22,17 @@ describe('country data', () => {
     for (const source of country.sources) expect(source.url).toMatch(/^https:\/\//);
     // Unverified facts must say so.
     if (!country.lastVerified) expect(country.needsVerification).toBe(true);
+    const rules = [country.pocketMoney, ...(country.regions ?? []).map((r) => r.pocketMoney)];
+    for (const rule of rules) {
+      const dates = (rule?.changes ?? []).map((change) => change.from);
+      for (const date of dates) expect(date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(dates).toEqual([...dates].sort());
+    }
+    for (const region of country.regions ?? []) {
+      expect(region.name.fil).toBeTruthy();
+      // The country's own amount is shown as "From …", so it must be the lowest.
+      expect(region.pocketMoney?.amount ?? country.pocketMoney.amount).toBeGreaterThanOrEqual(country.pocketMoney.amount);
+    }
   });
 
   it('has unique slugs', () => {
