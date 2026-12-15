@@ -8,6 +8,11 @@ export function createDatabase(connectionString, { logger } = {}) {
     connectionTimeoutMillis: 5000,
     statement_timeout: 10000,
     idle_in_transaction_session_timeout: 15000,
+    // The server's timeouts can't help when the network drops a connection silently: then only
+    // the client notices, by its own timeout, and keep-alive probes find dead idle connections.
+    query_timeout: 15000,
+    keepAlive: true,
+    keepAliveInitialDelayMillis: 10000,
   });
   // Without a listener, a dropped idle connection crashes the process.
   pool.on('error', (error) => logger?.error({ err: error }, 'Idle database connection failed'));

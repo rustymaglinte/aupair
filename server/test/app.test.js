@@ -41,6 +41,16 @@ describe('health', () => {
     expect(calls).toBe(1);
   });
 
+  it('answers 503 when the check hangs, and tries again afresh', async () => {
+    let calls = 0;
+    app = await startApp({ readyTimeoutMs: 100, checkDatabase: () => { calls += 1; return new Promise(() => {}); } });
+    const first = await app.request('/health', { signal: AbortSignal.timeout(2000) });
+    expect(first.status).toBe(503);
+    await new Promise((resolve) => { setTimeout(resolve, 1100); });
+    expect((await app.request('/health', { signal: AbortSignal.timeout(2000) })).status).toBe(503);
+    expect(calls).toBe(2);
+  });
+
   it('has a public liveness check under the base path that skips the database', async () => {
     app = await startApp({ checkDatabase: async () => { throw new Error('down'); } });
     expect((await app.request(`${API_PATH}/health`)).status).toBe(200);

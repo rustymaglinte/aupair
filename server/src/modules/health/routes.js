@@ -2,18 +2,26 @@ import { Router } from 'express';
 import { HttpError } from '../../middleware/errors.js';
 
 const READY_CACHE_MS = 1000;
+// A check that hangs (a connection the network dropped silently) counts as down, and the
+// next one starts afresh instead of waiting on it.
+const READY_TIMEOUT_MS = 3000;
 
 /**
  * For Railway's deploy check: up, and able to reach the database. It's public and skips
  * the proxy, so however often it's called it queries at most once a second.
  */
-export function readinessRouter({ checkDatabase, cacheMs = READY_CACHE_MS }) {
+export function readinessRouter({ checkDatabase, cacheMs = READY_CACHE_MS, timeoutMs = READY_TIMEOUT_MS }) {
   const router = Router();
   let last = null;
   const check = () => {
     if (!last || (last.done && Date.now() - last.at >= cacheMs)) {
       const entry = { done: false };
-      entry.result = Promise.resolve().then(checkDatabase).finally(() => {
+      let timer;
+      const timedOut = new Promise((_resolve, reject) => {
+        timer = setTimeout(() => reject(new Error('The database check timed out')), timeoutMs);
+      });
+      entry.result = Promise.race([Promise.resolve().then(checkDatabase), timedOut]).finally(() => {
+        clearTimeout(timer);
         entry.done = true;
         entry.at = Date.now();
       });

@@ -14,13 +14,13 @@ const BODY_LIMIT = '64kb'; // Also the most a keepalive fetch (the autosave on l
  * proxy check, the origin check and the body parser. Better Auth has no handler of its own
  * here (see modules/auth/auth.js), so nothing needs to run before the parser.
  */
-export function createApp({ logger, checkDatabase, origin, proxySecret, routers = [] }) {
+export function createApp({ logger, checkDatabase, readyTimeoutMs, origin, proxySecret, routers = [] }) {
   const app = express();
   app.disable('x-powered-by');
 
   app.use(requestLog(logger));
   app.use(helmet());
-  app.use(readinessRouter({ checkDatabase })); // Railway calls this directly, not through the proxy.
+  app.use(readinessRouter({ checkDatabase, timeoutMs: readyTimeoutMs })); // Railway calls this directly, not through the proxy.
   app.use(trustProxy(proxySecret));
 
   app.use(API_PATH, (_req, res, next) => {
