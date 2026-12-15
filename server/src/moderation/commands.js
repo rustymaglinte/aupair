@@ -59,9 +59,10 @@ const MEMBER_LINE = '    | ';
 /**
  * Member text on lines of its own, each short enough not to wrap in a terminal `columns` wide,
  * so a long text can't wrap a made-up line into view. Anything but ASCII counts as two columns.
+ * With no usable width (piped into a pager, say), a narrow one is assumed.
  */
-function memberLines(text, { max = MAX_PRINTED, columns = 80 } = {}) {
-  const width = Math.max(10, columns - MEMBER_LINE.length);
+function memberLines(text, { max = MAX_PRINTED, columns } = {}) {
+  const width = Math.max(10, (Number.isFinite(columns) && columns > 0 ? columns : 60) - MEMBER_LINE.length);
   const { pieces, more } = printedPieces(text, max);
   if (more) pieces.push(`…(${more} more)`);
   const lines = [];
@@ -69,7 +70,8 @@ function memberLines(text, { max = MAX_PRINTED, columns = 80 } = {}) {
   let used = 0;
   for (const piece of pieces) {
     const size = [...piece].reduce((sum, char) => sum + (char.codePointAt(0) < 0x80 ? 1 : 2), 0);
-    if (used + size > width && line) {
+    // A mark stays with its letter: at the start of a line it would sit on the prefix.
+    if (used + size > width && line && !/^\p{M}/u.test(piece)) {
       lines.push(line);
       line = '';
       used = 0;

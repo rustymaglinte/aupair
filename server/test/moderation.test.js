@@ -174,4 +174,22 @@ describe('the moderation command', () => {
     const columnsUsed = (line) => [...line].reduce((sum, char) => sum + (char.codePointAt(0) < 0x80 ? 1 : 2), 0);
     expect(lines.filter((line) => line.startsWith('    | ')).every((line) => columnsUsed(line) <= 40)).toBe(true);
   });
+
+  it('assumes a narrow terminal when it is told no usable width', async () => {
+    const { reportId } = await reported('a'.repeat(300));
+    for (const columns of [undefined, Number.NaN, Infinity, -5]) {
+      const out = [];
+      await moderate(database.app, ['show', reportId], { write: (line) => out.push(line), columns });
+      const member = out.filter((line) => line.startsWith('    | a'));
+      expect(member.length).toBeGreaterThan(1);
+      expect(member.every((line) => line.length <= 60)).toBe(true);
+    }
+  });
+
+  it("doesn't start a line with a mark, which would sit on the prefix", async () => {
+    const { reportId } = await reported('x'.repeat(33) + 'a\u0301\u0301b');
+    const out = [];
+    await moderate(database.app, ['show', reportId], { write: (line) => out.push(line), columns: 40 });
+    expect(out.filter((line) => line.startsWith('    | ')).every((line) => !/^ {4}\| \p{M}/u.test(line))).toBe(true);
+  });
 });

@@ -11,7 +11,8 @@ try {
   process.exitCode = await moderate(db, process.argv.slice(2), {
     write: (line) => process.stdout.write(`${line}\n`),
     writeError: (line) => process.stderr.write(`${line}\n`),
-    columns: process.stdout.columns,
+    // Piped (into a pager, say), stdout has no width: the terminal's may still be known.
+    columns: process.stdout.columns ?? process.stderr.columns ?? Number(process.env.COLUMNS),
   });
 } finally {
   await db.destroy();
