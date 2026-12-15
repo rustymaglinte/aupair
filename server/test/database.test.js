@@ -67,6 +67,7 @@ describe('migrations', () => {
     expect(await migrateToLatest(owner)).toEqual([]);
   });
 
+  // Creating a database copies a template to disk: slow while other test files create theirs.
   it('apply nothing when one of them fails', async () => {
     const empty = `${database}_failing`;
     await sql.raw(`create database ${empty}`).execute(admin);
@@ -81,7 +82,7 @@ describe('migrations', () => {
       await db.destroy();
       await sql.raw(`drop database if exists ${empty} with (force)`).execute(admin);
     }
-  });
+  }, 30000);
 
   it('refuse badly named files', async () => {
     await withMigrations({ 'oops.sql': 'select 1;' }, async (directory) => {
