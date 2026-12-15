@@ -43,6 +43,7 @@ Needs Docker for Postgres. The server reads its settings from the environment, o
 | `AUTH_SECRET` | server | any 32+ random characters (`openssl rand -base64 48`) |
 | `PROXY_SECRET` | server | production only: shared with the Cloudflare Worker |
 | `RESEND_API_KEY`, `EMAIL_FROM` | server | production only: development prints emails in the terminal |
+| `CONTACT_EMAIL` | server | production only: where the contact form is delivered (the site shows `aupaircentral@gmail.com`) |
 | `APP_ORIGIN` | server | optional: `http://localhost:5173` in development, `https://rustymaglinte.com` in production |
 | `MIGRATION_DATABASE_URL` | migrations | `postgres://postgres:postgres@127.0.0.1:54329/aupair` |
 | `PORT` | server | `3000` (the default, and where Vite's proxy looks) |
