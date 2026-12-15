@@ -44,6 +44,10 @@ Figures with a `knownUntil` date (Austria, Sweden: end of 2027; Luxembourg: end 
 confirmed for stays starting later. Update them before then. A stay that starts earlier and runs past that
 date is still confirmed against today's figures.
 
+Rules change on the destination's calendar day: each country has a `timeZone`. The United States spans several zones and uses New York's, so a change takes effect up to six hours late in Hawaii and a few hours late on the West Coast.
+
+- [ ] Accept New York's day for US rule changes, or give US states their own zones with their own rules.
+
 ## 2. Journey tracker (`src/i18n/*/journey.json`, `src/data/journey.js`)
 
 Sources: CFO Citizen's Charter 6th ed. (27 Feb 2026), the CFO au pair seminar page, the Brussels/Oslo/Copenhagen embassy guidelines (via Wayback snapshots), and the 2012 DFA guidelines.

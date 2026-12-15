@@ -123,8 +123,8 @@ shared/            @aupair/shared: content and rules used by browser and server 
                    model, search, validation, money and dates)
 server/            @aupair/server: Express app
   src/             index (process), server (startup and shutdown), config, logger, app, work
-                   (queue for slow work), middleware/, modules/ (health, auth), email/,
-                   db/ (migrations, cleanup)
+                   (queue for slow work), middleware/, modules/ (health, auth, content,
+                   profiles), email/, db/ (migrations, cleanup)
   test/            server tests (need Postgres)
   dev/             local database setup
 public/            favicon, touch icon, social preview image
