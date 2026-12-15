@@ -47,10 +47,14 @@ export function createAuthService({ auth, db, mail, secret, limiter }) {
       throw error;
     }
 
-    // A reset may have committed while the old password was being hashed. The share lock waits
-    // for one that is committing; one that comes later deletes this session itself.
-    const after = await passwordHash(email).forShare('account').executeTakeFirst();
-    if (!after || after.password !== before?.password) {
+    // A reset or a suspension may have committed while the password was being checked. The
+    // share locks wait for one that is committing; one that comes later deletes this session itself.
+    const [after, account] = await Promise.all([
+      passwordHash(email).forShare('account').executeTakeFirst(),
+      db.selectFrom('user').select('suspendedAt').where('email', '=', email).forShare().executeTakeFirst(),
+    ]);
+    // Suspended: the same answer as a wrong password, so nobody learns of the suspension.
+    if (!after || after.password !== before?.password || account?.suspendedAt) {
       await db.deleteFrom('session').where('token', '=', result.response.token).execute();
       throw wrongLogin();
     }
@@ -128,7 +132,7 @@ export function createAuthService({ auth, db, mail, secret, limiter }) {
 
     async forgotPassword(email, headers) {
       const user = await findByEmail(email);
-      if (!user) return;
+      if (!user || user.suspendedAt) return;
       // Resetting an unconfirmed sign-up would hand over whatever role and name its creator chose.
       if (!user.emailVerified) {
         if (await limiter.allow(['finishSignUpMailbox', mailboxKey(email)], LIMITS.finishSignUpMailbox)) mail.finishSignUp(user);
@@ -150,6 +154,9 @@ export function createAuthService({ auth, db, mail, secret, limiter }) {
       const context = await auth.$context;
       const link = await context.internalAdapter.findVerificationValue(`reset-password:${token}`);
       if (!link) throw invalidToken();
+      // A link sent before a suspension is void with it.
+      const owner = await db.selectFrom('user').select('suspendedAt').where('id', '=', link.value).executeTakeFirst();
+      if (owner?.suspendedAt) throw invalidToken();
       await inTurn(link.value, async () => {
         for (let attempt = 1; ; attempt += 1) {
           try {

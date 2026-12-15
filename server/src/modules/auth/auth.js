@@ -69,6 +69,8 @@ export function authOptions({ db, secret, origin, production, mail, logger, afte
         lastName: { type: 'string', required: true },
         language: { type: 'string', required: true },
         adultConfirmedAt: { type: 'date', required: true, input: false, defaultValue: () => new Date() },
+        // Set only by the moderation command. Read fresh with every session.
+        suspendedAt: { type: 'date', required: false, input: false },
       },
     },
     session: { expiresIn: SESSION_SECONDS, updateAge: DAY },

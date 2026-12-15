@@ -81,7 +81,7 @@ export function createProfilesService({ db }) {
   return {
     /** One page of a role's profiles, filtered and sorted as browse.js does. */
     async browse(role, { page = 1, pageSize = PAGE_SIZE, sort, ...filters }, viewer) {
-      const matching = filtersFor(role, filters).reduce((query, condition) => query.where(condition), visibleProfiles(db, role));
+      const matching = filtersFor(role, filters).reduce((query, condition) => query.where(condition), visibleProfiles(db, role, viewer?.id));
       const [{ total }, rows] = await Promise.all([
         matching.select(sql`count(*)::int`.as('total')).executeTakeFirst(),
         orderFor(role, sort).reduce((query, order) => query.orderBy(order), matching.selectAll('p').select(NAMES))
@@ -92,7 +92,7 @@ export function createProfilesService({ db }) {
 
     /** One profile by its public id, or a 404, like a missing one. */
     async detail(role, id, viewer) {
-      const row = UUID.test(id) ? await visibleRows(db, role).where('p.id', '=', id).executeTakeFirst() : null;
+      const row = UUID.test(id) ? await visibleRows(db, role, viewer?.id).where('p.id', '=', id).executeTakeFirst() : null;
       if (!row) throw new HttpError(404, 'not_found', 'Not found');
       return shown(role, row, viewer);
     },
@@ -109,7 +109,7 @@ export function createProfilesService({ db }) {
       const saved = draft?.data ?? (published && ownOut(role, published, user)) ?? {};
       const strings = (value) => (Array.isArray(value) ? value.filter((item) => typeof item === 'string') : []);
       const other = role === 'aupair' ? 'family' : 'aupair';
-      let query = visibleRows(db, other).where('p.user_id', '<>', user.id);
+      let query = visibleRows(db, other, user.id).where('p.user_id', '<>', user.id);
 
       if (role === 'aupair') {
         const wanted = strings(saved.preferredCountries);
@@ -132,7 +132,7 @@ export function createProfilesService({ db }) {
       const find = async (role, ids) => {
         const wanted = [...new Set(ids)].filter((id) => UUID.test(id));
         if (!wanted.length) return [];
-        const rows = await visibleRows(db, role).where('p.id', 'in', wanted).execute();
+        const rows = await visibleRows(db, role, viewer?.id).where('p.id', 'in', wanted).execute();
         const byId = new Map(rows.map((row) => [row.id, row]));
         return wanted.filter((id) => byId.has(id)).map((id) => shown(role, byId.get(id), viewer));
       };

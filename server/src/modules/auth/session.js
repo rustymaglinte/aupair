@@ -39,7 +39,8 @@ export async function loadUser(auth, req, res) {
   const { response, headers } = result;
   if (response) {
     const age = Date.now() - new Date(response.session.createdAt).getTime();
-    if (age > SESSION_MAX_SECONDS * 1000 || !response.user.emailVerified) return null;
+    // A suspended member is signed out everywhere, whatever their session.
+    if (age > SESSION_MAX_SECONDS * 1000 || !response.user.emailVerified || response.user.suspendedAt) return null;
   }
   passOnCookies(res, headers);
   return response?.user ?? null;
