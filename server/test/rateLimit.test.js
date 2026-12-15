@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { sql } from 'kysely';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 import { API_PATH } from '../src/config.js';
-import { createRateLimiter, ipKey } from '../src/middleware/rateLimit.js';
+import { consumeAll, createRateLimiter, ipKey } from '../src/middleware/rateLimit.js';
 import { startApp } from './helpers.js';
 import { createTestDatabase } from './testDatabase.js';
 
@@ -115,5 +115,28 @@ describe('limits', () => {
     expect(response.status).toBe(429);
     expect(Number(response.headers.get('retry-after'))).toBeGreaterThan(100);
     await app.close();
+  });
+});
+
+describe('consumeAll', () => {
+  it('gives back what it spent when a later limit refuses', async () => {
+    const refunded = [];
+    const fake = {
+      consume: async (parts) => {
+        if (parts[0] === 'second') throw Object.assign(new Error('Too many'), { status: 429 });
+        return `window-${parts[0]}`;
+      },
+      refund: async (parts, window) => { refunded.push([parts[0], window]); },
+    };
+    await expect(consumeAll(fake, [[['first'], {}], [['second'], {}], [['third'], {}]])).rejects.toMatchObject({ status: 429 });
+    expect(refunded).toEqual([['first', 'window-first']]);
+  });
+
+  it('gives everything back on request', async () => {
+    const refunded = [];
+    const fake = { consume: async (parts) => `w-${parts[0]}`, refund: async (parts, window) => { refunded.push(window); } };
+    const { refund } = await consumeAll(fake, [[['a'], {}], [['b'], {}]]);
+    await refund();
+    expect(refunded).toEqual(['w-a', 'w-b']);
   });
 });

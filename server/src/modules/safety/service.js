@@ -1,4 +1,5 @@
 import { sql } from 'kysely';
+import { consumeAll } from '../../middleware/rateLimit.js';
 import { LIMITS } from '../messages/limits.js';
 import { conversationOut, publicName } from '../messages/present.js';
 import { conversations, messages } from '../messages/queries.js';
@@ -29,11 +30,7 @@ export function createSafetyService({ db, limiter }) {
         .where('sender_id', 'is distinct from', me).limit(1).executeTakeFirst();
       if (!wrote) return;
 
-      const window = await limiter.consume(['reportUser', me], LIMITS.reportUser);
-      const ipWindow = await limiter.consume(['reportIp', ipKey], LIMITS.reportIp).catch(async (error) => {
-        await limiter.refund(['reportUser', me], window);
-        throw error;
-      });
+      const { refund } = await consumeAll(limiter, [[['reportUser', me], LIMITS.reportUser], [['reportIp', ipKey], LIMITS.reportIp]]);
       const flaggedFromThem = row.other_id ? db.selectFrom('message')
         .select(['id', 'sender_id', 'body', 'erased_at', 'created_at', 'risks'])
         .where('conversation_id', '=', row.id).where('sender_id', '=', row.other_id).where(sql`risks <> '{}'`)
@@ -64,7 +61,7 @@ export function createSafetyService({ db, limiter }) {
         on conflict (reporter_id, conversation_id) where status = 'open' do nothing
         returning id
       `.execute(db);
-      if (!rows.length) await Promise.all([limiter.refund(['reportUser', me], window), limiter.refund(['reportIp', ipKey], ipWindow)]);
+      if (!rows.length) await refund();
     },
   };
 }

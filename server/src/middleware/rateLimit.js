@@ -32,6 +32,22 @@ function networkKey(ip, size) {
 }
 
 /**
+ * Spends several limits, `[[parts, rule], …]`, in order. If one refuses, those already spent
+ * are given back before the 429 goes out. Resolves to `{ refund }`, which gives them all back.
+ */
+export async function consumeAll(limiter, entries) {
+  const spent = [];
+  const refund = () => Promise.all(spent.map(([parts, window]) => limiter.refund(parts, window)));
+  try {
+    for (const [parts, rule] of entries) spent.push([parts, await limiter.consume(parts, rule)]);
+  } catch (error) {
+    await refund();
+    throw error;
+  }
+  return { refund };
+}
+
+/**
  * Fixed-window limits in Postgres, so they hold across restarts and instances.
  * `consume([name, value], { max, seconds })` throws 429 once over the limit;
  * `allow` resolves false instead; `clear` starts a key again.

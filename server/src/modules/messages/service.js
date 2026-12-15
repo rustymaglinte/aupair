@@ -1,6 +1,7 @@
 import { detectRisksAfter } from '@aupair/shared/safetyCheck';
 import { sql } from 'kysely';
 import { HttpError } from '../../middleware/errors.js';
+import { consumeAll } from '../../middleware/rateLimit.js';
 import { visibleRows } from '../profiles/queries.js';
 import { LIMITS } from './limits.js';
 import { conversationOut, messageOut } from './present.js';
@@ -111,11 +112,10 @@ export function createMessagesService({ db, limiter, logger }) {
       const sent = await byClient(db, row.id, me, clientId);
       if (sent) return messageOut(sent, me);
 
-      const spent = [
-        [['messageUserMinute', me], await limiter.consume(['messageUserMinute', me], LIMITS.messageUserMinute)],
-        [['messageUserDay', me], await limiter.consume(['messageUserDay', me], LIMITS.messageUserDay)],
-      ];
-      const refund = () => Promise.all(spent.map(([key, window]) => limiter.refund(key, window)));
+      const { refund } = await consumeAll(limiter, [
+        [['messageUserMinute', me], LIMITS.messageUserMinute],
+        [['messageUserDay', me], LIMITS.messageUserDay],
+      ]);
       // Read after the sender's last few messages too, so a word split across them is caught.
       const previous = await db.selectFrom('message').select('body').where('conversation_id', '=', row.id)
         .where('sender_id', '=', me).where('body', 'is not', null).orderBy('id', 'desc').limit(4).execute();
@@ -181,10 +181,10 @@ export function createMessagesService({ db, limiter, logger }) {
       const found = await existing();
       if (found) return open(found.id);
 
-      const spent = [
-        [['newConversationUser', me], await limiter.consume(['newConversationUser', me], LIMITS.newConversationUser)],
-        [['newConversationIp', ipKey], await limiter.consume(['newConversationIp', ipKey], LIMITS.newConversationIp)],
-      ];
+      const { refund } = await consumeAll(limiter, [
+        [['newConversationUser', me], LIMITS.newConversationUser],
+        [['newConversationIp', ipKey], LIMITS.newConversationIp],
+      ]);
       const created = await db.transaction().execute(async (trx) => {
         await lockPair(trx, me, them);
         const stillVisible = await visibleRows(trx, role, me).where('p.id', '=', id).executeTakeFirst();
@@ -200,12 +200,12 @@ export function createMessagesService({ db, limiter, logger }) {
         ]).execute();
         return rows[0].id;
       }).catch(async (error) => {
-        await Promise.all(spent.map(([key, window]) => limiter.refund(key, window)));
+        await refund();
         throw error;
       });
       if (created) return get(me, created);
       // Someone started it at the same moment: nothing was created here.
-      await Promise.all(spent.map(([key, window]) => limiter.refund(key, window)));
+      await refund();
       return open((await existing()).id);
     },
   };
