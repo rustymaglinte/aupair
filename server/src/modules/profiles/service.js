@@ -1,4 +1,4 @@
-import { AU_PAIR_LANGUAGES, KID_GROUPS, REGIONS } from '@aupair/shared/browse';
+import { AU_PAIR_LANGUAGES, KID_GROUPS, kidGroup, REGIONS } from '@aupair/shared/browse';
 import { countries } from '@aupair/shared/countries';
 import { findArea, pocketMoneyRule, todayIn } from '@aupair/shared/countryRules';
 import { dayIn } from '@aupair/shared/dates';
@@ -93,6 +93,36 @@ export function createProfilesService({ db }) {
       const row = UUID.test(id) ? await visibleRows(db, role).where('p.id', '=', id).executeTakeFirst() : null;
       if (!row) throw new HttpError(404, 'not_found', 'Not found');
       return shown(role, row, viewer);
+    },
+
+    /**
+     * Up to 3 profiles of the other role, as suggestFamilies and suggestAuPairs choose them,
+     * from what the member saved (the draft, else the published profile), never the request.
+     * Something missing gives none, not an error.
+     */
+    async suggestions(user) {
+      const role = user.accountType;
+      const draft = await db.selectFrom('profile_draft').select('data').where('user_id', '=', user.id).executeTakeFirst();
+      const published = draft ? null : await ownProfile(db, role, user.id);
+      const saved = draft?.data ?? (published && ownOut(role, published, user)) ?? {};
+      const strings = (value) => (Array.isArray(value) ? value.filter((item) => typeof item === 'string') : []);
+      const other = role === 'aupair' ? 'family' : 'aupair';
+      let query = visibleRows(db, other).where('p.user_id', '<>', user.id);
+
+      if (role === 'aupair') {
+        const wanted = strings(saved.preferredCountries);
+        if (!wanted.length) return [];
+        query = query.where('p.country', 'in', wanted).orderBy(sql`p.start_month collate "C"`);
+      } else {
+        if (typeof saved.country !== 'string' || !saved.country) return [];
+        const ages = Array.isArray(saved.childrenAges) ? saved.childrenAges : [];
+        const groups = [...new Set(ages.map(kidGroup))];
+        query = query.where(sql`${saved.country} = any(p.preferred_countries)`);
+        if (groups.length) query = query.where(sql`p.age_groups && ${groups}::text[]`);
+        query = query.orderBy('p.experience_years', 'desc');
+      }
+      const rows = await query.orderBy('p.joined_at', 'desc').orderBy('p.id').limit(3).execute();
+      return rows.map((row) => shown(other, row, user));
     },
 
     /** Profiles by id, in the order asked for. Unknown or malformed ids are skipped. */

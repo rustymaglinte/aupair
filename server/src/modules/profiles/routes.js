@@ -50,6 +50,11 @@ export function profilesRouter({ auth, service, limiter }) {
     res.json(await service.lookup(wanted, await viewer(req, res)));
   });
 
+  router.get('/me/suggestions', signedIn, async (req, res) => {
+    parse(schemas.noQuery, req.query);
+    res.json(await service.suggestions(req.user));
+  });
+
   router.get('/me/profile', signedIn, async (req, res) => {
     parse(schemas.noQuery, req.query);
     res.json(await service.getMine(req.user));

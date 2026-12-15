@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import { AGE_BANDS, AU_PAIR_LANGUAGES, KID_GROUPS, REGIONS, searchAuPairs, searchFamilies } from '@aupair/shared/browse';
+import {
+  AGE_BANDS, AU_PAIR_LANGUAGES, KID_GROUPS, REGIONS, searchAuPairs, searchFamilies, suggestAuPairs, suggestFamilies,
+} from '@aupair/shared/browse';
 import { exchangeRates } from '@aupair/shared/exchangeRates';
 import { SKILLS } from '@aupair/shared/profileModel';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest';
@@ -278,5 +280,70 @@ describe('detail and lookup', () => {
     }, { 'x-apc-user': own.user.id })).body;
     expect((await own.browser.get(`/au-pairs/${id}`)).body.isOwn).toBe(true);
     expect((await app.browser().get(`/au-pairs/${id}`)).body.isOwn).toBe(false);
+  });
+});
+
+describe('suggestions', () => {
+  const as = (who) => ({ 'x-apc-user': who.user.id });
+  const draft = (who, data) => who.browser.put('/me/profile/draft', { draft: data, editor: { id: randomUUID(), seq: 1 } }, as(who));
+  const suggested = async (who) => {
+    const { status, body } = await who.browser.get('/me/suggestions');
+    expect(status).toBe(200);
+    return body.map((p) => p.id);
+  };
+
+  it('give an au pair the families browse.js would, from the saved draft', async () => {
+    const maria = await member(app);
+    const profile = { preferredCountries: ['belgium', 'iceland'] };
+    await draft(maria, profile);
+    const families = await everything('/families', {});
+    expect(await suggested(maria)).toEqual(suggestFamilies(families, profile).map((f) => f.id));
+    expect((await suggested(maria))).toHaveLength(3);
+  });
+
+  it('give a family the au pairs browse.js would, from the saved draft', async () => {
+    const family = await member(app, { role: 'family' });
+    for (const profile of [{ country: 'sweden', childrenAges: ['3', 10] }, { country: 'denmark', childrenAges: [] }, { country: 'austria', childrenAges: [16] }]) {
+      await draft(family, profile);
+      const auPairs = await everything('/au-pairs', {});
+      expect(await suggested(family)).toEqual(suggestAuPairs(auPairs, profile).map((p) => p.id));
+    }
+  });
+
+  it('use the published profile when there is no draft, and the draft when there is', async () => {
+    const maria = await member(app);
+    await maria.browser.post('/me/profile/publish', {
+      age: 24, region: 'luzon', province: 'Pampanga', languages: ['tl'], experienceYears: 2, ageGroups: ['baby'], skills: [],
+      education: 'college', availableFrom: `${new Date().getFullYear() + 1}-05`, durationMonths: 12, preferredCountries: ['united-states'],
+      bio: 'I have cared for babies in my family for many years now.', bioLang: 'en',
+    }, as(maria));
+    const families = await everything('/families', {});
+    expect(await suggested(maria)).toEqual(suggestFamilies(families, { preferredCountries: ['united-states'] }).map((f) => f.id));
+    await draft(maria, { preferredCountries: ['austria'] });
+    expect(await suggested(maria)).toEqual(suggestFamilies(families, { preferredCountries: ['austria'] }).map((f) => f.id));
+  });
+
+  it('are none, not an error, for an incomplete draft', async () => {
+    const maria = await member(app);
+    expect(await suggested(maria)).toEqual([]);
+    await draft(maria, { age: '2' });
+    expect(await suggested(maria)).toEqual([]);
+    const family = await member(app, { role: 'family' });
+    await draft(family, { childrenAges: [3] });
+    expect(await suggested(family)).toEqual([]);
+  });
+
+  it('come only from what was saved, never the request', async () => {
+    const maria = await member(app);
+    expect((await maria.browser.get('/me/suggestions?preferredCountries=denmark')).status).toBe(400);
+    expect((await app.browser().get('/me/suggestions')).status).toBe(401);
+  });
+
+  it("show a family's private fields to the member they are suggested to", async () => {
+    const maria = await member(app);
+    await draft(maria, { preferredCountries: ['denmark'] });
+    const { body } = await maria.browser.get('/me/suggestions');
+    expect(body.length).toBeGreaterThan(0);
+    expect(body[0]).toHaveProperty('childrenAges');
   });
 });
