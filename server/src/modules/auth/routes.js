@@ -2,7 +2,8 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { Router } from 'express';
 import { ipBlockKey, ipKey } from '../../middleware/rateLimit.js';
 import { LIMITS } from './limits.js';
-import { parse, schemas } from './schemas.js';
+import { parse } from '../../middleware/validate.js';
+import { schemas } from './schemas.js';
 import { authHeaders, loadUser, passOnCookies, requireUser, toUser } from './session.js';
 
 const ACCEPTED = { status: 'check_email' };

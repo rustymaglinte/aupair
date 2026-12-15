@@ -73,3 +73,12 @@ describe('suggestions', () => {
     expect(suggestAuPairs(aupairs, { country: '' })).toEqual([]);
   });
 });
+
+describe('filters named like built-in properties', () => {
+  it.each(['constructor', '__proto__', 'toString', 'hasOwnProperty'])('ignore age=%s, like any unknown band', (age) => {
+    const list = [{ age: 20, joined: '2026-01-01' }, { age: 30, joined: '2026-01-02' }].map((p) => ({
+      ...p, preferredCountries: [], languages: [], ageGroups: [], availableFrom: '2027-01', experienceYears: 1, region: 'luzon',
+    }));
+    expect(searchAuPairs(list, { age })).toHaveLength(2);
+  });
+});

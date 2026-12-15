@@ -1,6 +1,6 @@
 import { localDay } from './dates.js';
 
-// Money helpers. Exchange rates live in src/data/exchangeRates.js and are
+// Money helpers. Exchange rates live in shared/src/exchangeRates.js and are
 // approximate: amounts in pesos are always shown with "≈".
 
 const LOCALES = { en: 'en-PH', fil: 'fil-PH' };

@@ -1,6 +1,5 @@
 import { ROLES } from '@aupair/shared/validation';
 import { z } from 'zod';
-import { HttpError } from '../../middleware/errors.js';
 import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from './auth.js';
 
 // ASCII only, so look-alike letters can't make a second account for the same inbox.
@@ -49,13 +48,3 @@ export const schemas = {
   updateAccount: z.strictObject({ firstName: name.optional(), lastName: name.optional() })
     .refine((changes) => Object.keys(changes).length > 0),
 };
-
-/** The valid input, or a 400 naming the bad fields (never their values). */
-export function parse(schema, body) {
-  const result = schema.safeParse(body);
-  if (result.success) return result.data;
-  const fields = result.error.issues.flatMap((issue) => (issue.code === 'unrecognized_keys' ? issue.keys : issue.path.slice(0, 1)));
-  throw new HttpError(400, 'invalid', 'Some fields are not valid', {
-    fields: [...new Set(fields.map((field) => String(field).slice(0, 40)))].slice(0, 20),
-  });
-}

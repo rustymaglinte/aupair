@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, inject, i
 import * as client from '../../src/api/http/auth.js';
 import { API_BASE } from '../../src/api/http/request.js';
 import { API_PATH } from '../src/config.js';
-import { person, startAuthApp } from './authHarness.js';
+import { fetchThrough, person, startAuthApp } from './authHarness.js';
 import { createTestDatabase } from './testDatabase.js';
 
 let database;
@@ -22,21 +22,10 @@ afterAll(async () => {
 beforeEach(() => {
   browser = app.browser();
   // Plays the browser's part: origin, cookies and the proxy in front.
-  vi.stubGlobal('fetch', realFetchExceptTheApi(globalThis.fetch));
+  vi.stubGlobal('fetch', fetchThrough(() => browser, globalThis.fetch));
 });
 afterEach(() => vi.unstubAllGlobals());
 
-function realFetchExceptTheApi(realFetch) {
-  return async (url, init = {}) => {
-    if (!String(url).startsWith(API_BASE)) return realFetch(url, init);
-    const path = String(url).slice(API_BASE.length);
-    const reply = init.method === 'GET'
-      ? await browser.get(path, init.headers)
-      : await browser[init.method.toLowerCase()](path, JSON.parse(init.body), init.headers);
-    const body = reply.status === 204 ? null : JSON.stringify(reply.body);
-    return new Response(body, { status: reply.status });
-  };
-}
 
 it('uses the path the server serves', () => {
   expect(API_BASE).toBe(API_PATH);

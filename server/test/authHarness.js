@@ -3,6 +3,9 @@ import { createMailer } from '../src/email/mailer.js';
 import { createLogger } from '../src/logger.js';
 import { API_PATH } from '../src/config.js';
 import { createAuthModule } from '../src/modules/auth/index.js';
+import { createContentModule } from '../src/modules/content/index.js';
+import { createProfilesModule } from '../src/modules/profiles/index.js';
+import { API_BASE } from '../../src/api/http/request.js';
 import { ORIGIN, startApp } from './helpers.js';
 
 export const SECRET = 'auth-test-secret-Zq8vW3nR6tY1uI4oP7aS0dF2';
@@ -15,7 +18,9 @@ export async function startAuthApp(database, { minResponseMs = 0, send, db = dat
   const logger = createLogger('info', { write: (line) => logs.push(line) });
   const mail = createMailer({ origin: ORIGIN, logger, send: send ?? (async (email) => { inbox.push(email); }) });
   const { auth, router, settled } = createAuthModule({ db, secret: SECRET, origin: ORIGIN, production: true, mail, logger, minResponseMs, workOptions, limits });
-  const app = await startApp({ proxySecret: PROXY_SECRET, routers: [router] });
+  const profiles = createProfilesModule({ db, auth, secret: SECRET });
+  const content = createContentModule({ production: true });
+  const app = await startApp({ proxySecret: PROXY_SECRET, routers: [router, profiles.router, content.router] });
 
   /** One browser: an address and a cookie jar. */
   function browser({ ip = `10.${randomInt(256)}.${randomInt(256)}.${randomInt(256)}`, headers: extra = {} } = {}) {
@@ -54,6 +59,7 @@ export async function startAuthApp(database, { minResponseMs = 0, send, db = dat
       // As a client sees it: just the response.
       postOnly: (path, body = {}, headers) => request('POST', path, body, headers),
       patch: (path, body, headers) => request('PATCH', path, body, headers),
+      put: (path, body, headers) => request('PUT', path, body, headers),
     };
   }
 
@@ -109,4 +115,21 @@ export async function member(app, change) {
   const token = await app.tokenFor(details.email);
   const { body: user } = await browser.post('/auth/verify-email', { token, password: details.password });
   return { ...details, user, browser };
+}
+
+/**
+ * A fetch that plays the browser's part for requests to the API (origin, cookies, the proxy
+ * in front), through `currentBrowser()`, and passes anything else to `realFetch`.
+ */
+export function fetchThrough(currentBrowser, realFetch) {
+  return async (url, init = {}) => {
+    if (!String(url).startsWith(API_BASE)) return realFetch(url, init);
+    const path = String(url).slice(API_BASE.length);
+    const browser = currentBrowser();
+    const reply = init.method === 'GET'
+      ? await browser.get(path, init.headers)
+      : await browser[init.method.toLowerCase()](path, JSON.parse(init.body), init.headers);
+    const body = reply.status === 204 ? null : JSON.stringify(reply.body);
+    return new Response(body, { status: reply.status });
+  };
 }

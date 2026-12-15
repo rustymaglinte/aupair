@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCoins, faCakeCandles, faClock, faCalendarDays } from '@fortawesome/free-solid-svg-icons';
-import { amountOn, openChanges, pocketMoneyRule } from '@aupair/shared/countryRules';
+import { amountOn, openChanges, pocketMoneyRule, todayIn } from '@aupair/shared/countryRules';
 import { formatApproxPhp, formatDate, formatMoney, toPhp } from '@aupair/shared/currency';
 import styles from './CountryFacts.module.css';
 
@@ -11,7 +11,9 @@ const CountryFacts = ({ country, rates, compact = false }) => {
   const lang = i18n.resolvedLanguage;
   const { pocketMoney, ageRange, maxHoursPerWeek, contractDuration } = country;
   const unknown = <span className={styles.unknown}>{t('facts.unknown')}</span>;
-  const minimum = amountOn(pocketMoney);
+  // The rules change on the destination's calendar day.
+  const today = todayIn(country);
+  const minimum = amountOn(pocketMoney, today);
   const php = pocketMoney ? toPhp(minimum, pocketMoney.currency, rates) : null;
   const money = (amount) => formatMoney(amount, pocketMoney.currency, lang);
   // Where the minimum varies, the figure shown is only the lowest one.
@@ -27,7 +29,7 @@ const CountryFacts = ({ country, rates, compact = false }) => {
           <strong>{money(minimum)}</strong>{' '}
           {t(pocketMoney.period === 'week' ? 'facts.perWeek' : 'facts.perMonth')}
           {php != null && <span className={styles.approx}>{t('facts.approx', { amount: formatApproxPhp(php, lang) })}</span>}
-          {openChanges(pocketMoney).map(({ from, amount }) => (
+          {openChanges(pocketMoney, today).map(({ from, amount }) => (
             <span key={from} className={styles.note}>
               {amount == null
                 ? t('facts.changePending', { date: formatDate(from, lang) })
@@ -43,7 +45,7 @@ const CountryFacts = ({ country, rates, compact = false }) => {
               <span key={region.id} className={styles.note}>
                 {t(key, {
                   region: region.name[lang] ?? region.name.en,
-                  amount: money(amountOn(rule)),
+                  amount: money(amountOn(rule, today)),
                   announced: rule.announced ? money(rule.announced.amount) : undefined,
                 })}
               </span>

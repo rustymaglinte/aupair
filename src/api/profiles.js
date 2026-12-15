@@ -1,6 +1,6 @@
 import { auPairs } from '../data/auPairs';
 import { families } from '../data/families';
-import { exchangeRates } from '../data/exchangeRates';
+import { exchangeRates } from '@aupair/shared/exchangeRates';
 import { searchAuPairs, searchFamilies, suggestAuPairs, suggestFamilies } from '@aupair/shared/browse';
 import { mockRequest } from './client';
 import { readPublishedOwnProfile } from './myProfile';

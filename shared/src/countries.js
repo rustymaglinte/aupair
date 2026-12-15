@@ -15,6 +15,7 @@
  *     knownUntil?:  'YYYY-MM-DD'     last day the figures hold; later starts can't be confirmed
  *     announced?:   { amount }   a decided rise with no start date yet
  *     mayBeHigher?: true }       local law can require more than `amount`
+ * timeZone: IANA zone. Rules change on the destination's calendar day, not the viewer's.
  * regions?: [{ id, name, pocketMoney?: { …only what differs } }] where rules differ inside a country.
  *   The country's own `amount` is then the lowest of them.
  * Never guess a figure: use `amount: null` in a change, or `mayBeHigher`, so the checker says it can't confirm.
@@ -25,6 +26,7 @@ export const countries = [
   {
     slug: 'austria',
     name: { en: 'Austria', fil: 'Austria' },
+    timeZone: 'Europe/Vienna',
     statusForFilipinos: 'open',
     statusNote: {
       en: 'Au pairs from outside the EU can get a residence permit, and no Philippine suspension was found.',
@@ -56,6 +58,7 @@ export const countries = [
   {
     slug: 'belgium',
     name: { en: 'Belgium', fil: 'Belgium' },
+    timeZone: 'Europe/Brussels',
     statusForFilipinos: 'open',
     statusNote: {
       en: 'The Philippine Embassy in Brussels attests Belgian au pair contracts, and no suspension was found.',
@@ -99,6 +102,7 @@ export const countries = [
   {
     slug: 'denmark',
     name: { en: 'Denmark', fil: 'Denmark' },
+    timeZone: 'Europe/Copenhagen',
     statusForFilipinos: 'open',
     statusNote: {
       en: 'Denmark grants au pair permits to Filipinos, and no suspension was found. The contract is acknowledged by the Philippine Embassy in Copenhagen.',
@@ -133,6 +137,7 @@ export const countries = [
   {
     slug: 'finland',
     name: { en: 'Finland', fil: 'Finland' },
+    timeZone: 'Europe/Helsinki',
     statusForFilipinos: 'open',
     statusNote: {
       en: 'Finland issues au pair residence permits to Filipinos, and no suspension was found. The Philippine Embassy in Helsinki reopened in 2024.',
@@ -158,6 +163,7 @@ export const countries = [
   {
     slug: 'france',
     name: { en: 'France', fil: 'France' },
+    timeZone: 'Europe/Paris',
     statusForFilipinos: 'suspended',
     statusNote: {
       en: 'The Philippine Embassy in Paris has not authenticated au pair contracts since around 2016, so the CFO does not register France-bound au pairs.',
@@ -183,6 +189,7 @@ export const countries = [
   {
     slug: 'germany',
     name: { en: 'Germany', fil: 'Germany' },
+    timeZone: 'Europe/Berlin',
     statusForFilipinos: 'suspended',
     statusNote: {
       en: 'The Philippine Embassy in Berlin suspended the authentication of au pair contracts on 15 July 2024 "until further notice".',
@@ -208,6 +215,7 @@ export const countries = [
   {
     slug: 'iceland',
     name: { en: 'Iceland', fil: 'Iceland' },
+    timeZone: 'Atlantic/Reykjavik',
     statusForFilipinos: 'open',
     statusNote: {
       en: 'Iceland grants au pair permits to people aged 18 to 25 from outside the EEA. Filipinos need CFO clearance and contract authentication at the Philippine Embassy in Oslo.',
@@ -233,6 +241,7 @@ export const countries = [
   {
     slug: 'luxembourg',
     name: { en: 'Luxembourg', fil: 'Luxembourg' },
+    timeZone: 'Europe/Luxembourg',
     statusForFilipinos: 'open',
     statusNote: {
       en: 'Luxembourg is covered by the Philippine Embassy in Brussels, which attests au pair contracts. No suspension was found.',
@@ -265,6 +274,7 @@ export const countries = [
   {
     slug: 'netherlands',
     name: { en: 'Netherlands', fil: 'Netherlands' },
+    timeZone: 'Europe/Amsterdam',
     statusForFilipinos: 'suspended',
     statusNote: {
       en: 'The Philippine Embassy in The Hague stopped approving new au pair contracts from 1 July 2026, citing reported abuses. No sign it has been lifted.',
@@ -291,6 +301,7 @@ export const countries = [
   {
     slug: 'norway',
     name: { en: 'Norway', fil: 'Norway' },
+    timeZone: 'Europe/Oslo',
     statusForFilipinos: 'not_available',
     statusNote: {
       en: 'Norway ended its au pair scheme for people from outside the EU/EEA on 15 March 2024. No new permits are granted.',
@@ -314,6 +325,7 @@ export const countries = [
   {
     slug: 'sweden',
     name: { en: 'Sweden', fil: 'Sweden' },
+    timeZone: 'Europe/Stockholm',
     statusForFilipinos: 'open',
     statusNote: {
       en: 'Sweden has an au pair residence permit for people from outside the EU, and no suspension was found. The Philippine Embassy in Stockholm acknowledges contracts.',
@@ -347,6 +359,7 @@ export const countries = [
   {
     slug: 'switzerland',
     name: { en: 'Switzerland', fil: 'Switzerland' },
+    timeZone: 'Europe/Zurich',
     statusForFilipinos: 'suspended',
     statusNote: {
       en: 'The Philippine Embassy in Bern suspended the authentication of au pair contracts from 1 February 2017, and the program remains under review.',
@@ -375,6 +388,7 @@ export const countries = [
   {
     slug: 'united-kingdom',
     name: { en: 'United Kingdom', fil: 'United Kingdom' },
+    timeZone: 'Europe/London',
     statusForFilipinos: 'not_available',
     statusNote: {
       en: 'The UK has had no au pair visa since 2008, and the Philippines is not in the Youth Mobility Scheme, so Filipinos cannot be au pairs there.',
@@ -399,6 +413,8 @@ export const countries = [
   {
     slug: 'united-states',
     name: { en: 'United States', fil: 'United States' },
+    // The US spans several zones: rules change on the East Coast's day, an approximation.
+    timeZone: 'America/New_York',
     statusForFilipinos: 'open',
     statusNote: {
       en: 'Filipinos can join the J-1 au pair program through a sponsor designated by the US State Department. CFO registration for US au pairs is done online.',

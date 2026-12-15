@@ -51,10 +51,14 @@ Country {
 ### `getExchangeRates()` → `{ asOf, source, rates: { [currency]: pesosPerUnit } }`
 `GET /exchange-rates`. Approximate; the UI always labels peso amounts with "≈".
 
+On the server (Backend Phase 2): countries, rates and stories come from `shared/src/` in git and may be cached for 5 minutes (`Cache-Control: public, max-age=300`). Each country has a `timeZone`: rules change on the destination's calendar day (`todayIn(country)`), not the viewer's.
+
 ## Profiles and stories (public)
 
 ### `getAuPairs(filters)` → `AuPair[]`
-`GET /au-pairs?country=&region=&language=&age=&experience=&kids=&available=&sort=`
+`GET /au-pairs?country=&region=&language=&age=&experience=&kids=&available=&sort=&page=&pageSize=`
+
+On the server the lists are paged: `{ items, total, page, pageSize }`, `page` from 1 (at most 200), `pageSize` 24 by default (at most 48). A repeated or unknown key, or a bad page, is `400`. Ids are random UUIDs, not `ap-…` or `me-<userId>`: use `isOwn` to find the member's own profile.
 
 | Filter | Values |
 |---|---|
@@ -67,7 +71,7 @@ Country {
 | `available` | `YYYY-MM`: can start by then |
 | `sort` | `newest` (default) · `available` · `experience` |
 
-Empty or invalid values are ignored. Rules: [`shared/src/browse.js`](../shared/src/browse.js).
+Empty values are ignored; other unknown values are applied as browse.js applies them (most match nobody). Rules: [`shared/src/browse.js`](../shared/src/browse.js), which the server's SQL matches (a test compares them).
 
 ```
 AuPair {
@@ -75,8 +79,11 @@ AuPair {
   experienceYears, ageGroups: string[], skills: string[], education: 'highSchool' | 'college' | 'degree',
   availableFrom: 'YYYY-MM', durationMonths, preferredCountries: slug[], hasVideo, joined: 'YYYY-MM-DD',
   bio, bioLang,
+  isOwn,          // server: true for the signed-in member's own profile
 }
 ```
+
+On the server, `isSample` is false, `hasVideo` is false until uploads exist, `joined` is the day in Manila, and the names are always the account's, whatever the profile says.
 
 Only first name and last initial are public. Never expose email, full name or contact details in profile responses.
 
@@ -89,18 +96,22 @@ Only first name and last initial are public. Never expose email, full name or co
 Family {
   id, isSample, name, country: slug, area?: region id, city, childrenAges: number[], languages, lookingFor: skill[],
   pocketMoney: Money, hoursPerWeek, startDate: 'YYYY-MM', durationMonths, pets, joined, bio, bioLang,
+  isOwn,          // server
+  restricted?,    // server: true when city and childrenAges were left out
 }
 ```
+
+**Privacy (server):** a family's `city` and `childrenAges` are only for signed-in members (whose email is confirmed). For anyone else both keys are left out and `restricted: true` is set, in lists, details, lookup and suggestions alike. Filtering families by `kids` would reveal the ages, so signed out it is `401 sign_in_required`. Profile responses are never cached.
 
 The fair-offer badge is computed in the frontend from the family and its country (`shared/src/checkOffer.js`). A backend may also compute it, but must use the same rules: never answer `ok` for an offer that is incomplete or can't be confirmed, and require `area` in countries with `regions`.
 
 ### `getFamily(id)` → `Family` · `GET /families/:id` · 404
 
 ### `getProfilesByIds({ aupairs: id[], families: id[] })` → `{ aupairs: AuPair[], families: Family[] }`
-`POST /profiles/lookup`. Same order as requested; unknown ids are skipped (profiles can be deleted after being shortlisted).
+`POST /profiles/lookup`. Same order as requested; unknown ids are skipped (profiles can be deleted after being shortlisted). On the server: at most 100 ids of each kind; malformed ids (old shortlists hold `ap-001`) are skipped too, not refused.
 
 ### `getSuggestions(profile)` → `Family[]` (for an au pair) or `AuPair[]` (for a family)
-`GET /me/suggestions`. Up to 3. Families in the au pair's preferred countries, starting soonest; or au pairs who'd go to the family's country and are comfortable with its children's ages, most experienced first.
+`GET /me/suggestions`. Up to 3. On the server it takes no profile: it uses the member's saved draft, or the published profile if there is no draft, and an incomplete one gives `[]`. Families in the au pair's preferred countries, starting soonest; or au pairs who'd go to the family's country and are comfortable with its children's ages, most experienced first.
 
 ### `getStories({ country })` → `Story[]` · `GET /stories?country=`
 ### `getStory(id)` → `Story` · `GET /stories/:id` · 404
@@ -109,7 +120,7 @@ The fair-offer badge is computed in the frontend from the family and its country
 Story { id, isSample, author, from, country: slug, role: 'aupair' | 'family', year, title, excerpt, body: string[], lang }
 ```
 
-Stories must only be published with the author's consent.
+Stories must only be published with the author's consent. The server serves sample stories (`isSample`) only outside production, so production starts with none.
 
 ## Accounts and session
 
@@ -166,12 +177,15 @@ Links in emails open `/verify-email#token=…`, `/reset-password#token=…`, `/f
 `GET /me/profile` · 401 if signed out.
 
 ### `saveDraft(draft, { userId })` · `PUT /me/profile/draft` · 409 if `userId` isn't the signed-in member
+On the server the body is `{ draft, editor: { id, seq } }`: one editor id per page load and a rising `seq`, so a save that arrives after a newer one from the same page is ignored (still `200`). Another tab or device wins by arriving last. The draft's keys are those of `emptyAuPair`/`emptyFamily`, roughly typed; the role and names come from the account. Over 32 KB is `413`, too many saves `429` (120 a minute).
 Called by `useAutosave` about half a second after typing stops, and immediately when leaving the page or signing out.
 The request must start before the function's first `await` and use `fetch(…, { keepalive: true })`, so it completes while the page closes.
 Resolves `{ persisted }`. Saves are sent one at a time, except on leaving; if two overlap, the client re-sends the newest.
 
 ### `publishProfile(profile, { userId })` → published `AuPair` or `Family`
 `POST /me/profile/publish`. The server must re-validate every step (`validateStep`) and convert form strings to numbers (`normalizeProfile`). Publishing must not change the draft. Published profiles get `isSample: false` and appear in the public lists.
+
+On the server: the role is the account's. Codes must come from the shared lists, without repeats; countries must exist and be open; `area` must belong to the country (and be empty where it has no regions); pocket money must be in the rule's currency and period (`EUR`/`month` where there is no rule); a new or changed month can't be in the past, and none can be more than two years ahead; names, cities and provinces need a visible letter or digit, and no text may hold invisible characters (zero-width joiners and variation selectors excepted). Errors are `400 invalid` with `fields`. An offer that breaks the rules still publishes, with its badge (decision D1, pending). At most 10 publishes an hour. `getMyProfile().published` includes the family's private fields.
 
 ## Messages
 

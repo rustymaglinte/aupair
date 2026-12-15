@@ -1,13 +1,16 @@
 /**
  * Reads a country's rules, which can differ by region and change on known dates.
- * The shape is described at the top of src/data/countries.js.
+ * The shape is described at the top of countries.js.
  */
-import { addMonths, localDay } from './dates.js';
+import { addMonths, dayIn, localDay } from './dates.js';
 
 const DEFAULT_STAY_MONTHS = 12;
 
 /** Shown as checked only with a date AND the owner's sign-off. */
 export const isVerified = (country) => Boolean(country?.lastVerified) && country.needsVerification === false;
+
+/** Today in the destination: its rules change on its own calendar day. */
+export const todayIn = (country, moment = new Date()) => (country?.timeZone ? dayIn(country.timeZone, moment) : localDay(moment));
 
 export const findArea = (country, area) => country?.regions?.find((r) => r.id === area) ?? null;
 

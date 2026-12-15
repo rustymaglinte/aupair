@@ -83,7 +83,7 @@ Site-wide settings such as the contact email live in [`src/config.js`](src/confi
 
 ## Sample data
 
-Until a backend exists, pages call functions in `src/api/`, which wrap data in `src/data/` with `mockRequest` (fake latency, deep copies, 404s). Load it in components with `useApi`. See [`src/data/README.md`](src/data/README.md) for data conventions, including how facts about rules and money must carry sources and verification dates.
+Until a backend exists, pages call functions in `src/api/`, which wrap data in `src/data/` and `shared/src/` with `mockRequest` (fake latency, deep copies, 404s). Load it in components with `useApi`. See [`src/data/README.md`](src/data/README.md) for data conventions, including how facts about rules and money must carry sources and verification dates.
 
 ## Deployment
 
@@ -115,16 +115,16 @@ src/
   api/             fake async API: countries, exchangeRates, profiles, auth, myProfile, messages
                    (demoSession is private to this folder; http/ is the client for the server)
   hooks/           useApi, useAutosave, useInView, usePageMeta, useStoredState, useUrlFilters
-  data/            countries, journey steps, help contacts, exchange rates,
-                   sample au pairs, families and stories
+  data/            journey steps, help contacts, sample au pairs and families
   utils/           storage with fallback
   config.js        site-wide settings
-shared/            @aupair/shared: rules used by browser and server (country rules, offer
-                   check, scam check, profile model, search, validation, money and dates)
+shared/            @aupair/shared: content and rules used by browser and server (countries,
+                   exchange rates, stories, country rules, offer check, scam check, profile
+                   model, search, validation, money and dates)
 server/            @aupair/server: Express app
   src/             index (process), server (startup and shutdown), config, logger, app, work
-                   (queue for slow work), middleware/, modules/ (health, auth), email/,
-                   db/ (migrations, cleanup)
+                   (queue for slow work), middleware/, modules/ (health, auth, content,
+                   profiles), email/, db/ (migrations, cleanup)
   test/            server tests (need Postgres)
   dev/             local database setup
 public/            favicon, touch icon, social preview image

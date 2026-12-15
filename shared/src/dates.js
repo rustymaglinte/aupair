@@ -11,6 +11,15 @@ export function localDay(moment = new Date()) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
+/** The calendar day of a moment in an IANA time zone, as YYYY-MM-DD. */
+export function dayIn(timeZone, moment = new Date()) {
+  const date = new Date(moment);
+  if (Number.isNaN(date.getTime())) return '';
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(date);
+  const part = (type) => parts.find((p) => p.type === type).value;
+  return `${part('year')}-${part('month')}-${part('day')}`;
+}
+
 /** The day `months` after a YYYY-MM-DD day (a missing day rolls into the next month). */
 export function addMonths(day, months) {
   const [year, month, date] = day.split('-').map(Number);

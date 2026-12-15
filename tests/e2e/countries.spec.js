@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { countries } from '../../src/data/countries.js';
+import { countries } from '../../shared/src/countries.js';
 
 // Assertions are derived from the data file so they survive data updates.
 const byStatus = (status) => countries.filter((c) => c.statusForFilipinos === status);

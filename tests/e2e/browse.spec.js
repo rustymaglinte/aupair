@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { auPairs } from '../../src/data/auPairs.js';
 import { families } from '../../src/data/families.js';
-import { stories } from '../../src/data/stories.js';
+import { stories } from '../../shared/src/stories.js';
 
 const cards = (page) => page.getByRole('main').getByRole('article');
 

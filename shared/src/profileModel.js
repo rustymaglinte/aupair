@@ -6,6 +6,13 @@
 import { findArea } from './countryRules.js';
 
 export const MIN_BIO_LENGTH = 50;
+
+// The options the builder offers. The server accepts only these, so keep them here.
+/** What an au pair can do, and what a family is looking for. */
+export const SKILLS = ['cooking', 'swimming', 'firstAid', 'driving', 'tutoring', 'music', 'sports', 'arts'];
+export const EDUCATION = ['highSchool', 'college', 'degree'];
+/** Languages a family can say it speaks at home. */
+export const FAMILY_LANGUAGES = ['en', 'da', 'sv', 'de', 'fr', 'nl', 'fi', 'is', 'lb', 'es', 'tl'];
 /** Nobody younger may have an account, even where a country allows 17. */
 export const MIN_AGE = 18;
 

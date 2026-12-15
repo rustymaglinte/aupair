@@ -26,7 +26,8 @@ const byNewest = (a, b) => b.joined.localeCompare(a.joined);
 
 export function searchAuPairs(list, filters = {}) {
   const { country, region, language, age, experience, kids, available, sort } = filters;
-  const band = AGE_BANDS[age];
+  // Own keys only: `age=constructor` must not find Object.prototype's.
+  const band = Object.hasOwn(AGE_BANDS, age ?? '') ? AGE_BANDS[age] : undefined;
   const result = list.filter((p) =>
     (!country || p.preferredCountries.includes(country))
     && (!region || p.region === region)

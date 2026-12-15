@@ -1,7 +1,7 @@
 import { mockRequest } from './client';
 
 // Loaded on first request, so the data isn't in the main bundle.
-const loadCountries = () => import('../data/countries').then((m) => m.countries);
+const loadCountries = () => import('@aupair/shared/countries').then((m) => m.countries);
 
 /** All destination countries. */
 export const getCountries = ({ signal } = {}) => mockRequest(loadCountries, { signal });
