@@ -107,7 +107,7 @@ describe('browse gives what browse.js gives', () => {
 
   const auPairFilters = [
     {}, { country: 'denmark' }, { country: 'atlantis' }, { region: 'visayas' }, { region: 'manila' },
-    { language: 'ceb' }, { language: 'xx' }, ...Object.keys(AGE_BANDS).map((age) => ({ age })), { age: '40-50' },
+    { language: 'ceb' }, { language: 'xx' }, ...Object.keys(AGE_BANDS).map((age) => ({ age })), { age: '40-50' }, { age: 'constructor' }, { age: '__proto__' }, { age: 'toString' },
     { experience: '2' }, { experience: '5' }, { experience: 'abc' }, { experience: ' ' }, { experience: '-Infinity' },
     { experience: '1e400' }, { experience: '0x3' }, ...KID_GROUPS.map((kids) => ({ kids })), { kids: 'adult' },
     { available: '2027-04' }, { available: '2027' }, { available: 'zzz' },
