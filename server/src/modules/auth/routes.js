@@ -56,7 +56,7 @@ export function authRouter({ auth, service, limiter, work, devices, minResponseM
     await withPlace(req, 'later', async (place) => {
       await limit('registerIp', ipKey(req.clientIp));
       await limit('registerBlock', ipBlockKey(req.clientIp));
-      await limit('registerEmailBlock', input.email, ipBlockKey(req.clientIp));
+      await limit('signUpEmailBlock', input.email, ipBlockKey(req.clientIp));
       const headers = anonymous(req);
       await acceptThenDo(res, place, 'register', () => service.register(input, headers));
     });
@@ -80,7 +80,7 @@ export function authRouter({ auth, service, limiter, work, devices, minResponseM
     await withPlace(req, 'later', async (place) => {
       await limit('resendIp', ipKey(req.clientIp));
       await limit('resendBlock', ipBlockKey(req.clientIp));
-      await limit('resendEmailBlock', email, ipBlockKey(req.clientIp));
+      await limit('signUpEmailBlock', email, ipBlockKey(req.clientIp));
       await acceptThenDo(res, place, 'resend', () => service.resendVerification(email));
     });
   });

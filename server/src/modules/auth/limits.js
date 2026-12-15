@@ -16,17 +16,17 @@ const HOUR = 60 * MINUTE;
 export const LIMITS = {
   registerIp: { max: 60, seconds: HOUR },
   registerBlock: { max: 120, seconds: HOUR },
-  // Per address and network, so that requests from elsewhere can't use up yours.
-  registerEmailBlock: { max: 5, seconds: HOUR },
+  // Sign-ups and resends together, per address and network: requests from elsewhere can't
+  // use up yours, and it takes three networks to use up signUpAddress.
+  signUpEmailBlock: { max: 4, seconds: HOUR },
   resendIp: { max: 60, seconds: HOUR },
   resendBlock: { max: 120, seconds: HOUR },
-  resendEmailBlock: { max: 5, seconds: HOUR },
   // Confirmation and "you already have an account" emails, from sign-up and resend together,
   // to aliases of one inbox. Not to the address itself (mailboxKey's spelling), so aliases
   // can't silence it. A Gmail address written with dots counts as an alias.
   signUpMailbox: { max: 15, seconds: HOUR },
   // The same emails to the address itself, from any number of networks. Over it they are
-  // quietly not sent: an inbox can't be flooded, at the cost that several networks together
+  // quietly not sent: an inbox can't be flooded, at the cost that three networks together
   // can hold back one person's sign-up email for an hour.
   signUpAddress: { max: 10, seconds: HOUR },
   // Only against floods: a carrier address can stand for many people, a request costs one

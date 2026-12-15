@@ -471,8 +471,21 @@ describe('rate limits', () => {
       statuses.push((await app.browser({ ip: `2001:db8:5:${i}::1` }).post('/auth/register', person({ email }))).status);
       statuses.push((await app.browser({ ip: `2001:db8:5:${i}::2` }).post('/auth/verify-email/resend', { email })).status);
     }
-    expect(statuses).toEqual([202, 202, 202, 202, 202, 202, 202, 202, 202, 202, 429, 429]);
-    expect(await app.emailsTo(email)).toHaveLength(10);
+    // Sign-ups and resends share one budget per address and network.
+    expect(statuses).toEqual([202, 202, 202, 202, 429, 429, 429, 429, 429, 429, 429, 429]);
+    expect(await app.emailsTo(email)).toHaveLength(4);
+  });
+
+  it("can't let one network hold back someone's sign-up email", async () => {
+    const details = person();
+    const other = app.browser();
+    for (let i = 0; i < 5; i += 1) {
+      await other.post('/auth/register', person({ email: details.email }));
+      await other.post('/auth/verify-email/resend', { email: details.email });
+    }
+    const before = (await app.emailsTo(details.email)).length;
+    expect((await app.browser().post('/auth/register', details)).status).toBe(202);
+    expect(await app.emailsTo(details.email)).toHaveLength(before + 1);
   });
 
   it("can't be used up from other networks to block someone's sign-up or resend", async () => {
