@@ -86,6 +86,16 @@ describe('the moderation command', () => {
     expect(await audit()).toContainEqual({ actor: 'moderation-cli', event: 'member.unsuspended', subject_id: scammer.user.id });
   });
 
+  it('voids the reset links the member was already sent', async () => {
+    const { scammer, reportId } = await reported();
+    await app.browser().post('/auth/forgot-password', { email: scammer.email });
+    const token = await app.tokenFor(scammer.email);
+    await run('suspend', reportId, 'Asked for a placement fee');
+    const reset = await app.browser().post('/auth/reset-password', { token, password: 'a-new-password' });
+    expect(reset.status).toBe(400);
+    expect(reset.body.error.code).toBe('invalid_token');
+  });
+
   it('closes a report on an account that no longer exists', async () => {
     const { scammer, reportId } = await reported();
     await database.app.deleteFrom('user').where('id', '=', scammer.user.id).execute();

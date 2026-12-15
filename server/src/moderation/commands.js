@@ -115,6 +115,8 @@ const COMMANDS = {
         // In one transaction with ending the sessions: sign-in checks again after making one.
         await trx.updateTable('user').set({ suspendedAt: sql`coalesce("suspendedAt", now())` }).where('id', '=', report.reported_id).execute();
         await trx.deleteFrom('session').where('userId', '=', report.reported_id).execute();
+        // And the reset links already sent, as a new password would (migration 0003).
+        await trx.deleteFrom('verification').where('value', '=', report.reported_id).execute();
         await audit(trx, 'member.suspended', report.reported_id);
       }
       await trx.updateTable('report').set({ status: 'actioned', resolved_at: sql`now()`, resolution }).where('id', '=', report.id).execute();

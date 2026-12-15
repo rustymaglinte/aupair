@@ -154,6 +154,9 @@ export function createAuthService({ auth, db, mail, secret, limiter }) {
       const context = await auth.$context;
       const link = await context.internalAdapter.findVerificationValue(`reset-password:${token}`);
       if (!link) throw invalidToken();
+      // A link sent before a suspension is void with it.
+      const owner = await db.selectFrom('user').select('suspendedAt').where('id', '=', link.value).executeTakeFirst();
+      if (owner?.suspendedAt) throw invalidToken();
       await inTurn(link.value, async () => {
         for (let attempt = 1; ; attempt += 1) {
           try {
