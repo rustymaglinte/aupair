@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { sql } from 'kysely';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest';
+import { deleteExpired } from '../src/db/cleanup.js';
 import { member, startAuthApp } from './authHarness.js';
 import { as, publishedMember, start } from './messagesHarness.js';
 import { createTestDatabase } from './testDatabase.js';
@@ -164,5 +165,48 @@ describe('unpublishing the profile', () => {
 
   it('needs a session', async () => {
     expect((await app.browser().delete('/me/profile', {}, { 'x-apc-user': 'x' })).status).toBe(401);
+  });
+});
+
+describe('retention', () => {
+  const months = (n) => new Date(Date.now() - n * 31 * 24 * 3600000);
+  const days = (n) => new Date(Date.now() - n * 24 * 3600000);
+
+  it('deletes closed reports 12 months after closing, never open ones', async () => {
+    const evidence = JSON.stringify({ messages: [] });
+    const rows = await database.owner.insertInto('report').values([
+      { reason: 'money', evidence, status: 'dismissed', resolved_at: months(13), created_at: months(14) },
+      { reason: 'money', evidence, status: 'actioned', resolved_at: months(11), created_at: months(14) },
+      { reason: 'money', evidence, status: 'open', created_at: months(30) },
+    ]).returning(['id', 'status', 'resolved_at']).execute();
+    await deleteExpired(database.app);
+    const left = await database.app.selectFrom('report').select('id').where('id', 'in', rows.map((row) => row.id)).execute();
+    expect(left.map((row) => row.id).sort()).toEqual([rows[1].id, rows[2].id].sort());
+  });
+
+  it('purges the audit log after 12 months', async () => {
+    await database.owner.insertInto('audit_log').values([
+      { actor: 'test', event: 'retention.old', at: months(13) },
+      { actor: 'test', event: 'retention.recent', at: months(11) },
+    ]).execute();
+    await deleteExpired(database.app);
+    const events = (await database.app.selectFrom('audit_log').select('event').where('event', 'like', 'retention.%').execute()).map((row) => row.event);
+    expect(events).toEqual(['retention.recent']);
+  });
+
+  it('deletes expired email changes and conversations nobody wrote in for 30 days', async () => {
+    const maria = await publishedMember(app, 'aupair');
+    const [family, other] = [await publishedMember(app, 'family'), await publishedMember(app, 'family')];
+    const { id: empty } = (await start(family, maria)).body;
+    const { id: written } = (await start(other, maria)).body;
+    await send(other, written, 'Hello');
+    await database.owner.updateTable('conversation').set({ created_at: days(31) }).where('id', 'in', [empty, written]).execute();
+    await maria.browser.post('/me/email', { password: maria.password, newEmail: `later${Date.now()}@example.com` }, as(maria));
+    await database.owner.updateTable('email_change').set({ expires_at: days(1) }).where('user_id', '=', maria.user.id).execute();
+
+    await deleteExpired(database.app);
+    const conversations = (await database.app.selectFrom('conversation').select('id').where('id', 'in', [empty, written]).execute()).map((row) => row.id);
+    expect(conversations).toEqual([written]);
+    expect(await database.app.selectFrom('email_change').select('user_id').where('user_id', '=', maria.user.id).execute()).toEqual([]);
   });
 });
