@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCoins, faCakeCandles, faClock, faCalendarDays } from '@fortawesome/free-solid-svg-icons';
-import { amountOn, openChanges, pocketMoneyRule } from '../../features/countries/rules';
-import { formatApproxPhp, formatDate, formatMoney, toPhp } from '../../utils/currency';
+import { amountOn, openChanges, pocketMoneyRule } from '@aupair/shared/countryRules';
+import { formatApproxPhp, formatDate, formatMoney, toPhp } from '@aupair/shared/currency';
 import styles from './CountryFacts.module.css';
 
 /** Pocket money, age, hours and length of stay as a definition list. */

@@ -5,7 +5,7 @@ import { faEnvelope, faLocationDot, faTriangleExclamation } from '@fortawesome/f
 import { Button, Card, Field, Input, Select, Textarea } from '../../ui';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import PageHeader from '../../components/PageHeader';
-import { CONTACT_TOPICS, MIN_MESSAGE_LENGTH, validateContact } from '../../utils/validation';
+import { CONTACT_TOPICS, MIN_MESSAGE_LENGTH, validateContact } from '@aupair/shared/validation';
 import { CONTACT_EMAIL } from '../../config';
 import styles from './Contact.module.css';
 

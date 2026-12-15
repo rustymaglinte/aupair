@@ -5,7 +5,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPersonWalkingLuggage, faHouseChimneyUser } from '@fortawesome/free-solid-svg-icons';
 import { Button, Field, Input } from '../../ui';
 import { usePageMeta } from '../../hooks/usePageMeta';
-import { MIN_PASSWORD_LENGTH, ROLES, validateRegister, validateRole } from '../../utils/validation';
+import { MIN_PASSWORD_LENGTH, ROLES, validateRegister, validateRole } from '@aupair/shared/validation';
 import { safeNext, useSession } from '../../features/session/sessionContext';
 import AuthLayout from './AuthLayout';
 import styles from './Auth.module.css';

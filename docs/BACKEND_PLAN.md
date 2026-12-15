@@ -1,0 +1,134 @@
+# Au Pair Central — Backend Plan
+
+Goal: move the demo onto a real backend without rewriting the pages. Release scope is decided afterwards.
+
+## Decisions
+
+Approved by the owner on 15 December 2026.
+
+- **Runtime:** Node 24, Express 5, JavaScript, Zod.
+- **Auth:** Better Auth, pinned to an exact version, 1.7.16 or later (earlier ones have account-takeover CVEs).
+- **Database:** Postgres 18, Kysely, forward-only SQL migrations.
+- **Email:** Resend. Development logs the links instead of sending.
+- **Address:** stays `https://rustymaglinte.com/aupaircentral/`.
+- **Host:** Railway, EU West (Amsterdam). The app will get a Dockerfile later, so nothing may depend on the platform: configuration from the environment, logs to stdout, no local files, graceful `SIGTERM`.
+- **Privacy:** children's ages and city are shown only to verified members.
+- **Minimum age:** 18.
+- **Git:** one branch and PR per phase; commits split by purpose, one-line messages; CI green before the next.
+
+## Architecture
+
+```
+rustymaglinte.com/*                 → the portfolio (unchanged)
+rustymaglinte.com/aupaircentral*    → Cloudflare Worker ──► Railway: Express ──private──► Postgres
+                                                              ├─ /aupaircentral/api/auth/*  Better Auth
+                                                              ├─ /aupaircentral/api/*       routes → services → Kysely
+                                                              └─ /aupaircentral/*           built React app
+
+shared/    rules used by the browser and the server (@aupair/shared)
+server/    Express app, migrations, tests (@aupair/server)
+src/       React app; only src/api/ talks to the server
+```
+
+### Why a Worker
+
+Railway can't own a path on another site's domain, and Cloudflare Origin Rules can change the Host header or DNS target only on Enterprise. The Worker (Phase 6):
+
+- handles `/aupaircentral` and `/aupaircentral/*`. The route pattern `aupaircentral*` also matches `/aupaircentralX`, which it must pass through to the portfolio.
+- keeps the path, so nothing needs rewriting.
+- deletes any incoming `X-APC-*` headers, then sets `X-APC-Client-IP` from `CF-Connecting-IP` and `X-APC-Proxy-Secret` from a Worker secret.
+- is set to **fail closed**.
+
+In production Express rejects requests without the secret (except Railway's health check), because the `*.up.railway.app` address is public and would allow a forged client IP.
+
+The Workers free plan allows 100,000 requests a day, and every asset counts.
+
+### Sharing an origin with the portfolio
+
+Browsers treat everything on `rustymaglinte.com` as one site, so a script running on any portfolio page can call this API as the signed-in member and read the replies. A cookie `Path` doesn't prevent that. Accepted with the address decision, and reduced by:
+
+- no tokens or personal data in `localStorage` after cutover
+- `HttpOnly`, `Secure` cookies with `Path=/aupaircentral/api`, so the portfolio's server never receives them
+- the password again to change email or password, export data or delete the account
+- short sessions
+- a Content-Security-Policy on this app, and ideally on the portfolio, which has none today
+
+## Better Auth: defaults we must override
+
+Found by testing 1.7.30 against Postgres 18. Each becomes a test in Phase 1.
+
+| Default behavior | Fix |
+|---|---|
+| A field declared as an enum accepts any value (`accountType: "admin"`) | Validation hook and a database `CHECK` |
+| `/update-user` can change `accountType` | Disable the path; database trigger |
+| No length limits on extra fields | Validation hook |
+| A forged `X-Forwarded-For` avoids rate limits | Read only the IP header the server sets after checking the proxy secret |
+| Without a client IP, everyone shares one limit | Same; also limit per email |
+| Origin (CSRF) checks are off when `NODE_ENV=test` | Server tests run with `NODE_ENV=production` |
+| Sign-up reveals registered emails | `requireEmailVerification` |
+| Session tokens are stored as plain text | Restricted database role, short sessions, encrypted backups |
+
+## Data
+
+| Tables | Key rules |
+|---|---|
+| `user`, `session`, `account`, `verification`, `rate_limit` | Better Auth's, plus an immutable account type |
+| `profile_draft` | One per user; ignores out-of-order autosaves |
+| `au_pair_profile`, `family_profile` | Published copy only, random public id, indexed filters |
+| `conversation`, `participant` | One per pair, no self-messaging, unread per person |
+| `message` | Idempotency key; risk flags set by the server |
+| `block`, `report` | Enforced on every send; reports keep evidence |
+| `audit_log` | Moderation and account events |
+
+Countries, exchange rates and stories stay in git and are served by the API, so changes keep their review, sources and tests. Sample profiles are never seeded in production.
+
+The app connects as a role that can read and write rows but not change the schema. Only migrations use the owner.
+
+## Contract changes
+
+Other functions in [API_CONTRACT.md](API_CONTRACT.md) keep their shapes.
+
+- Register no longer signs in or answers 409. New screens: check email, verified, forgot password, reset password.
+- Browse and messages are paginated.
+- Suggestions come from the stored profile.
+- `me-<id>` profile ids become random public ids.
+- Rule checks take "today" in the destination's time zone.
+
+## Phases
+
+| Phase | Scope | Size | Done when |
+|---|---|---|---|
+| 0 — Foundation ✅ | workspace, shared rules, local Postgres, migrations, health checks, database in CI | M | Existing tests pass; migrations run from empty |
+| 1 — Auth | sign-up, verification, reset, sessions, rate limits, proxy check | L | Every row of the Better Auth table is a passing test |
+| 2 — Profiles | drafts, publish, browse, suggestions, content | L | Invalid profiles rejected; no private field in a public response |
+| 3 — Messages | conversations, scam flags, report, block | L | Every endpoint has a "someone else's data" test |
+| 4 — Account and privacy | export, deletion, contact form | M | Deletion verified across all tables |
+| 5 — Cutover | switch `src/api`, remove demo code | L | All e2e runs against Express and Postgres, including two members messaging |
+| 6 — Production | Railway, Worker, backups, monitoring | M | A backup restore has been rehearsed |
+
+Phases 1–4 each include their fetch client. The switch happens at once in Phase 5: the demo modules share one fake session, so they can't be replaced one by one.
+
+## Railway notes
+
+- Set `RAILPACK_NODE_VERSION=24`. Railpack reads `engines` before `.nvmrc`, and ours allows newer versions.
+- Pre-deploy: `npm run db:migrate`. Start: `node server/src/index.js`. Health check: `/health`.
+- `DATABASE_URL` is the restricted login and `MIGRATION_DATABASE_URL` the owner; the server refuses to start in production as the owner. Create the login once, after the first migration:
+  ```sql
+  create role aupair_api login password '<generated>' in role aupair_app;
+  ```
+- Don't add `railway.toml` or `railway.json`: config-as-code is deprecated, and existing files work only until 1 January 2027.
+- A `Dockerfile` at the repository root replaces Railpack automatically.
+- Volume backups and point-in-time recovery reportedly need the Pro plan (Railway community answer; confirm before Phase 6).
+
+## To check before real users
+
+- [ ] Whether matching needs a DMW recruitment license (no rule found either way for au pair platforms).
+- [ ] Privacy registration: NPC Circular 2022-04 requires it for any profiling, which suggestions may count as.
+- [ ] GDPR duties for European families.
+
+## Sources
+
+- [Cloudflare Origin Rules](https://developers.cloudflare.com/rules/origin-rules/features/), [Workers routes](https://developers.cloudflare.com/workers/configuration/routing/routes/), [Workers limits](https://developers.cloudflare.com/workers/platform/limits/), [HTTP headers](https://developers.cloudflare.com/fundamentals/reference/http-headers/)
+- [Railway regions](https://docs.railway.com/reference/regions), [pre-deploy](https://docs.railway.com/deployments/pre-deploy-command), [health checks](https://docs.railway.com/deployments/healthchecks), [Dockerfiles](https://docs.railway.com/builds/dockerfiles), [point-in-time recovery](https://docs.railway.com/volumes/point-in-time-recovery), [Railpack Node](https://railpack.com/languages/node)
+- [Better Auth on Express](https://better-auth.com/docs/integrations/express), [CVE-2026-53516](https://advisories.gitlab.com/npm/better-auth/CVE-2026-53516/)
+- [NPC Circular 2022-04](https://privacy.gov.ph/wp-content/uploads/2023/05/Circular-2022-04.pdf)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { amountOn, isVerified, openChanges, pocketMoneyRule } from './rules';
+import { amountOn, isVerified, openChanges, pocketMoneyRule } from './countryRules.js';
 
 describe('isVerified', () => {
   it('needs both a date and the sign-off', () => {

@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Field, Input, Select } from '../../ui';
-import { checkOffer } from '../../features/offer-check/checkOffer';
+import { checkOffer } from '@aupair/shared/checkOffer';
 import OfferIssues from '../../components/OfferIssues';
 import styles from './OfferChecker.module.css';
 

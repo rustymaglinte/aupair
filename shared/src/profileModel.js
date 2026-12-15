@@ -3,7 +3,7 @@
  * Shapes match the sample data so the same cards and search rules work for both.
  * Validators return translation keys (namespace "builder").
  */
-import { findArea } from '../countries/rules';
+import { findArea } from './countryRules.js';
 
 export const MIN_BIO_LENGTH = 50;
 

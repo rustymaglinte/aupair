@@ -1,4 +1,4 @@
-import { localDay } from './dates';
+import { localDay } from './dates.js';
 
 // Money helpers. Exchange rates live in src/data/exchangeRates.js and are
 // approximate: amounts in pesos are always shown with "≈".

@@ -3,7 +3,7 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Button, Field, Input } from '../../ui';
 import { usePageMeta } from '../../hooks/usePageMeta';
-import { validateLogin } from '../../utils/validation';
+import { validateLogin } from '@aupair/shared/validation';
 import { safeNext, useSession } from '../../features/session/sessionContext';
 import AuthLayout from './AuthLayout';
 import styles from './Auth.module.css';

@@ -5,15 +5,21 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:server": "npm run dev --workspace @aupair/server",
     "build": "vite build",
     "lint": "eslint . && stylelint \"src/**/*.css\"",
     "preview": "vite preview",
     "lint:css": "stylelint \"src/**/*.css\"",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:server": "npm test --workspace @aupair/server",
+    "db:up": "docker compose up -d --wait postgres",
+    "db:down": "docker compose down",
+    "db:migrate": "npm run db:migrate --workspace @aupair/server",
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@aupair/shared": "*",
     "@fontsource/playfair-display": "^5.3.1",
     "@fontsource/raleway": "^5.3.1",
     "@fortawesome/fontawesome-svg-core": "^6.7.2",
@@ -54,5 +60,9 @@
   },
   "engines": {
     "node": ">=22.22.2"
-  }
+  },
+  "workspaces": [
+    "shared",
+    "server"
+  ]
 }

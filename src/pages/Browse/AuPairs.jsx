@@ -4,8 +4,8 @@ import { getCountries } from '../../api/countries';
 import { useApi } from '../../hooks/useApi';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { upcomingMonths, useUrlFilters } from '../../hooks/useUrlFilters';
-import { AGE_BANDS, AU_PAIR_LANGUAGES, AU_PAIR_SORTS, KID_GROUPS, MIN_EXPERIENCE, REGIONS } from '../../features/browse/browse';
-import { formatMonth } from '../../utils/currency';
+import { AGE_BANDS, AU_PAIR_LANGUAGES, AU_PAIR_SORTS, KID_GROUPS, MIN_EXPERIENCE, REGIONS } from '@aupair/shared/browse';
+import { formatMonth } from '@aupair/shared/currency';
 import AuPairCard from '../../components/profiles/AuPairCard';
 import BrowseLayout from './BrowseLayout';
 

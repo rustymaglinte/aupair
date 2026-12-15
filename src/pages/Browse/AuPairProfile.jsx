@@ -9,7 +9,7 @@ import { getAuPair } from '../../api/profiles';
 import { getCountries } from '../../api/countries';
 import { useApi } from '../../hooks/useApi';
 import { usePageMeta } from '../../hooks/usePageMeta';
-import { formatMonth } from '../../utils/currency';
+import { formatMonth } from '@aupair/shared/currency';
 import NotFound from '../../components/NotFound';
 import SaveButton from '../../components/profiles/SaveButton';
 import MessageButton from '../../components/profiles/MessageButton';

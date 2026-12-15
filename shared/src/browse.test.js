@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { kidGroup, monthlyPhp, searchAuPairs, searchFamilies, suggestAuPairs, suggestFamilies } from './browse';
+import { kidGroup, monthlyPhp, searchAuPairs, searchFamilies, suggestAuPairs, suggestFamilies } from './browse.js';
 
 // Tiny made-up lists so tests don't depend on the sample data.
 const aupairs = [

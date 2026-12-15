@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   MIN_MESSAGE_LENGTH, MIN_PASSWORD_LENGTH, validateContact, validateLogin, validateRegister, validateRole,
-} from './validation';
-import en from '../i18n/en/auth.json';
-import fil from '../i18n/fil/auth.json';
-import enContact from '../i18n/en/contact.json';
-import filContact from '../i18n/fil/contact.json';
+} from './validation.js';
+import en from '../../src/i18n/en/auth.json';
+import fil from '../../src/i18n/fil/auth.json';
+import enContact from '../../src/i18n/en/contact.json';
+import filContact from '../../src/i18n/fil/contact.json';
 
 const validRegistration = {
   role: 'aupair',

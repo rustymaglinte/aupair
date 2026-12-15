@@ -3,8 +3,8 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons';
 import { Card } from '../ui';
 import StatusBadge from './StatusBadge';
-import { isVerified } from '../features/countries/rules';
-import { formatDate } from '../utils/currency';
+import { isVerified } from '@aupair/shared/countryRules';
+import { formatDate } from '@aupair/shared/currency';
 import styles from './CountryCard.module.css';
 
 /** One destination with its status for Filipinos, a note, its source and verification state. */

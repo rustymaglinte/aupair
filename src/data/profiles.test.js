@@ -4,7 +4,7 @@ import { families } from './families';
 import { stories } from './stories';
 import { countries } from './countries';
 import { familyOfferResult } from '../components/profiles/profileUtils';
-import { detectRisks } from '../features/messages/safetyCheck';
+import { detectRisks } from '@aupair/shared/safetyCheck';
 import en from '../i18n/en/profile.json';
 import fil from '../i18n/fil/profile.json';
 import { getAuPair, getAuPairs, getProfilesByIds, getStories } from '../api/profiles';

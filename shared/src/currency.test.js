@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatApproxPhp, formatDate, formatMoney, formatMonth, toPhp } from './currency';
+import { formatApproxPhp, formatDate, formatMoney, formatMonth, toPhp } from './currency.js';
 
 const rates = { EUR: 60, NOK: 5 };
 

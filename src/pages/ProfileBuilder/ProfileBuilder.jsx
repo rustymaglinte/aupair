@@ -13,10 +13,10 @@ import { upcomingMonths } from '../../hooks/useUrlFilters';
 import { useSession } from '../../features/session/sessionContext';
 import {
   emptyAuPair, emptyFamily, firstIncompleteStep, hasUnpublishedChanges, MIN_BIO_LENGTH, normalizeProfile, STEPS, validateStep,
-} from '../../features/profile/profileModel';
-import { AU_PAIR_LANGUAGES, KID_GROUPS, REGIONS } from '../../features/browse/browse';
+} from '@aupair/shared/profileModel';
+import { AU_PAIR_LANGUAGES, KID_GROUPS, REGIONS } from '@aupair/shared/browse';
 import { familyOfferResult } from '../../components/profiles/profileUtils';
-import { formatMonth } from '../../utils/currency';
+import { formatMonth } from '@aupair/shared/currency';
 import LoadError from '../../components/LoadError';
 import OfferIssues from '../../components/OfferIssues';
 import PageHeader from '../../components/PageHeader';

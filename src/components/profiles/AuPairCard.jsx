@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faLocationDot, faLanguage, faChildReaching, faCalendarDays, faVideo } from '@fortawesome/free-solid-svg-icons';
 import { Avatar, Badge, Card } from '../../ui';
-import { formatMonth } from '../../utils/currency';
+import { formatMonth } from '@aupair/shared/currency';
 import SaveButton from './SaveButton';
 import { auPairName } from './profileUtils';
 import styles from './Profiles.module.css';
