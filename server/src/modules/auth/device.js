@@ -13,11 +13,19 @@ const FAILURES = { max: 5, seconds: 24 * 60 * 60 };
  *
  * Sent only to sign-in. Tied by an HMAC to the email and the current password hash, so it
  * can't be made for another email and a new password voids it. A few wrong passwords void it
- * too, so whoever copies one gets only a few guesses past the pace.
+ * too, so whoever copies one gets only a few guesses past the pace, and signing out voids it
+ * everywhere.
  */
 export function deviceCookies({ db, secret, production, limiter }) {
   const name = production ? '__Secure-apc.device' : 'apc.device';
+  const options = { path: PATH, httpOnly: true, secure: production, sameSite: 'lax' };
   const mac = (email, id, hash) => createHmac('sha256', secret).update(`device:${email}:${id}:${hash}`).digest('base64url');
+  const read = (req) => {
+    const value = req.get('cookie')?.split(';').map((pair) => pair.trim())
+      .find((pair) => pair.startsWith(`${name}=`))?.slice(name.length + 1);
+    const [id, given, extra] = value?.split('.') ?? [];
+    return id && given && extra === undefined ? { id, given } : null;
+  };
   const hashOf = async (email) => (await db.selectFrom('account')
     .innerJoin('user', 'user.id', 'account.userId')
     .select('account.password')
@@ -26,38 +34,38 @@ export function deviceCookies({ db, secret, production, limiter }) {
     .executeTakeFirst())?.password;
 
   return {
-    /** The id of this browser's cookie if it is good for `email`, otherwise null. */
+    /**
+     * If this browser's cookie is good for `email`, counts the attempt against it before the
+     * password is checked (so guesses sent at once can't all pass) and resolves to
+     * `{ key, window }`, which the caller refunds unless the password was wrong. Otherwise null.
+     */
     async recognize(req, email) {
-      const value = req.get('cookie')?.split(';').map((pair) => pair.trim())
-        .find((pair) => pair.startsWith(`${name}=`))?.slice(name.length + 1);
-      const [id, given, extra] = value?.split('.') ?? [];
-      if (!id || !given || extra !== undefined) return null;
+      const cookie = read(req);
+      if (!cookie) return null;
       const hash = await hashOf(email);
       if (!hash) return null;
-      const expected = Buffer.from(mac(email, id, hash));
-      const actual = Buffer.from(given);
+      const expected = Buffer.from(mac(email, cookie.id, hash));
+      const actual = Buffer.from(cookie.given);
       if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) return null;
-      const used = await limiter.tally(['deviceFailures', id], FAILURES);
-      await limiter.refund(['deviceFailures', id], used.window);
-      return used.count > FAILURES.max ? null : id;
-    },
-
-    async failed(id) {
-      await limiter.allow(['deviceFailures', id], FAILURES);
+      const key = ['deviceFailures', cookie.id];
+      const { count, window } = await limiter.tally(key, FAILURES);
+      if (count <= FAILURES.max) return { key, window };
+      await limiter.refund(key, window);
+      return null;
     },
 
     async remember(res, email) {
       const hash = await hashOf(email);
       if (!hash) return;
       const id = randomBytes(16).toString('base64url');
-      res.cookie(name, `${id}.${mac(email, id, hash)}`, {
-        path: PATH, httpOnly: true, secure: production, sameSite: 'lax', maxAge: YEAR * 1000,
-      });
+      res.cookie(name, `${id}.${mac(email, id, hash)}`, { ...options, maxAge: YEAR * 1000 });
     },
 
-    /** On a shared computer, signing out should leave nothing behind. */
-    forget(res) {
-      res.clearCookie(name, { path: PATH, httpOnly: true, secure: production, sameSite: 'lax' });
+    /** On a shared computer, signing out should leave nothing behind, nor a copy that works. */
+    async forget(req, res) {
+      const cookie = read(req);
+      if (cookie) await limiter.exhaust(['deviceFailures', cookie.id], { max: FAILURES.max, seconds: YEAR });
+      res.clearCookie(name, options);
     },
   };
 }

@@ -96,7 +96,6 @@ export function authRouter({ auth, service, limiter, work, devices, minResponseM
       // and given back unless it was wrong: a member signing in, or a turn refused, costs nothing.
       const counted = [];
       let wrong = false;
-      let device = null;
       try {
         counted.push([['loginEmailIp', input.email, ip], await limit('loginEmailIp', input.email, ip)]);
         const block = ['loginEmailBlock', input.email, ipBlockKey(req.clientIp)];
@@ -105,13 +104,13 @@ export function authRouter({ auth, service, limiter, work, devices, minResponseM
         counted.push([['loginFailures', input.email], window]);
         // The same for every email, with an account or not, so it reveals nothing.
         if (failures > limits.loginFailures.max) {
-          device = await devices.recognize(req, input.email);
-          if (!device) await limiter.pace(['loginPace', input.email], limits.loginPace);
+          const device = await devices.recognize(req, input.email);
+          if (device) counted.push([device.key, device.window]);
+          else await limiter.pace(['loginPace', input.email], limits.loginPace);
         }
         return await evenTiming(() => place.run(() => service.signIn(input, anonymous(req))));
       } catch (error) {
         wrong = error.code === 'invalid_credentials';
-        if (wrong && device) await devices.failed(device);
         throw error;
       } finally {
         if (!wrong) {
@@ -128,7 +127,7 @@ export function authRouter({ auth, service, limiter, work, devices, minResponseM
   router.post('/auth/logout', async (req, res) => {
     parse(schemas.logout, req.body);
     passOnCookies(res, await service.signOut(authHeaders(req)));
-    devices.forget(res);
+    await devices.forget(req, res);
     res.status(204).end();
   });
 

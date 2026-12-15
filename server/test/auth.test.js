@@ -714,6 +714,34 @@ describe('rate limits', () => {
       }
     }, 60000);
 
+    it("can't use a copied cookie for many guesses sent at once", async () => {
+      const paced = await startAuthApp(database, { limits: { loginPace: { every: 30 } } });
+      try {
+        const maria = await member(paced);
+        for (let n = 0; n < 12; n += 1) await guess(paced, maria.email, 4400 + n);
+        const cookie = `__Secure-apc.device=${maria.browser.jar.get('__Secure-apc.device')}`;
+        const answers = await Promise.all(Array.from({ length: 60 }, (_, i) => paced.browser({ ip: `203.0.113.${(i % 12) + 20}`, headers: { cookie } })
+          .postOnly('/auth/login', { email: maria.email, password: `guess-${i}` })));
+        expect(answers.filter((answer) => answer.status === 401).length).toBeLessThanOrEqual(5);
+      } finally {
+        await paced.close();
+      }
+    }, 60000);
+
+    it('make a copied cookie useless once its browser signs out', async () => {
+      const paced = await startAuthApp(database, { limits: { loginPace: { every: 30 } } });
+      try {
+        const maria = await member(paced);
+        const cookie = `__Secure-apc.device=${maria.browser.jar.get('__Secure-apc.device')}`;
+        await maria.browser.post('/auth/logout');
+        for (let n = 0; n < 12; n += 1) await guess(paced, maria.email, 4500 + n);
+        const copy = paced.browser({ headers: { cookie } });
+        expect((await copy.post('/auth/login', { email: maria.email, password: maria.password })).status).toBe(429);
+      } finally {
+        await paced.close();
+      }
+    }, 60000);
+
     it('remember a browser that confirmed the email, and forget it at sign-out', async () => {
       const paced = await startAuthApp(database, { limits: { loginPace: { every: 30 } } });
       try {

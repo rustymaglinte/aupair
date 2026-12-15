@@ -76,6 +76,15 @@ export function createRateLimiter({ db, secret }) {
       return { count, window };
     },
 
+    /** Uses a key up for `seconds`, from now. */
+    async exhaust(parts, { max, seconds }) {
+      await sql`
+        insert into rate_limit as r (key, count, reset_at)
+        values (${keyFor(parts)}, ${max + 1}, now() + make_interval(secs => ${seconds}))
+        on conflict (key) do update set count = excluded.count, reset_at = excluded.reset_at
+      `.execute(db);
+    },
+
     /** Takes back one counted in `window`: never from the next one, if that has started. */
     async refund(parts, window) {
       await sql`
