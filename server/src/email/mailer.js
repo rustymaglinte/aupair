@@ -50,6 +50,20 @@ export function createMailer({ send, origin, logger, alarmPerHour = ALARM_PER_HO
 
   return {
     ...Object.fromEntries(Object.keys(LINKS).map((kind) => [kind, (user, token) => deliver(kind, user, token)])),
+    /**
+     * Sends one email and waits for it, unlike the account emails: for what isn't stored (the
+     * contact form), a failure must reach the sender. Rejects with the transport's error.
+     */
+    async sendNow({ to, replyTo, subject, text }) {
+      watchVolume();
+      const id = randomUUID();
+      try {
+        await send({ id, to, replyTo, subject, text });
+      } catch (error) {
+        logger.error({ err: error, email: 'contact', emailId: id }, 'Email not sent');
+        throw error;
+      }
+    },
     flush: () => Promise.all([...sending]),
   };
 }

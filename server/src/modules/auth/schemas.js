@@ -19,7 +19,7 @@ const NAME = new RegExp([
   String.raw`(?=.*[\p{L}--\p{Default_Ignorable_Code_Point}])`,
   String.raw`[^\p{Cc}\p{Cs}\p{Zl}\p{Zp}[\p{Default_Ignorable_Code_Point}--[\u200C\u200D${SELECTORS}]]]+$`,
 ].join(''), 'v');
-const name = z.string().max(200).transform((value) => value.normalize('NFC').trim())
+export const name = z.string().max(200).transform((value) => value.normalize('NFC').trim())
   .pipe(z.string().min(1).max(80).regex(NAME));
 
 // Better Auth measures UTF-16 units, Zod characters: an emoji is two and one.
