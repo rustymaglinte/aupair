@@ -151,7 +151,7 @@ describe('changing the email', () => {
     expect((await app.browser().post('/auth/register', { role: 'aupair', firstName: 'A', lastName: 'B', email: maria.email, password: 'kalamansi8', isAdult: true })).status).toBe(202);
   });
 
-  it('answers the same, in the same time, when the address is taken, and stores nothing', async () => {
+  it('answers the same, in the same time, when the address is taken, and sends it no link', async () => {
     const timed = await startAuthApp(database, { minResponseMs: 300 });
     try {
       const [maria, ana] = [await member(timed), await member(timed)];
@@ -169,7 +169,7 @@ describe('changing the email', () => {
       expect(Math.abs(taken.ms - free.ms)).toBeLessThan(150);
       await timed.close();
       expect((await timed.emailsTo(ana.email)).at(-1).subject).toMatch(/already have an Au Pair Central account/);
-      expect(await pending(maria)).toEqual([{ new_email: expect.not.stringContaining(ana.email) }]);
+      expect((await timed.emailsTo(ana.email)).some((email) => email.text.includes('confirm-email-change'))).toBe(false);
     } finally {
       await timed.close();
     }
@@ -234,8 +234,27 @@ describe('changing the email', () => {
     await request(maria, maria.password, as(maria), mine);
     const token = await app.tokenFor(mine);
     await request(maria, maria.password, as(maria), ana.email);
-    expect(await pending(maria)).toEqual([]);
+    // Stored like a free one, so neither the earlier link nor the export can tell them apart.
+    expect(await pending(maria)).toEqual([{ new_email: ana.email }]);
     expect((await confirm(token, maria.password)).status).toBe(400);
+    const exported = (await maria.browser.post('/me/export', { password: maria.password }, as(maria))).body;
+    expect(exported.account.pendingEmailChange).toMatchObject({ newEmail: ana.email });
+    expect(await emailOf(ana)).toBe(ana.email);
+  });
+
+  it('can\'t deadlock with deleting the account', async () => {
+    const maria = await member(app);
+    await request(maria, maria.password);
+    const held = await database.owner.startTransaction().execute();
+    await sql`select * from email_change where user_id = ${maria.user.id} for update`.execute(held);
+    const changing = maria.browser.postOnly('/me/email', { password: maria.password, newEmail: fresh() }, as(maria));
+    await later(300);
+    const deleting = maria.browser.delete('/me', { password: maria.password }, as(maria));
+    await later(300);
+    await held.commit().execute();
+    expect((await changing).status).toBe(202);
+    expect((await deleting).status).toBe(204);
+    expect(app.allLogs()).not.toContain('40P01');
   });
 
   it('spends none of its limits when the server is too busy to take it', async () => {

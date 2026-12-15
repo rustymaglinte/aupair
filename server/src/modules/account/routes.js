@@ -28,7 +28,7 @@ export function accountRouter({ auth, db, service, withPassword, devices, work, 
 
   /**
    * 202 whether or not the address is taken, at the same time either way: the work happens
-   * after the answer, in a place of the 'later' lane taken once the password was right.
+   * after the answer, in a place of the 'later' lane.
    */
   router.post('/me/email', signedIn, async (req, res) => {
     parse(schemas.noQuery, req.query);

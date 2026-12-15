@@ -2,6 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { sql } from 'kysely';
 import { HttpError } from '../../middleware/errors.js';
 import { mailboxKey } from '../auth/limits.js';
+import { lockMember } from '../messages/queries.js';
 import { LIMITS } from './limits.js';
 import { lockPassword } from './reauth.js';
 
@@ -39,34 +40,35 @@ export function createAccountService({ auth, db, mail, authService, limiter, log
     },
 
     /**
-     * After the answer went out, so whether `newEmail` is taken shows in nothing. Either way any
-     * earlier request is replaced: a taken address by none (its owner is told instead), a free
-     * one by a link to it. Otherwise the earlier link, or the export, would show which it was.
-     * The old address hears of it either way, without the new one.
+     * After the answer went out, so whether `newEmail` is taken shows in nothing. Stored the same
+     * either way, replacing any earlier request, so neither that earlier link nor the export can
+     * tell: a free address is sent the link, a taken one's owner is told instead, and its link is
+     * never sent (it would fail anyway, as the address is taken). The old address hears of it
+     * either way, without the new one.
      */
     async requestEmailChange(user, newEmail, hash) {
       mail.emailChangeRequested(user);
       const to = { email: newEmail, language: user.language };
       const taken = await db.selectFrom('user').select('emailVerified').where('email', '=', newEmail).executeTakeFirst();
-      const token = taken?.emailVerified ? null : randomBytes(32).toString('base64url');
+      const token = randomBytes(32).toString('base64url');
       const stored = await db.transaction().execute(async (trx) => {
-        // A reset since the password was checked voids the request (and, later, any it stored).
+        // The member's row before the password's, in the order deletion takes them. Deleted or
+        // reset since the password was checked: nothing is stored.
         try {
+          await lockMember(trx, user.id);
           await lockPassword(trx, user.id, hash);
-        } catch {
-          return false;
+        } catch (error) {
+          if (error.status === 401 || error.code === 'wrong_password') return false;
+          throw error;
         }
-        await trx.deleteFrom('email_change').where('user_id', '=', user.id).execute();
-        if (token) {
-          await trx.insertInto('email_change').values({
-            user_id: user.id, new_email: newEmail, token_hash: sha256(token), expires_at: sql`now() + interval '1 hour'`,
-          }).execute();
-        }
+        const values = { new_email: newEmail, token_hash: sha256(token), expires_at: sql`now() + interval '1 hour'`, created_at: sql`now()` };
+        await trx.insertInto('email_change').values({ user_id: user.id, ...values })
+          .onConflict((conflict) => conflict.column('user_id').doUpdateSet(values)).execute();
         return true;
       });
       if (!stored) return;
-      if (token) await capped('confirmEmailChange', to, token);
-      else await capped('alreadyRegistered', to);
+      if (taken?.emailVerified) await capped('alreadyRegistered', to);
+      else await capped('confirmEmailChange', to, token);
     },
 
     /**

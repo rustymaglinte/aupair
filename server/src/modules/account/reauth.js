@@ -16,7 +16,9 @@ const hashOf = (db, userId) => db.selectFrom('account').select('password')
 export async function lockPassword(trx, userId, hash, { share = false } = {}) {
   const query = hashOf(trx, userId);
   const row = await (share ? query.forShare() : query.forUpdate()).executeTakeFirst();
-  if (!row || row.password !== hash) throw wrongPassword();
+  // Gone with an account deleted meanwhile: as for any request without one.
+  if (!row) throw new HttpError(401, 'unauthorized', 'Not signed in');
+  if (row.password !== hash) throw wrongPassword();
 }
 
 /**
