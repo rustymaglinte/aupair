@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countries } from './countries';
+import { countries } from '@aupair/shared/countries';
 import { getCountries, getCountry } from '../api/countries';
 
 const STATUSES = ['open', 'restricted', 'suspended', 'not_available'];

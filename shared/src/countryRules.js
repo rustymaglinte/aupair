@@ -1,6 +1,6 @@
 /**
  * Reads a country's rules, which can differ by region and change on known dates.
- * The shape is described at the top of src/data/countries.js.
+ * The shape is described at the top of countries.js.
  */
 import { addMonths, localDay } from './dates.js';
 

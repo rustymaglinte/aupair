@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { auPairs } from './auPairs';
 import { families } from './families';
-import { stories } from './stories';
-import { countries } from './countries';
+import { stories } from '@aupair/shared/stories';
+import { countries } from '@aupair/shared/countries';
 import { familyOfferResult } from '../components/profiles/profileUtils';
 import { detectRisks } from '@aupair/shared/safetyCheck';
 import en from '../i18n/en/profile.json';

@@ -1,5 +1,5 @@
 import { SITE_URL } from '../src/config.js';
-import { countries } from '../src/data/countries.js';
+import { countries } from '../shared/src/countries.js';
 
 // Public pages worth indexing. Sample profiles and stories are left out until real ones replace them
 // (docs/VERIFY.md §7); account pages, sign-in and the shortlist are private or per-device.

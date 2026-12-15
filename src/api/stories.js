@@ -1,6 +1,6 @@
 import { mockRequest } from './client';
 
-const loadStories = () => import('../data/stories').then((m) => m.stories);
+const loadStories = () => import('@aupair/shared/stories').then((m) => m.stories);
 
 export const getStories = ({ country } = {}, { signal } = {}) =>
   mockRequest(() => loadStories().then((list) => list.filter((s) => !country || s.country === country)), { signal });

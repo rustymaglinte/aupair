@@ -2,9 +2,9 @@
 
 Everything below appears on the site but has **not** been confirmed by the owner. The research was done on 14 December 2026, mostly from official immigration pages, Philippine embassy guidance (often only via search extracts, because `*.dfa.gov.ph` sites block automated access) and news reports. Rules for Filipino au pairs change often, so check each item before launch and again periodically.
 
-When a country is confirmed, set `lastVerified` to the date and `needsVerification` to `false` in [`src/data/countries.js`](../src/data/countries.js). The site then shows "Checked against official sources on <date>" instead of "Not yet verified".
+When a country is confirmed, set `lastVerified` to the date and `needsVerification` to `false` in [`shared/src/countries.js`](../shared/src/countries.js). The site then shows "Checked against official sources on <date>" instead of "Not yet verified".
 
-## 1. Country status and rules (`src/data/countries.js`)
+## 1. Country status and rules (`shared/src/countries.js`)
 
 Read directly = the official page was opened and read. Extract = only seen through search-result extracts (the page blocked automated access).
 
@@ -62,7 +62,7 @@ Sources: CFO Citizen's Charter 6th ed. (27 Feb 2026), the CFO au pair seminar pa
 - [ ] 1343 Actionline: 1343 / (02) 1343 / +63 2 1343 (site blocked automated access; number from search extracts and news)
 - [ ] DMW hotline: 1348 (consistent across sources; DMW's site couldn't be read). No email is shown because none could be confirmed.
 
-## 4. Exchange rates (`src/data/exchangeRates.js`)
+## 4. Exchange rates (`shared/src/exchangeRates.js`)
 
 - [ ] BSP Reference Exchange Rate Bulletin, 14 Dec 2026. ISK is derived from the ECB rate. Rates are shown as approximate with their date; update them occasionally.
 
@@ -96,7 +96,7 @@ Sources: CFO Citizen's Charter 6th ed. (27 Feb 2026), the CFO au pair seminar pa
 
 ## 9. Translations
 
-- [ ] Native-speaker review of every file in [`src/i18n/fil/`](../src/i18n/fil/) and the Filipino text in `src/data/countries.js` and `src/data/helpContacts.js`. `npm test` checks every English string has a Filipino counterpart with the same placeholders; it cannot check that the wording is natural.
+- [ ] Native-speaker review of every file in [`src/i18n/fil/`](../src/i18n/fil/) and the Filipino text in `shared/src/countries.js` and `src/data/helpContacts.js`. `npm test` checks every English string has a Filipino counterpart with the same placeholders; it cannot check that the wording is natural.
 
 ## 10. Going live (see [DEPLOY.md](DEPLOY.md))
 
