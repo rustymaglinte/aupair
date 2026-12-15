@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { conversationRisks, detectRisks } from './safetyCheck.js';
+import { conversationRisks, detectRisks, detectRisksAfter } from './safetyCheck.js';
+import { detectRisks as detectRisksBefore } from './safetyCheckBaseline.js';
 
 describe('detectRisks', () => {
   it.each([
@@ -42,6 +43,41 @@ describe('detectRisks', () => {
     ['Pay\u200bnow', ['money']],
     ['send\u200bpassport', ['documents']],
     ['WhatsApp\u200bme', ['offPlatform']],
+    // Found in review (Backend Phase 3).
+    ['Send your pXssport photo first'.replace('X', '\u0430'), ['documents']],
+    ['Let us continue on WhXtsApp'.replace('X', '\u0430'), ['offPlatform']],
+    ['Message me on what\uFE0Fsapp', ['offPlatform']],
+    ['pass\u034Fport', ['documents']],
+    ['p a s s p o r t', ['documents']],
+    ['pass-port copy', ['documents']],
+    ['Send P15,000 thru Palawan Express', ['money']],
+    ['Padala ka sa Cebuana', ['money']],
+    ['Send via G-Cash', ['money']],
+    ['magbigay ng 5,000 para sa slot', ['money']],
+    ['Add me +63 917 123 4567', ['offPlatform']],
+    ['Text 0917-123-4567', ['offPlatform']],
+    ['wa.me/639171234567', ['offPlatform']],
+    ['Wats app tayo', ['offPlatform']],
+    ['Email me at hiring.team@gmail.com', ['offPlatform']],
+    ['Add me on Facebook', ['offPlatform']],
+    ['Prepare your NBI clearance and PSA birth certificate', ['documents']],
+    // Found in the re-check.
+    ['Send your passp\u0585rt photo', ['documents']],
+    ['wh\u0251tsapp me', ['offPlatform']],
+    ['pa$$port copy', ['documents']],
+    ['p@ssport please', ['documents']],
+    ['p4ssp0rt', ['documents']],
+    ['wh4tsapp tayo', ['offPlatform']],
+    ['0 9 1 7 1 2 3 4 5 6 7', ['offPlatform']],
+    ['+63 (917) 123-4567', ['offPlatform']],
+    ['0917 1234 567', ['offPlatform']],
+    ['t.me/hiring_agency', ['offPlatform']],
+    ['Tg: @hiring', ['offPlatform']],
+    ['Add me on WA', ['offPlatform']],
+    ['Send a photo of your national ID', ['documents']],
+    ['It is 15 thousand pesos', ['money']],
+    ['Fifteen thousand pesos only', ['money']],
+    ['Padala sa Cebuana Lhuillier', ['money']],
   ])('flags "%s"', (text, reasons) => {
     expect(detectRisks(text)).toEqual(reasons);
   });
@@ -60,6 +96,27 @@ describe('detectRisks', () => {
     'Can you send dates for 2027?',
     'Magpadala ka ng litrato ng aso mo',
     'We walked 5000 steps today',
+    'Maya is our youngest daughter',
+    'We spent a week in Palawan last year',
+    'The line at the store was long',
+    'Download the school app, it is useful',
+    'Imo ba ni nga libro?',
+    'Our address is in Aarhus, near the park',
+    'The kids are 4 and 9 years old',
+    // From the re-check: ordinary chat the wider check had flagged.
+    'Hello po! I am Ana, a proud Cebuana, nakatira ako sa Palawan now.',
+    'Ako ay isang Cebuana',
+    'The cake was made by Maya, our daughter',
+    'The big cash register at the store',
+    'Magbigay ng 2 halimbawa',
+    'He ran the p100 race',
+    'Ang pag-ibig no?',
+    'The compass portrait in the hall',
+    'Take the bypass port road',
+    'SSS no?',
+    'I love the vibe really',
+    'We have 4 kids and 1 dog',
+    'See you at 5:30!',
   ])('leaves normal messages alone: "%s"', (text) => {
     expect(detectRisks(text)).toEqual([]);
   });
@@ -72,5 +129,52 @@ describe('conversationRisks', () => {
       { from: 'them', text: 'No, never. See you on video!' },
     ])).toEqual([]);
     expect(conversationRisks([{ from: 'them', text: 'Wire the deposit today' }])).toEqual(['money']);
+  });
+});
+
+describe('detectRisksAfter', () => {
+  it('flags the message that completes a word split across messages', () => {
+    expect(detectRisksAfter(['Send me your pass'], 'port copy please')).toEqual(['documents']);
+    expect(detectRisksAfter(['add me on whats'], 'app')).toEqual(['offPlatform']);
+  });
+
+  it("doesn't join ordinary words into a flagged one", () => {
+    expect(detectRisksAfter(['Love the vibe'], 'Really excited to meet you!')).toEqual([]);
+  });
+
+  it('stays fast on long crafted input', () => {
+    const started = performance.now();
+    detectRisksAfter(Array(4).fill('a@'.repeat(1000)), 'a.'.repeat(1000));
+    detectRisksAfter(Array(4).fill('a'.repeat(2000)), 'a'.repeat(2000));
+    expect(performance.now() - started).toBeLessThan(100);
+  });
+
+  it("doesn't pass an earlier message's flag on to an innocent one", () => {
+    expect(detectRisksAfter(['Please pay the fee now'], 'ok')).toEqual([]);
+    expect(detectRisksAfter([], 'Pay the fee')).toEqual(['money']);
+  });
+});
+
+describe('never losing a warning', () => {
+  // The same "random" inputs every run, built from the words the check looks for.
+  let seed = 11;
+  const random = () => {
+    seed = (seed * 48271) % 2147483647;
+    return seed / 2147483647;
+  };
+  const WORDS = ['pay', 'fee', 'passport', 'whatsapp', 'gcash', 'send', '15000', 'bank', 'details', 'bayad', 'pera', 'copy', 'of',
+    'your', 'id', 'text', 'me', 'on', 'the', 'kids', 'school', 'park', 'telegram', 'pesos', '$5', 'transfer', 'river', 'holiday',
+    'attention', 'visit', 'processing', 'time', 'otp', 'viber', 'padala', '5,000', 'ng', 'mo', 'magpadala', 'ka'];
+  const JOINS = [' ', ' ', ' ', '', '-', '.', '\u200B', '\u00A0', '  ', '\n', '\uFE0F'];
+  const twist = (word) => (random() < 0.15 ? word.replace('a', '\u0430') : random() < 0.15 ? word.toUpperCase() : word);
+  const inputs = Array.from({ length: 5000 }, () => {
+    const length = 1 + Math.floor(random() * 6);
+    return Array.from({ length }, () => twist(WORDS[Math.floor(random() * WORDS.length)]))
+      .reduce((text, word) => text + JOINS[Math.floor(random() * JOINS.length)] + word);
+  });
+
+  it('flags everything the earlier version flagged', () => {
+    const lost = inputs.filter((text) => detectRisksBefore(text).some((reason) => !detectRisks(text).includes(reason)));
+    expect(lost).toEqual([]);
   });
 });
