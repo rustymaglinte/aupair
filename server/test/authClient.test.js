@@ -47,7 +47,7 @@ describe('the auth client', () => {
     const maria = person();
     expect(await client.getCurrentUser()).toBeNull();
     expect(await client.register(maria)).toEqual({ status: 'check_email' });
-    await expect(client.login(maria)).rejects.toMatchObject({ status: 403, code: 'email_not_verified' });
+    await expect(client.login(maria)).rejects.toMatchObject({ status: 401, code: 'invalid_credentials' });
     expect(await client.resendVerification(maria.email)).toEqual({ status: 'check_email' });
 
     const user = await client.verifyEmail({ token: await app.tokenFor(maria.email), password: maria.password });

@@ -24,13 +24,9 @@ export function createAuthService({ auth, db, mail, secret }) {
     try {
       result = await auth.api.signInEmail({ body: { email, password }, headers, returnHeaders: true });
     } catch (error) {
-      if (hasCode(error, 'INVALID_EMAIL_OR_PASSWORD')) {
-        throw new HttpError(401, 'invalid_credentials', 'Wrong email or password');
-      }
-      // Only after the right password, so it reveals nothing to anyone else.
-      if (hasCode(error, 'EMAIL_NOT_VERIFIED')) {
-        throw new HttpError(403, 'email_not_verified', 'Confirm your email first');
-      }
+      // "Not confirmed" answers the same: anyone can sign up with someone's email and a password
+      // of their own, then learn from a different answer whether that person is a member.
+      if (hasCode(error, 'INVALID_EMAIL_OR_PASSWORD', 'EMAIL_NOT_VERIFIED')) throw wrongLogin();
       throw error;
     }
 

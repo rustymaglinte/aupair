@@ -285,14 +285,50 @@ describe('sign-in', () => {
     expect(response.body).toEqual(maria.user);
   });
 
-  it('asks an unconfirmed member to confirm, only after the right password', async () => {
-    const details = person();
-    await app.browser().post('/auth/register', details);
-    const response = await app.browser().post('/auth/login', { email: details.email, password: details.password });
-    expect(response.status).toBe(403);
-    expect(response.body.error.code).toBe('email_not_verified');
-    expect(response.cookies).toEqual([]);
+  it("can't be used to learn who is a member, even with a password you chose", async () => {
+    const taken = await member(app);
+    const seen = [];
+    for (const email of [taken.email, person().email]) {
+      const mine = person({ email, password: 'password-i-chose' });
+      await app.browser().post('/auth/register', mine);
+      const { status, body, cookies } = await app.browser().post('/auth/login', { email, password: mine.password });
+      seen.push({ status, body, cookies });
+    }
+    expect(seen[0].status).toBe(401);
+    expect(seen[1]).toEqual(seen[0]);
   });
+
+  it("doesn't outlive a reset that commits while the old password is checked", async () => {
+    const maria = await member(app);
+    await app.browser().post('/auth/forgot-password', { email: maria.email });
+    const token = await app.tokenFor(maria.email);
+
+    const context = await app.auth.$context;
+    const verify = context.password.verify;
+    context.password.verify = async (input) => {
+      context.password.verify = verify;
+      const matches = await verify(input);
+      expect((await app.browser().postOnly('/auth/reset-password', { token, password: 'a-new-password' })).status).toBe(204);
+      return matches;
+    };
+    const response = await app.browser().post('/auth/login', { email: maria.email, password: maria.password });
+    expect(response.status).toBe(401);
+    expect(response.cookies).toEqual([]);
+    expect(await sessionsOf(maria.user.id)).toEqual([]);
+  });
+
+  it("doesn't outlive a reset, whenever the two overlap", async () => {
+    for (const wait of [0, 15, 40, 70, 100, 130]) {
+      const maria = await member(app);
+      await app.browser().post('/auth/forgot-password', { email: maria.email });
+      const token = await app.tokenFor(maria.email);
+      const reset = app.browser().postOnly('/auth/reset-password', { token, password: 'a-new-password' });
+      await new Promise((resolve) => { setTimeout(resolve, wait); });
+      await app.browser().postOnly('/auth/login', { email: maria.email, password: maria.password });
+      expect((await reset).status).toBe(204);
+      expect(await sessionsOf(maria.user.id), `after ${wait}ms`).toEqual([]);
+    }
+  }, 20000);
 
   it('sets one hardened cookie, with no data cached in it', async () => {
     const maria = await member(app);

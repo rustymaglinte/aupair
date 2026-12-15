@@ -48,7 +48,7 @@ export async function verifyEmail({ token, password }, { signal } = {}) {
 export const resendVerification = (email, { signal } = {}) =>
   request('POST', '/auth/verify-email/resend', { body: { email }, signal });
 
-/** 401 for a wrong email or password, 403 (`email_not_verified`) until confirmed. */
+/** 401 for a wrong email or password, and the same until the email is confirmed: offer to resend the link. */
 export async function login({ email, password }, { signal } = {}) {
   const user = await request('POST', '/auth/login', { body: { email, password }, signal });
   announce();
