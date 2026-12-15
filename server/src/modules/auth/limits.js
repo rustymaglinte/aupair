@@ -16,8 +16,13 @@ export const LIMITS = {
   resendIp: { max: 60, seconds: HOUR },
   resendMailbox: { max: 5, seconds: HOUR },
   forgotIp: { max: 60, seconds: HOUR },
-  // Over this we answer the same and send nothing: links already sent keep working.
-  forgotMailbox: { max: 5, seconds: HOUR },
+  // Counted only when a reset email is about to go to a confirmed member, by the exact address:
+  // requests for aliases or for nobody spend nothing. Over it we answer the same and send
+  // nothing, and links already sent keep working. A reset clears it.
+  forgotEmail: { max: 5, seconds: HOUR },
+  // "Finish signing up", for a forgot request on an unconfirmed address. By inbox, as anyone
+  // can make unconfirmed sign-ups for aliases of someone's address and send them this.
+  finishSignUpMailbox: { max: 5, seconds: HOUR },
   loginIp: { max: 300, seconds: 10 * MINUTE },
   loginEmailIp: { max: 5, seconds: 10 * MINUTE },
   loginEmailBlock: { max: 10, seconds: 10 * MINUTE },

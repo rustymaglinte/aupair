@@ -90,11 +90,8 @@ export function authRouter({ auth, service, limiter, work, minResponseMs }) {
   router.post('/auth/forgot-password', async (req, res) => {
     const { email } = parse(schemas.emailOnly, req.body);
     await limit('forgotIp', ipKey(req.clientIp));
-    const send = await limiter.allow(['forgotMailbox', mailboxKey(email)], LIMITS.forgotMailbox);
     const headers = anonymous(req);
-    await acceptThenDo(res, 'forgot', async () => {
-      if (send) await service.forgotPassword(email, headers);
-    });
+    await acceptThenDo(res, 'forgot', () => service.forgotPassword(email, headers));
   });
 
   router.post('/auth/reset-password', async (req, res) => {

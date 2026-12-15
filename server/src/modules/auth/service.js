@@ -1,6 +1,7 @@
 import { isAPIError } from 'better-auth/api';
 import { verifyJWT } from 'better-auth/crypto';
 import { HttpError } from '../../middleware/errors.js';
+import { LIMITS, mailboxKey } from './limits.js';
 import { toUser } from './session.js';
 
 const invalidToken = () => new HttpError(400, 'invalid_token', 'This link is invalid or has expired');
@@ -8,7 +9,7 @@ const wrongLogin = () => new HttpError(401, 'invalid_credentials', 'Wrong email 
 const DEADLOCK = '40P01';
 const hasCode = (error, ...codes) => isAPIError(error) && codes.includes(error.body?.code);
 
-export function createAuthService({ auth, db, mail, secret }) {
+export function createAuthService({ auth, db, mail, secret, limiter }) {
   const findByEmail = (email) =>
     db.selectFrom('user').selectAll().where('email', '=', email).executeTakeFirst();
 
@@ -107,10 +108,13 @@ export function createAuthService({ auth, db, mail, secret }) {
       if (!user) return;
       // Resetting an unconfirmed sign-up would hand over whatever role and name its creator chose.
       if (!user.emailVerified) {
-        mail.finishSignUp(user);
+        if (await limiter.allow(['finishSignUpMailbox', mailboxKey(email)], LIMITS.finishSignUpMailbox)) mail.finishSignUp(user);
         return;
       }
-      await auth.api.requestPasswordReset({ body: { email }, headers });
+      // Counted only now, so nobody can use up a member's resets with requests that send nothing.
+      if (await limiter.allow(['forgotEmail', email], LIMITS.forgotEmail)) {
+        await auth.api.requestPasswordReset({ body: { email }, headers });
+      }
     },
 
     async resetPassword({ token, password }, headers) {

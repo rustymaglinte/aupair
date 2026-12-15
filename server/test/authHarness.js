@@ -73,6 +73,10 @@ export async function startAuthApp(database, { minResponseMs = 0, send, db = dat
     browser,
     emailsTo,
     tokenFor,
+    allEmails: async () => {
+      await mail.flush();
+      return [...inbox];
+    },
     allLogs: () => [...logs, ...app.logs].join('\n'),
     close: async () => {
       await app.close();

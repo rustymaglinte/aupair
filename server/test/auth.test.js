@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto';
 import { signJWT } from 'better-auth/crypto';
 import { sql } from 'kysely';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest';
@@ -439,6 +440,48 @@ describe('rate limits', () => {
     expect((await app.emailsTo(maria.email)).filter((email) => email.subject.includes('Reset your'))).toHaveLength(5);
     const token = await app.tokenFor(maria.email);
     expect((await app.browser().post('/auth/reset-password', { token, password: 'a-new-password' })).status).toBe(204);
+  });
+
+  describe("can't be used up to block a member's reset", () => {
+    const forgot = (email) => app.browser().post('/auth/forgot-password', { email });
+    const resets = async (email) => (await app.emailsTo(email)).filter((mail) => mail.subject.startsWith('Reset')).length;
+
+    it('by aliases of their address', async () => {
+      const { email } = await member(app);
+      for (let i = 0; i < 5; i += 1) await forgot(email.replace('@', `+${i}@`));
+      await forgot(email);
+      expect(await resets(email)).toBe(1);
+    });
+
+    it('by requests made before they confirmed', async () => {
+      const details = person();
+      const browser = app.browser();
+      await browser.post('/auth/register', details);
+      const token = await app.tokenFor(details.email);
+      for (let i = 0; i < 5; i += 1) await forgot(details.email);
+      await browser.post('/auth/verify-email', { token, password: details.password });
+      await forgot(details.email);
+      expect(await resets(details.email)).toBe(1);
+    });
+
+    it('before a reset that voided the links', async () => {
+      const { email } = await member(app);
+      for (let i = 0; i < 5; i += 1) await forgot(email);
+      await app.browser().post('/auth/reset-password', { token: await app.tokenFor(email), password: 'a-new-password' });
+      await forgot(email);
+      expect(await resets(email)).toBe(6);
+    });
+  });
+
+  it('stop "finish signing up" emails to one inbox, whatever the aliases', async () => {
+    const tag = randomInt(1e9);
+    for (let i = 0; i < 7; i += 1) {
+      const email = `w${tag}+${i}@example.com`;
+      await app.browser().post('/auth/register', person({ email }));
+      await app.browser().post('/auth/forgot-password', { email });
+    }
+    const inbox = (await app.allEmails()).filter((mail) => mail.to.startsWith(`w${tag}+`) && mail.subject.includes('Finish'));
+    expect(inbox).toHaveLength(5);
   });
 
   it('count an IPv6 /48 together when guessing one password', async () => {
