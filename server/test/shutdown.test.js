@@ -40,9 +40,14 @@ it('sends every email it accepted before exiting on SIGTERM', async () => {
   let output = '';
   child.stdout.on('data', (chunk) => { output += chunk; });
   child.stderr.on('data', (chunk) => { output += chunk; });
-  const exited = once(child, 'exit');
+  let gone = false;
+  const exited = once(child, 'exit').finally(() => { gone = true; });
   try {
-    while (!output.includes('"Listening"')) await new Promise((resolve) => { setTimeout(resolve, 50); });
+    while (!output.includes('"Listening"')) {
+      // A process that failed to start ends the test with its output, not a timeout.
+      if (gone) throw new Error(`The server did not start:\n${output}`);
+      await new Promise((resolve) => { setTimeout(resolve, 50); });
+    }
 
     const people = [person(), person(), person()];
     const answers = await Promise.all(people.map((details, i) => fetch(`http://127.0.0.1:${port}${API_PATH}/auth/register`, {
@@ -60,8 +65,8 @@ it('sends every email it accepted before exiting on SIGTERM', async () => {
     child.kill('SIGTERM');
     const [code] = await exited;
     const sent = output.split('\n').filter((line) => line.startsWith('{"sent"')).map((line) => JSON.parse(line).sent);
-    expect(sent.sort()).toEqual(people.map((details) => details.email).sort());
-    expect(code).toBe(0);
+    expect(sent.sort(), output).toEqual(people.map((details) => details.email).sort());
+    expect(code, output).toBe(0);
   } finally {
     child.kill('SIGKILL');
   }
