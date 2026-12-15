@@ -475,7 +475,7 @@ describe('rate limits', () => {
 
   it("can't be used up from other networks to block someone's sign-up or resend", async () => {
     const details = person();
-    for (let i = 0; i < 6; i += 1) {
+    for (let i = 0; i < 4; i += 1) {
       await app.browser().post('/auth/register', person({ email: details.email }));
       await app.browser().post('/auth/verify-email/resend', { email: details.email });
     }
@@ -484,6 +484,17 @@ describe('rate limits', () => {
     expect((await owner.post('/auth/register', details)).status).toBe(202);
     expect((await owner.post('/auth/verify-email/resend', { email: details.email })).status).toBe(202);
     expect(await app.emailsTo(details.email)).toHaveLength(before + 2);
+  });
+
+  it('cap the sign-up emails to one address, from however many networks', async () => {
+    // Its own confirmation email counts too.
+    const { email } = await member(app);
+    for (let i = 0; i < 20; i += 1) {
+      const browser = app.browser({ ip: `2001:db8:${(0x100 + i).toString(16)}::1` });
+      await browser.post('/auth/register', person({ email }));
+      await browser.post('/auth/verify-email/resend', { email });
+    }
+    expect(await app.emailsTo(email)).toHaveLength(10);
   });
 
   it("can't be silenced with aliases, many or few", async () => {

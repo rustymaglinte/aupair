@@ -25,6 +25,10 @@ export const LIMITS = {
   // to aliases of one inbox. Not to the address itself (mailboxKey's spelling), so aliases
   // can't silence it. A Gmail address written with dots counts as an alias.
   signUpMailbox: { max: 15, seconds: HOUR },
+  // The same emails to the address itself, from any number of networks. Over it they are
+  // quietly not sent: an inbox can't be flooded, at the cost that several networks together
+  // can hold back one person's sign-up email for an hour.
+  signUpAddress: { max: 10, seconds: HOUR },
   // Only against floods: a carrier address can stand for many people, a request costs one
   // lookup, and what reaches anyone is capped by forgotEmail and watched by the email alarm.
   forgotIp: { max: 1000, seconds: HOUR },
