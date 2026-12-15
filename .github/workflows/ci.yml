@@ -13,6 +13,19 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_PASSWORD: postgres # Exists only for this job.
+          POSTGRES_DB: aupair
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v7
 
@@ -24,6 +37,13 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
+      - name: Run migrations on an empty database
+        run: npm run db:migrate
+        env:
+          MIGRATION_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/aupair
+      - run: npm run test:server
+        env:
+          TEST_DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
       - run: npm run build
 
       - name: Install Playwright browser
