@@ -5,6 +5,7 @@
  */
 import { getCurrentUser } from './auth';
 import { ApiError, mockRequest } from './client';
+import { localDay } from '../utils/dates';
 
 const key = (kind, userId) => `apc-profile-${kind}-${userId}`;
 const read = (k) => {
@@ -38,7 +39,7 @@ export const publishProfile = (profile, options) => mockRequest(() => {
     ...profile,
     id: `me-${user.id}`,
     isSample: false,
-    joined: read(key('published', user.id))?.joined ?? new Date().toISOString().slice(0, 10),
+    joined: read(key('published', user.id))?.joined ?? localDay(),
     publishedAt: new Date().toISOString(),
   };
   write(key('published', user.id), published);

@@ -9,7 +9,7 @@ import { useApi } from '../../hooks/useApi';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { conversationRisks, detectRisks } from '../../features/messages/safetyCheck';
 import { cx } from '../../ui/cx';
-import { formatDate } from '../../utils/currency';
+import { formatTimestampDate } from '../../utils/currency';
 import PageHeader from '../../components/PageHeader';
 import styles from './Messages.module.css';
 
@@ -110,7 +110,7 @@ const Thread = ({ id, onSent }) => {
           <li key={m.id} className={cx(styles.message, m.from === 'me' ? styles.mine : styles.theirs)}>
             <span className="visually-hidden">{m.from === 'me' ? t('messages.you') : convo.with.name}: </span>
             <p lang="en">{m.text}</p>
-            <time dateTime={m.at}>{formatDate(m.at.slice(0, 10), lang)}</time>
+            <time dateTime={m.at}>{formatTimestampDate(m.at, lang)}</time>
           </li>
         ))}
       </ol>

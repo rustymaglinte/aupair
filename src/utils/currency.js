@@ -1,3 +1,5 @@
+import { localDay } from './dates';
+
 // Money helpers. Exchange rates live in src/data/exchangeRates.js and are
 // approximate: amounts in pesos are always shown with "≈".
 
@@ -34,6 +36,11 @@ export function formatDate(iso, lang = 'en') {
   const date = new Date(`${iso}T00:00:00`);
   if (Number.isNaN(date.getTime())) return iso;
   return new Intl.DateTimeFormat(LOCALES[lang] ?? LOCALES.en, { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
+}
+
+/** Formats a moment (2026-12-14T23:30:00Z) as the date it was for the viewer. */
+export function formatTimestampDate(moment, lang = 'en') {
+  return moment ? formatDate(localDay(moment), lang) : '';
 }
 
 /** Pesos rounded to the nearest hundred, since the rate is only approximate. */
