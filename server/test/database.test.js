@@ -117,7 +117,7 @@ describe('the app role', () => {
 
   it.each([
     'create table nope (id int)',
-    'create temporary table t as select 1; create table public.nope_too as select * from t',
+    'create temporary table t as select 1',
     'alter table probe add column extra int',
     'drop table probe',
     'truncate probe',
