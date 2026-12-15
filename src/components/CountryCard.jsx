@@ -3,6 +3,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons';
 import { Card } from '../ui';
 import StatusBadge from './StatusBadge';
+import { isVerified } from '../features/countries/rules';
 import { formatDate } from '../utils/currency';
 import styles from './CountryCard.module.css';
 
@@ -27,7 +28,7 @@ const CountryCard = ({ country }) => {
             <span className="visually-hidden">: {source.label} {t('verification.opensInNewTab')}</span>
           </a>
         )}
-        {country.lastVerified
+        {isVerified(country)
           ? <span className={styles.verified}>{t('verification.verified', { date: formatDate(country.lastVerified, lang) })}</span>
           : <span className={styles.unverified}>{t('verification.unverified')}</span>}
       </div>

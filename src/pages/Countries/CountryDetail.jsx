@@ -11,6 +11,7 @@ import PageHeader from '../../components/PageHeader';
 import StatusBadge from '../../components/StatusBadge';
 import NotFound from '../../components/NotFound';
 import { formatDate } from '../../utils/currency';
+import { isVerified } from '../../features/countries/rules';
 import LoadError from '../../components/LoadError';
 import CountryFacts from './CountryFacts';
 import OfferChecker from './OfferChecker';
@@ -115,8 +116,8 @@ const CountryDetail = () => {
                   ))}
                 </ul>
                 <h3 className={styles.asideSubheading}>{t('detail.verification')}</h3>
-                <p className={data.lastVerified ? styles.verified : styles.unverified}>
-                  {data.lastVerified ? t('detail.verifiedText', { date: formatDate(data.lastVerified, lang) }) : t('detail.unverifiedText')}
+                <p className={isVerified(data) ? styles.verified : styles.unverified}>
+                  {isVerified(data) ? t('detail.verifiedText', { date: formatDate(data.lastVerified, lang) }) : t('detail.unverifiedText')}
                 </p>
               </Card>
             </aside>
