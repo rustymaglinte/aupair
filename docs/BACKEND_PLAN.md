@@ -21,7 +21,7 @@ Approved by the owner on 15 December 2026.
 ```
 rustymaglinte.com/*                 → the portfolio (unchanged)
 rustymaglinte.com/aupaircentral*    → Cloudflare Worker ──► Railway: Express ──private──► Postgres
-                                                              ├─ /aupaircentral/api/auth/*  Better Auth
+                                                              ├─ /aupaircentral/api/auth/*  our routes → Better Auth
                                                               ├─ /aupaircentral/api/*       routes → services → Kysely
                                                               └─ /aupaircentral/*           built React app
 
@@ -53,6 +53,12 @@ Browsers treat everything on `rustymaglinte.com` as one site, so a script runnin
 - short sessions
 - a Content-Security-Policy on this app, and ideally on the portfolio, which has none today
 
+## Better Auth: how it's used
+
+Its HTTP handler is never mounted. Express exposes only the routes in `server/src/modules/auth/routes.js` and calls Better Auth for hashing, tokens, sessions and cookies. Its own origin check and rate limits don't run for such calls, so ours do both (`middleware/sameOrigin.js`, `middleware/rateLimit.js`).
+
+When upgrading it, read the changelog for `signUpEmail`, `signInEmail`, `resetPassword`, `getSession` and verification tokens, and run `npm run test:server`: the schema and every attack below are tests.
+
 ## Better Auth: defaults we must override
 
 Found by testing 1.7.30 against Postgres 18. Each becomes a test in Phase 1.
@@ -60,12 +66,18 @@ Found by testing 1.7.30 against Postgres 18. Each becomes a test in Phase 1.
 | Default behavior | Fix |
 |---|---|
 | A field declared as an enum accepts any value (`accountType: "admin"`) | Validation hook and a database `CHECK` |
-| `/update-user` can change `accountType` | Disable the path; database trigger |
+| `/update-user` can change `accountType` | No handler mounted; database trigger |
 | No length limits on extra fields | Validation hook |
 | A forged `X-Forwarded-For` avoids rate limits | Read only the IP header the server sets after checking the proxy secret |
 | Without a client IP, everyone shares one limit | Same; also limit per email |
 | Origin (CSRF) checks are off when `NODE_ENV=test` | Server tests run with `NODE_ENV=production` |
 | Sign-up reveals registered emails | `requireEmailVerification` |
+| A verification link activates whatever password was used at sign-up, so signing up with someone else's email can hijack their account | Confirming needs the password; signing up again replaces an unconfirmed sign-up |
+| Mail scanners that open the verification link confirm the account | Confirming is a POST, with the password |
+| A reset works for an unconfirmed account | Such addresses are told to sign up again |
+| Its logs quote email addresses | Its log text is dropped |
+| Sign-out reports success when deleting the session failed | Delete first, and report failure |
+| Reset tokens are stored as plain text | Stored hashed |
 | Session tokens are stored as plain text | Restricted database role, short sessions, encrypted backups |
 
 ## Data
@@ -99,19 +111,20 @@ Other functions in [API_CONTRACT.md](API_CONTRACT.md) keep their shapes.
 | Phase | Scope | Size | Done when |
 |---|---|---|---|
 | 0 — Foundation ✅ | workspace, shared rules, local Postgres, migrations, health checks, database in CI | M | Existing tests pass; migrations run from empty |
-| 1 — Auth | sign-up, verification, reset, sessions, rate limits, proxy check | L | Every row of the Better Auth table is a passing test |
+| 1 — Auth ✅ | sign-up, verification, reset, sessions, rate limits, proxy check | L | Every row of the Better Auth table is a passing test |
 | 2 — Profiles | drafts, publish, browse, suggestions, content | L | Invalid profiles rejected; no private field in a public response |
 | 3 — Messages | conversations, scam flags, report, block | L | Every endpoint has a "someone else's data" test |
 | 4 — Account and privacy | export, deletion, contact form | M | Deletion verified across all tables |
 | 5 — Cutover | switch `src/api`, remove demo code | L | All e2e runs against Express and Postgres, including two members messaging |
 | 6 — Production | Railway, Worker, backups, monitoring | M | A backup restore has been rehearsed |
 
-Phases 1–4 each include their fetch client. The switch happens at once in Phase 5: the demo modules share one fake session, so they can't be replaced one by one.
+Phases 1–4 each include their fetch client. Phase 5 also builds the screens the emails link to (check email, confirm, forgot and reset password) and the age box on sign-up. The switch happens at once in Phase 5: the demo modules share one fake session, so they can't be replaced one by one.
 
 ## Railway notes
 
 - Set `RAILPACK_NODE_VERSION=24`. Railpack reads `engines` before `.nvmrc`, and ours allows newer versions.
 - Pre-deploy: `npm run db:migrate`. Start: `node server/src/index.js`. Health check: `/health`.
+- Also set `AUTH_SECRET` and `PROXY_SECRET` (different, random, 32+ characters; `openssl rand -base64 48`), `RESEND_API_KEY` and `EMAIL_FROM` (an address on a domain verified in Resend). Changing `AUTH_SECRET` signs everyone out and breaks links already emailed.
 - `DATABASE_URL` is the restricted login and `MIGRATION_DATABASE_URL` the owner; the server refuses to start in production as the owner. Create the login once, after the first migration:
   ```sql
   create role aupair_api login password '<generated>' in role aupair_app;

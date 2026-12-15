@@ -133,6 +133,24 @@ Cannot change `id` or `email` (email changes need verification).
 User { id, role: 'aupair' | 'family', firstName, lastName, email, createdAt }
 ```
 
+#### On the server (built in Backend Phase 1; the app switches in Phase 5)
+
+Client: [`src/api/http/auth.js`](../src/api/http/auth.js). Writes need this site's `Origin` and a JSON body. Errors are `{ error: { code, message, fields? } }`; `429` carries `Retry-After`.
+
+| Function | Endpoint | Success | Errors |
+|---|---|---|---|
+| `register({ role, firstName, lastName, email, password, language?, isAdult: true })` | `POST /auth/register` | `202 { status: 'check_email' }`, also when the email is taken; no session | `400` |
+| `verifyEmail({ token, password })` | `POST /auth/verify-email` | `User`, signed in | `400 invalid_token`, `401 invalid_credentials` |
+| `resendVerification(email)` | `POST /auth/verify-email/resend` | `202`, whatever the email | `400` |
+| `login({ email, password })` | `POST /auth/login` | `User` | `401 invalid_credentials`, `403 email_not_verified` (only after the right password) |
+| `logout()` | `POST /auth/logout` | `204` | |
+| `getCurrentUser()` | `GET /auth/me` | `User` or `null` | |
+| `forgotPassword(email)` | `POST /auth/forgot-password` | `202`, whatever the email | `400` |
+| `resetPassword({ token, password })` | `POST /auth/reset-password` | `204`, every device signed out | `400 invalid_token` |
+| `updateAccount({ firstName?, lastName? }, { userId })` | `PATCH /me` with `X-APC-User: userId` | `User` | `400`, `401`, `409 account_changed` |
+
+Links in emails open `/verify-email#token=…`, `/reset-password#token=…`, `/forgot-password` and `/register`: screens to build in Phase 5. Take the token from the fragment, then clear it from the address bar. Confirming needs the password as well as the link, and sign-up needs a box to confirm being 18 or older.
+
 **What the demo does not do (a backend must):**
 - Store passwords only as salted hashes (e.g. Argon2id/bcrypt); the demo stores no password at all and accepts any password.
 - Keep sessions in HttpOnly, Secure, SameSite cookies, not `localStorage`.
