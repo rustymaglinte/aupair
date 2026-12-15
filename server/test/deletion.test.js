@@ -116,6 +116,36 @@ describe('deleting the account', () => {
     expect((await racing).map((response) => response.status)).toEqual([401, 401, 401, 401]);
   });
 
+  it('answers without a 500 when the other member is deleted mid-request', async () => {
+    const maria = await publishedMember(app, 'aupair');
+    const [family, other] = [await publishedMember(app, 'family'), await publishedMember(app, 'family')];
+    const { id } = (await start(family, maria)).body;
+    await send(family, id, 'Hello Maria');
+    const held = await database.owner.startTransaction().execute();
+    await sql`delete from "user" where id = ${maria.user.id}`.execute(held);
+    const racing = Promise.all([
+      family.browser.put(`/me/conversations/${id}/block`, {}, as(family)),
+      start(other, maria),
+    ]);
+    await new Promise((resolve) => { setTimeout(resolve, 400); });
+    await held.commit().execute();
+    expect((await racing).map((response) => response.status)).toEqual([204, 403]);
+  });
+
+  it('answers 401 to a profile save, publish or password change made while the account is being deleted', async () => {
+    const maria = await publishedMember(app, 'aupair');
+    const held = await database.owner.startTransaction().execute();
+    await sql`delete from "user" where id = ${maria.user.id}`.execute(held);
+    const racing = Promise.all([
+      maria.browser.put('/me/profile/draft', { draft: { bio: 'Racing' }, editor: { id: randomUUID(), seq: 1 } }, as(maria)),
+      maria.browser.post('/me/profile/publish', (await maria.browser.get('/me/profile')).body.published, as(maria)),
+      maria.browser.post('/me/password', { password: maria.password, newPassword: 'tamarind77' }, as(maria)),
+    ]);
+    await new Promise((resolve) => { setTimeout(resolve, 400); });
+    await held.commit().execute();
+    expect((await racing).map((response) => response.status)).toEqual([401, 401, 401]);
+  });
+
   it('leaves nothing of a member who used every feature, outside report evidence and the audit log', async () => {
     const mark = randomUUID().slice(0, 8);
     const maria = await publishedMember(app, 'aupair', { firstName: 'Maria', lastName: `Dalisay${mark}` });

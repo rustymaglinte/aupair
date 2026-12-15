@@ -55,6 +55,16 @@ export async function lockMember(trx, me) {
   if (!row) throw new HttpError(401, 'unauthorized', 'Not signed in');
 }
 
+/**
+ * Whether the other member still exists, keeping them so until the transaction ends: a row
+ * written about them (a block, a participant) would otherwise fail on its foreign key when their
+ * account is deleted meanwhile.
+ */
+export async function keepMember(trx, id) {
+  if (!id) return false;
+  return Boolean(await trx.selectFrom('user').select('id').where('id', '=', id).forKeyShare().executeTakeFirst());
+}
+
 /** Serializes sending, starting, blocking and unblocking for a pair, for the transaction. */
 export const lockPair = (trx, a, b) => sql`
   select pg_advisory_xact_lock(hashtextextended(least(${a}::text, ${b}::text) || ':' || greatest(${a}::text, ${b}::text), 0))

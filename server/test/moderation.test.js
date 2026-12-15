@@ -1,6 +1,7 @@
 import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { promisify } from 'node:util';
+import { sql } from 'kysely';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest';
 import { moderate, printable } from '../src/moderation/commands.js';
 import { startAuthApp } from './authHarness.js';
@@ -66,6 +67,18 @@ describe('the moderation command', () => {
     expect((await scammer.browser.get('/auth/me')).body).not.toBeNull();
     expect(await audit()).toContainEqual({ actor: 'moderation-cli', event: 'report.dismissed', subject_id: reportId });
     expect((await run('dismiss', reportId, 'again')).code).toBe(1);
+  });
+
+  it('locks the member before the report, as deleting an account does, so the two can\'t deadlock', async () => {
+    const { scammer, reportId } = await reported();
+    // An account deletion in progress: the member's row first, then its cascade reaches the report.
+    const held = await database.owner.startTransaction().execute();
+    await sql`select id from "user" where id = ${scammer.user.id} for update`.execute(held);
+    const suspending = run('suspend', reportId, 'Asked for a fee');
+    await new Promise((resolve) => { setTimeout(resolve, 300); });
+    await sql`update report set reported_id = null where id = ${reportId}`.execute(held);
+    await held.commit().execute();
+    expect((await suspending).code).toBe(0);
   });
 
   it('suspends the reported member: signed out, hidden, unable to sign in', async () => {
