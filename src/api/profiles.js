@@ -3,10 +3,10 @@ import { families } from '../data/families';
 import { exchangeRates } from '../data/exchangeRates';
 import { searchAuPairs, searchFamilies, suggestAuPairs, suggestFamilies } from '../features/browse/browse';
 import { mockRequest } from './client';
-import { getPublishedOwnProfile } from './myProfile';
+import { readPublishedOwnProfile } from './myProfile';
 
 const withOwn = (list, role) => {
-  const own = getPublishedOwnProfile();
+  const own = readPublishedOwnProfile();
   return own?.role === role ? [own, ...list.filter((x) => x.id !== own.id)] : list;
 };
 

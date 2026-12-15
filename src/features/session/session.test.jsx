@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { act, render, renderHook, screen } from '@testing-library/react';
+import { act, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router';
 import SessionProvider from './SessionProvider';
 import RequireAuth from './RequireAuth';
@@ -17,6 +17,14 @@ describe('session', () => {
     expect(result.current.user).toBeNull();
     await act(() => result.current.signIn({ email: 'lars@example.com', password: 'y' }));
     expect(result.current.user.role).toBe('family');
+  });
+
+  it('follows a sign-out in another tab', async () => {
+    const { result } = renderHook(() => useSession(), { wrapper });
+    await act(() => result.current.signUp({ role: 'family', firstName: 'A', lastName: 'B', email: 'a@example.com' }));
+    localStorage.removeItem('apc-session');
+    act(() => { window.dispatchEvent(new StorageEvent('storage', { key: 'apc-session' })); });
+    await waitFor(() => expect(result.current.user).toBeNull());
   });
 });
 
@@ -36,16 +44,16 @@ describe('RequireAuth', () => {
     </SessionProvider>,
   );
 
-  it('redirects signed-out visitors to sign in, remembering where they were going', () => {
+  it('redirects signed-out visitors to sign in, remembering where they were going', async () => {
     app('/dashboard?tab=messages');
-    expect(screen.getByText(/login page/)).toHaveTextContent('?next=%2Fdashboard%3Ftab%3Dmessages');
+    expect(await screen.findByText(/login page/)).toHaveTextContent('?next=%2Fdashboard%3Ftab%3Dmessages');
   });
 
-  it('shows the page when signed in', () => {
+  it('shows the page when signed in', async () => {
     localStorage.setItem('apc-accounts', JSON.stringify([{ id: 'u1', role: 'aupair', firstName: 'Ana', lastName: 'C', email: 'a@b.c' }]));
     localStorage.setItem('apc-session', JSON.stringify({ userId: 'u1' }));
     app('/dashboard');
-    expect(screen.getByText('secret dashboard')).toBeInTheDocument();
+    expect(await screen.findByText('secret dashboard')).toBeInTheDocument();
   });
 });
 

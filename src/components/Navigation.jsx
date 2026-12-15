@@ -53,7 +53,7 @@ const linkClass = ({ isActive }) => cx(styles.link, isActive && styles.active);
 
 const NavLinks = ({ className, onNavigate, mobile = false }) => {
   const { t } = useTranslation();
-  const { user, signOut } = useSession();
+  const { user, loading, signOut } = useSession();
   const navigate = useNavigate();
   const toast = useToast();
   // Leave the current page first: if it requires an account, signing out while
@@ -94,7 +94,7 @@ const NavLinks = ({ className, onNavigate, mobile = false }) => {
 
   return (
     <ul role="list" className={className}>
-      {[...NAV_ITEMS, ...(user ? [] : SIGNED_OUT_ITEMS)].map(({ to, labelKey, end, children }) => {
+      {[...NAV_ITEMS, ...(user || loading ? [] : SIGNED_OUT_ITEMS)].map(({ to, labelKey, end, children }) => {
         if (children) {
           const items = children.map((child) => ({ to: child.to, label: t(child.labelKey) }));
           return (

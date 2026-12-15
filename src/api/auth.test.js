@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { getCurrentUser, login, logout, register, updateAccount } from './auth';
 
 const maria = { role: 'aupair', firstName: ' Maria ', lastName: 'Santos', email: 'Maria@Example.com', password: 'kalamansi8' };
@@ -7,7 +7,7 @@ describe('demo accounts', () => {
   it('registers, signs in automatically and never stores the password', async () => {
     const user = await register(maria);
     expect(user).toMatchObject({ role: 'aupair', firstName: 'Maria', email: 'maria@example.com' });
-    expect(getCurrentUser()).toEqual(user);
+    expect(await getCurrentUser()).toEqual(user);
     expect(JSON.stringify(localStorage)).not.toContain('kalamansi8');
   });
 
@@ -19,9 +19,9 @@ describe('demo accounts', () => {
   it('signs out and back in by email', async () => {
     const user = await register(maria);
     await logout();
-    expect(getCurrentUser()).toBeNull();
+    expect(await getCurrentUser()).toBeNull();
     expect(await login({ email: ' maria@EXAMPLE.com', password: 'anything' })).toEqual(user);
-    expect(getCurrentUser()).toEqual(user);
+    expect(await getCurrentUser()).toEqual(user);
   });
 
   it('forgets the session immediately on sign-out, before the reply', () => {
@@ -38,11 +38,21 @@ describe('demo accounts', () => {
     const user = await register(maria);
     const updated = await updateAccount({ firstName: 'Ria', email: 'hack@example.com', id: 'other' });
     expect(updated).toMatchObject({ id: user.id, email: user.email, firstName: 'Ria' });
-    expect(getCurrentUser().firstName).toBe('Ria');
+    expect((await getCurrentUser()).firstName).toBe('Ria');
   });
 
-  it('treats a session for a deleted account as signed out', () => {
+  it('treats a session for a deleted account as signed out', async () => {
     localStorage.setItem('apc-session', JSON.stringify({ userId: 'ghost' }));
-    expect(getCurrentUser()).toBeNull();
+    expect(await getCurrentUser()).toBeNull();
+  });
+
+  it('keeps the session until the page closes when storage is blocked', async () => {
+    const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked'); });
+    try {
+      const user = await register(maria);
+      expect(await getCurrentUser()).toEqual(user);
+    } finally {
+      spy.mockRestore();
+    }
   });
 });

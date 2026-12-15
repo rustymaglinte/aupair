@@ -6,7 +6,7 @@ import { Avatar, Button, Card, Skeleton } from '../../ui';
 import { getMyProfile } from '../../api/myProfile';
 import { getCountries } from '../../api/countries';
 import { getSuggestions } from '../../api/profiles';
-import { unreadCount } from '../../api/messages';
+import { getUnreadCount } from '../../api/messages';
 import { useApi } from '../../hooks/useApi';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { useStoredState } from '../../hooks/useStoredState';
@@ -49,7 +49,7 @@ const Dashboard = () => {
   const profile = mine.data ? (mine.data.draft ?? mine.data.published) : null;
   const normalized = profile ? normalizeProfile({ ...profile, role: user.role }) : null;
   const suggestions = useApi((signal) => getSuggestions(normalized, { signal }), [normalized]);
-  const unread = unreadCount();
+  const unread = useApi((signal) => getUnreadCount({ signal }), [user.id]);
   const isAuPair = user.role === 'aupair';
   const percent = completeness(profile ? { ...profile, role: user.role } : null);
   const nameOf = (slug) => {
@@ -111,8 +111,16 @@ const Dashboard = () => {
             )}
 
             <Tile icon={faComments} title={t('dashboard.messages.title')} action={<Link to="/messages" className={styles.link}>{t('dashboard.messages.open')}</Link>}>
-              <p className={styles.bigNumber}>{unread}</p>
-              <p className={styles.muted}>{unread ? t('dashboard.messages.unread', { count: unread }) : t('dashboard.messages.none')}</p>
+              {unread.error ? (
+                <LoadError onRetry={unread.reload} />
+              ) : unread.data == null ? (
+                <Skeleton width="3rem" height="2rem" />
+              ) : (
+                <>
+                  <p className={styles.bigNumber}>{unread.data}</p>
+                  <p className={styles.muted}>{unread.data ? t('dashboard.messages.unread', { count: unread.data }) : t('dashboard.messages.none')}</p>
+                </>
+              )}
             </Tile>
 
             <Tile icon={faHeart} title={t('dashboard.shortlist.title')} action={<Link to="/shortlist" className={styles.link}>{t('dashboard.shortlist.open')}</Link>}>

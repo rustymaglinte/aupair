@@ -4,8 +4,8 @@
  * including a suspicious one that shows the safety warning.
  * Replies are not simulated: sent messages just appear in the thread.
  */
-import { getCurrentUser } from './auth';
 import { ApiError, mockRequest } from './client';
+import { requireUser } from './demoSession';
 import { readStored as read, writeStored as write } from '../utils/storage';
 
 const key = (userId) => `apc-messages-${userId}`;
@@ -54,8 +54,7 @@ export function sampleConversations(role) {
 }
 
 const load = () => {
-  const user = getCurrentUser();
-  if (!user) throw new ApiError('Not signed in', 401);
+  const user = requireUser();
   let list = read(key(user.id));
   if (!Array.isArray(list)) {
     list = sampleConversations(user.role);
@@ -88,11 +87,6 @@ export const sendMessage = (id, text, options) => mockRequest(() => {
   return message;
 }, options);
 
-/** Total unread messages (synchronous, for badges). */
-export function unreadCount() {
-  try {
-    return load().list.reduce((sum, c) => sum + (c.unread || 0), 0);
-  } catch {
-    return 0;
-  }
-}
+/** Resolves with the total of unread messages. */
+export const getUnreadCount = (options) =>
+  mockRequest(() => load().list.reduce((sum, c) => sum + (c.unread || 0), 0), options);

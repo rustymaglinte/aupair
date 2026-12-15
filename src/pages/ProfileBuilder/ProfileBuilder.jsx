@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCircleCheck, faCircleExclamation, faVideo } from '@fortawesome/free-solid-svg-icons';
 import { Button, Card, Checkbox, Field, FieldGroup, Input, Select, Skeleton, Tag, Textarea, useToast } from '../../ui';
-import { getMyProfile, publishProfile, saveDraftNow } from '../../api/myProfile';
+import { getMyProfile, publishProfile, saveDraft } from '../../api/myProfile';
 import { getCountries } from '../../api/countries';
 import { useApi } from '../../hooks/useApi';
 import { usePageMeta } from '../../hooks/usePageMeta';
@@ -72,7 +72,7 @@ const Builder = ({ user, initial, wasPublished, countries }) => {
     const snapshot = JSON.stringify(values);
     if (snapshot === lastSaved.current) return undefined;
     const timer = setTimeout(() => {
-      saveDraftNow(values);
+      saveDraft(values).catch(() => {});
       lastSaved.current = snapshot;
       setSaveState('saved');
     }, 500);

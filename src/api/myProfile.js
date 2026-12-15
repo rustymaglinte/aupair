@@ -3,17 +3,12 @@
  * A draft is kept while editing; publishing copies it to the public profile,
  * which then shows up in the browse lists next to the sample profiles.
  */
-import { getCurrentUser } from './auth';
-import { ApiError, mockRequest } from './client';
+import { mockRequest } from './client';
+import { requireUser, sessionUser } from './demoSession';
 import { readStored as read, writeStored as write } from '../utils/storage';
 import { localDay } from '../utils/dates';
 
 const key = (kind, userId) => `apc-profile-${kind}-${userId}`;
-const requireUser = () => {
-  const user = getCurrentUser();
-  if (!user) throw new ApiError('Not signed in', 401);
-  return user;
-};
 
 /** { draft, published } for the signed-in member (either may be null). */
 export const getMyProfile = (options) => mockRequest(() => {
@@ -21,10 +16,13 @@ export const getMyProfile = (options) => mockRequest(() => {
   return { draft: read(key('draft', user.id)), published: read(key('published', user.id)) };
 }, options);
 
-/** Saves the draft immediately (autosave), without the fake network delay. */
-export function saveDraftNow(draft) {
-  const user = getCurrentUser();
-  if (user) write(key('draft', user.id), { ...draft, updatedAt: new Date().toISOString() });
+/**
+ * Saves the draft (autosave). Also called while leaving the page, so the write must be
+ * started before the first await (a real client: `fetch` with `keepalive: true`).
+ */
+export async function saveDraft(draft) {
+  const user = requireUser();
+  write(key('draft', user.id), { ...draft, updatedAt: new Date().toISOString() });
 }
 
 /** Publishes the draft as the member's public profile. */
@@ -42,8 +40,8 @@ export const publishProfile = (profile, options) => mockRequest(() => {
   return published;
 }, options);
 
-/** The published profile of whoever is signed in, for merging into browse results. */
-export function getPublishedOwnProfile() {
-  const user = getCurrentUser();
+/** For src/api/ only: the published profile of whoever is signed in, to merge into browse results. */
+export function readPublishedOwnProfile() {
+  const user = sessionUser();
   return user ? read(key('published', user.id)) : null;
 }

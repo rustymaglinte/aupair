@@ -2,7 +2,9 @@ import { createContext, useContext } from 'react';
 
 export const SessionContext = createContext(null);
 
-/** { user, signIn(values), signUp(values), signOut(), updateUser(changes) } — user is null when signed out. */
+/**
+ * { user, loading, error, refresh(), signIn(values), signUp(values), signOut(), updateUser(changes) } — user is null when signed out, and while `loading`.
+ */
 export const useSession = () => {
   const value = useContext(SessionContext);
   if (!value) throw new Error('useSession must be used inside <SessionProvider>');
