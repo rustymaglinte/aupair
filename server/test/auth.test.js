@@ -547,16 +547,50 @@ describe('rate limits', () => {
     expect(last.status).toBe(429);
   });
 
-  it('let a member locked out by guessing back in after a reset', async () => {
-    const maria = await member(app);
-    for (let i = 0; i < 101; i += 1) {
-      await app.browser().postOnly('/auth/login', { email: maria.email, password: `wrong-password-${i}` });
-    }
-    expect((await app.browser().post('/auth/login', { email: maria.email, password: maria.password })).status).toBe(429);
-    await app.browser().post('/auth/forgot-password', { email: maria.email });
-    await app.browser().post('/auth/reset-password', { token: await app.tokenFor(maria.email), password: 'a-new-password' });
-    expect((await app.browser().post('/auth/login', { email: maria.email, password: 'a-new-password' })).status).toBe(200);
-  }, 40000);
+  describe('against guessing from many addresses', () => {
+    const fast = { loginPace: { every: 0.3, wait: 0.3 } };
+    const guess = (target, email, n) => target.browser({ ip: `198.51.${100 + Math.floor(n / 250)}.${(n % 250) + 1}` })
+      .postOnly('/auth/login', { email, password: `wrong-password-${n}` });
+
+    it('slow it down after 10 wrong passwords, and never lock the member out', async () => {
+      const paced = await startAuthApp(database, { limits: fast });
+      try {
+        const maria = await member(paced);
+        const statuses = [];
+        // 20 addresses, 5 guesses each: 100 in all, far over every per-address limit.
+        for (let ip = 0; ip < 20; ip += 1) {
+          const round = await Promise.all([0, 1, 2, 3, 4].map((i) => guess(paced, maria.email, ip * 5 + i)));
+          statuses.push(...round.map((response) => response.status));
+        }
+        expect(statuses.filter((status) => status === 401).length).toBeLessThan(60);
+        expect(statuses).toContain(429);
+        expect((await paced.browser().post('/auth/login', { email: maria.email, password: maria.password })).status).toBe(200);
+      } finally {
+        await paced.close();
+      }
+    }, 60000);
+
+    it('count only wrong passwords', async () => {
+      const maria = await member(app);
+      for (let n = 0; n < 15; n += 1) {
+        const started = performance.now();
+        const response = await app.browser().post('/auth/login', { email: maria.email, password: maria.password });
+        expect(response.status).toBe(200);
+        expect(performance.now() - started).toBeLessThan(5000);
+      }
+    }, 60000);
+
+    it('are cleared by a password reset', async () => {
+      const maria = await member(app);
+      for (let n = 0; n < 12; n += 1) await guess(app, maria.email, 1000 + n);
+      // The next turn is now about 15 seconds away.
+      await app.browser().post('/auth/forgot-password', { email: maria.email });
+      await app.browser().post('/auth/reset-password', { token: await app.tokenFor(maria.email), password: 'a-new-password' });
+      const started = performance.now();
+      expect((await app.browser().post('/auth/login', { email: maria.email, password: 'a-new-password' })).status).toBe(200);
+      expect(performance.now() - started).toBeLessThan(5000);
+    }, 40000);
+  });
 
   it('apply to guessing the password on a confirmation link', async () => {
     const details = person();

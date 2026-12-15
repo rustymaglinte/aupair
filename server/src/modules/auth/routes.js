@@ -15,7 +15,7 @@ const ACCEPTED = { status: 'check_email' };
  *   so a busy server doesn't make the work visible in the timing;
  * - sign-in does equal work either way, and takes at least that long.
  */
-export function authRouter({ auth, service, limiter, work, minResponseMs }) {
+export function authRouter({ auth, service, limiter, work, minResponseMs, limits = LIMITS }) {
   const router = Router();
   const signedIn = requireUser(auth);
 
@@ -48,7 +48,7 @@ export function authRouter({ auth, service, limiter, work, minResponseMs }) {
     res.status(202).json(ACCEPTED);
   }
 
-  const limit = (name, ...key) => limiter.consume([name, ...key], LIMITS[name]);
+  const limit = (name, ...key) => limiter.consume([name, ...key], limits[name]);
   const anonymous = (req) => authHeaders(req, { withCookie: false });
 
   router.post('/auth/register', async (req, res) => {
@@ -92,8 +92,16 @@ export function authRouter({ auth, service, limiter, work, minResponseMs }) {
       await limit('loginBlock', ipBlockKey(req.clientIp));
       await limit('loginEmailIp', input.email, ip);
       await limit('loginEmailBlock', input.email, ipBlockKey(req.clientIp));
-      await limit('loginEmail', input.email);
-      return evenTiming(() => place.run(() => service.signIn(input, anonymous(req))));
+      // The same for every email, with an account or not, so it reveals nothing.
+      if (await limiter.count(['loginFailures', input.email]) > limits.loginFailures.max) {
+        await sleep(await limiter.pace(['loginPace', input.email], limits.loginPace));
+      }
+      try {
+        return await evenTiming(() => place.run(() => service.signIn(input, anonymous(req))));
+      } catch (error) {
+        if (error.code === 'invalid_credentials') await limiter.allow(['loginFailures', input.email], limits.loginFailures);
+        throw error;
+      }
     });
     passOnCookies(res, headers);
     res.json(user);

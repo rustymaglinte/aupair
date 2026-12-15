@@ -37,8 +37,13 @@ export const LIMITS = {
   loginBlock: { max: 600, seconds: 10 * MINUTE },
   loginEmailIp: { max: 5, seconds: 10 * MINUTE },
   loginEmailBlock: { max: 10, seconds: 10 * MINUTE },
-  // Stops guessing from many addresses. A password reset clears it.
-  loginEmail: { max: 100, seconds: HOUR },
+  // Guessing from many addresses: after this many wrong passwords, attempts at the email are
+  // spaced out by loginPace instead of refused, so the member gets in once an attack stops.
+  // Only wrong passwords count. A password reset clears both.
+  loginFailures: { max: 10, seconds: HOUR },
+  // At most 240 guesses an hour while an attack goes on. A caller waits for its turn up to
+  // `wait` seconds; when the next turn is further away, it is told to try again.
+  loginPace: { every: 15, wait: 15 },
   verifyIp: { max: 200, seconds: 10 * MINUTE },
   verifyUser: { max: 10, seconds: 10 * MINUTE },
   resetIp: { max: 100, seconds: 10 * MINUTE },

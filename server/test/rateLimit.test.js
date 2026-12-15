@@ -29,6 +29,36 @@ describe('ipKey', () => {
   });
 });
 
+describe('pace', () => {
+  const rule = { every: 1, wait: 1 };
+
+  it('lets one through at once, has one wait its turn, and refuses the rest', async () => {
+    const results = await Promise.allSettled(Array.from({ length: 6 }, () => limiter.pace(['paced'], rule)));
+    const delays = results.filter((result) => result.status === 'fulfilled').map((result) => result.value).sort((a, b) => a - b);
+    expect(delays).toHaveLength(2);
+    expect(delays[0]).toBe(0);
+    expect(delays[1]).toBeGreaterThan(800);
+    expect(delays[1]).toBeLessThanOrEqual(1000);
+    expect(results.find((result) => result.status === 'rejected').reason).toMatchObject({ status: 429, retryAfter: 1 });
+  });
+
+  it("doesn't let refusals push the next turn away", async () => {
+    await limiter.pace(['refused'], rule);
+    await limiter.pace(['refused'], rule);
+    for (let i = 0; i < 20; i += 1) await expect(limiter.pace(['refused'], rule)).rejects.toMatchObject({ status: 429 });
+    await new Promise((resolve) => { setTimeout(resolve, 2000); });
+    expect(await limiter.pace(['refused'], rule)).toBe(0);
+  });
+
+  it('counts without adding', async () => {
+    expect(await limiter.count(['counted'])).toBe(0);
+    await limiter.allow(['counted'], { max: 5, seconds: 60 });
+    await limiter.allow(['counted'], { max: 5, seconds: 60 });
+    expect(await limiter.count(['counted'])).toBe(2);
+    expect(await limiter.count(['counted'])).toBe(2);
+  });
+});
+
 describe('limits', () => {
   const rule = { max: 3, seconds: 60 };
 
