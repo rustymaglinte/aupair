@@ -1,5 +1,6 @@
+import { isAPIError } from 'better-auth/api';
 import { HttpError } from '../../middleware/errors.js';
-import { AUTH_IP_HEADER } from './auth.js';
+import { AUTH_IP_HEADER, SESSION_MAX_SECONDS } from './auth.js';
 
 export const EXPECTED_USER_HEADER = 'x-apc-user';
 
@@ -27,9 +28,21 @@ export const toUser = (row) => ({
 
 /** The signed-in member's row, or null. Extends the session when it is due. */
 export async function loadUser(auth, req, res) {
-  const { response, headers } = await auth.api.getSession({ headers: authHeaders(req), returnHeaders: true });
+  let result;
+  try {
+    result = await auth.api.getSession({ headers: authHeaders(req), returnHeaders: true });
+  } catch (error) {
+    // Sign-out or a reset ended it while it was being extended.
+    if (isAPIError(error) && error.statusCode === 401) return null;
+    throw error;
+  }
+  const { response, headers } = result;
+  if (response) {
+    const age = Date.now() - new Date(response.session.createdAt).getTime();
+    if (age > SESSION_MAX_SECONDS * 1000 || !response.user.emailVerified) return null;
+  }
   passOnCookies(res, headers);
-  return response?.user.emailVerified ? response.user : null;
+  return response?.user ?? null;
 }
 
 /**

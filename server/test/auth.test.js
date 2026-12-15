@@ -498,6 +498,31 @@ describe('sessions', () => {
     expect((await sessionsOf(user.id))[0].expiresAt.getTime()).toBeGreaterThan(Date.now() + 6.9 * 864e5);
   });
 
+  it('end after 30 days, however much they are used', async () => {
+    const { user, browser } = await member(app);
+    await database.app.updateTable('session').set({ createdAt: new Date(Date.now() - 31 * 864e5) }).where('userId', '=', user.id).execute();
+    const response = await browser.get('/auth/me');
+    expect(response.body).toBeNull();
+    expect(response.cookies).toEqual([]);
+  });
+
+  it('answer null, not 500, when ended while being extended', async () => {
+    const { user, browser } = await member(app);
+    await database.app.updateTable('session').set({ expiresAt: new Date(Date.now() + 2 * 864e5) }).where('userId', '=', user.id).execute();
+    const context = await app.auth.$context;
+    const update = context.internalAdapter.updateSession;
+    let raced = false;
+    context.internalAdapter.updateSession = async (token, data) => {
+      raced = true;
+      await database.app.deleteFrom('session').where('token', '=', token).execute();
+      return update(token, data);
+    };
+    const response = await browser.get('/auth/me').finally(() => { context.internalAdapter.updateSession = update; });
+    expect(raced).toBe(true);
+    expect(response.status).toBe(200);
+    expect(response.body).toBeNull();
+  });
+
   it('end at sign-out, so a copied cookie is useless', async () => {
     const { user, browser } = await member(app);
     const copy = [...browser.jar].map((pair) => pair.join('=')).join('; ');

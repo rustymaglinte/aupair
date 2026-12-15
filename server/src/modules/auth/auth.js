@@ -4,6 +4,8 @@ import { API_PATH } from '../../config.js';
 
 const DAY = 24 * 60 * 60;
 export const SESSION_SECONDS = 7 * DAY;
+/** However much it's used, a session ends after this. */
+export const SESSION_MAX_SECONDS = 30 * DAY;
 export const VERIFY_SECONDS = DAY;
 export const RESET_SECONDS = 60 * 60;
 export const MAX_PASSWORD_LENGTH = 128;
