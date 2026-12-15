@@ -11,11 +11,12 @@ import { useApi } from '../../hooks/useApi';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { useStoredState } from '../../hooks/useStoredState';
 import { journeySteps } from '../../data/journey';
+import { useSession } from '../../features/session/sessionContext';
+import { JOURNEY_KEY, memberKey } from '../../features/session/memberData';
 import LoadError from '../../components/LoadError';
 import PageHeader from '../../components/PageHeader';
 import styles from './Journey.module.css';
 
-const STORAGE_KEY = 'apc-journey';
 const EMPTY = { destination: '', done: {} };
 const CLOSED = ['suspended', 'not_available'];
 const ALL_TASKS = journeySteps.flatMap((step) => step.tasks);
@@ -36,7 +37,14 @@ const Journey = () => {
   const lang = i18n.resolvedLanguage;
   usePageMeta(t('title'), t('metaDescription'));
 
-  const [progress, setProgress] = useStoredState(STORAGE_KEY, EMPTY);
+  const session = useSession();
+  const key = memberKey(JOURNEY_KEY, session);
+  const [stored, setStored] = useStoredState(key, EMPTY);
+  const progress = { destination: stored?.destination ?? '', done: stored?.done ?? {} };
+  const setProgress = (change) => setStored((prev) => {
+    const before = { destination: prev?.destination ?? '', done: prev?.done ?? {} };
+    return typeof change === 'function' ? change(before) : change;
+  });
   const { data: countries, error: countriesError, reload: reloadCountries } = useApi((signal) => getCountries({ signal }), []);
   const destination = countries?.find((c) => c.slug === progress.destination);
   const countryName = destination ? (destination.name[lang] ?? destination.name.en) : '';
@@ -64,6 +72,7 @@ const Journey = () => {
           <Field label={t('setup.destination')} hint={t('setup.destinationHint')} className={styles.destination}>
             <Select
               value={progress.destination}
+              disabled={key === null}
               onChange={(e) => setProgress((p) => ({ ...p, destination: e.target.value }))}
             >
               <option value="">{t('setup.choose')}</option>
@@ -96,6 +105,7 @@ const Journey = () => {
           </div>
         </section>
 
+        {session.error && !session.user && <LoadError onRetry={session.refresh} />}
         {countriesError && <LoadError onRetry={reloadCountries} />}
         {destination && CLOSED.includes(destination.statusForFilipinos) && (
           <div className={styles.closed} role="alert">
@@ -132,6 +142,7 @@ const Journey = () => {
                         key={task}
                         label={t(`steps.${step.id}.tasks.${task}`)}
                         checked={Boolean(progress.done[task])}
+                        disabled={key === null}
                         onChange={() => toggle(task)}
                       />
                     ))}

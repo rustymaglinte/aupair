@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getCurrentUser, login, logout, onSessionChange, register, updateAccount } from '../../api/auth';
+import { claimGuestData } from './memberData';
 import { SessionContext } from './sessionContext';
 
 /** Holds the signed-in user (demo accounts saved in this browser), loaded once at start-up. */
@@ -35,6 +36,7 @@ const SessionProvider = ({ children }) => {
 
   const signUp = useCallback(async (values) => {
     const created = await register(values);
+    claimGuestData(created);
     setUser(created);
     return created;
   }, [setUser]);

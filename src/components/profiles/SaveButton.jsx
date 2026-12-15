@@ -8,13 +8,14 @@ import styles from './Profiles.module.css';
 /** Toggles a profile in the shortlist. `type`: 'aupairs' | 'families'. */
 const SaveButton = ({ type, id, name, size = 'sm', className }) => {
   const { t } = useTranslation('profile');
-  const { isSaved, toggle } = useShortlist();
+  const { isSaved, toggle, ready } = useShortlist();
   const saved = isSaved(type, id);
 
   return (
     <button
       type="button"
       className={cx(styles.save, styles[`save${size === 'lg' ? 'Lg' : 'Sm'}`], saved && styles.saved, className)}
+      disabled={!ready}
       aria-pressed={saved}
       aria-label={t(saved ? 'removeLabel' : 'saveLabel', { name })}
       onClick={() => toggle(type, id)}

@@ -1,12 +1,16 @@
 import { useCallback, useMemo } from 'react';
 import { useStoredState } from '../../hooks/useStoredState';
+import { useSession } from '../session/sessionContext';
+import { memberKey, SHORTLIST_KEY } from '../session/memberData';
 import { ShortlistContext } from './shortlistContext';
 
 const EMPTY = { aupairs: [], families: [] };
 
-/** Saved profiles, kept in this browser until accounts exist. Newest saves come first. */
+/** Saved profiles, kept in this browser for each account. Newest saves come first. */
 const ShortlistProvider = ({ children }) => {
-  const [stored, setStored] = useStoredState('apc-shortlist', EMPTY);
+  const key = memberKey(SHORTLIST_KEY, useSession());
+  const [stored, setStored] = useStoredState(key, EMPTY);
+  const ready = key !== null;
   // Guard against old or hand-edited storage.
   const items = useMemo(() => ({
     aupairs: Array.isArray(stored?.aupairs) ? stored.aupairs : [],
@@ -26,8 +30,8 @@ const ShortlistProvider = ({ children }) => {
   })), [setStored]);
 
   const value = useMemo(() => ({
-    items, isSaved, toggle, remove, count: items.aupairs.length + items.families.length,
-  }), [items, isSaved, toggle, remove]);
+    items, ready, isSaved, toggle, remove, count: items.aupairs.length + items.families.length,
+  }), [items, ready, isSaved, toggle, remove]);
 
   return <ShortlistContext.Provider value={value}>{children}</ShortlistContext.Provider>;
 };

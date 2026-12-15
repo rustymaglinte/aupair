@@ -8,7 +8,10 @@ import '@fontsource/raleway/latin-700.css'
 import '@fontsource/playfair-display/latin-400.css'
 import '@fontsource/playfair-display/latin-400-italic.css'
 import { i18nReady } from './i18n'
+import { migrateDemoStorage } from './api/migrateDemoStorage'
 import App from './App.jsx'
+
+migrateDemoStorage()
 
 // Render once the startup translations are in, so the first paint has text.
 i18nReady.finally(() => {

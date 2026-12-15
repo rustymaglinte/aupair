@@ -17,6 +17,7 @@ import { journeySteps } from '../../data/journey';
 import { auPairName } from '../../components/profiles/profileUtils';
 import OfferBadge from '../../components/profiles/OfferBadge';
 import LoadError from '../../components/LoadError';
+import { JOURNEY_KEY, memberKey } from '../../features/session/memberData';
 import PageHeader from '../../components/PageHeader';
 import styles from './Dashboard.module.css';
 
@@ -42,7 +43,7 @@ const Dashboard = () => {
   usePageMeta(t('dashboard.title'));
   const { user } = useSession();
   const { count: savedCount } = useShortlist();
-  const [journey] = useStoredState('apc-journey', { destination: '', done: {} });
+  const [journey] = useStoredState(memberKey(JOURNEY_KEY, { user }), { destination: '', done: {} });
   const mine = useApi((signal) => getMyProfile({ signal }), [user.id]);
   const { data: countries, error: countriesError, reload: reloadCountries } = useApi((signal) => getCountries({ signal }), []);
 

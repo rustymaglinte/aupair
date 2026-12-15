@@ -130,7 +130,7 @@
     "metaDescription": "Profiles you've saved on Au Pair Central.",
     "eyebrow": "Shortlist",
     "heading": "Your saved profiles",
-    "intro": "Profiles you save are kept in this browser until accounts are available.",
+    "intro": "Profiles you save are kept in this browser, separately for each account.",
     "aupairs": "Au pairs",
     "families": "Host families",
     "empty": {

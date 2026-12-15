@@ -8,6 +8,7 @@ import { getCountries } from '../../api/countries';
 import { useApi } from '../../hooks/useApi';
 import { usePageMeta } from '../../hooks/usePageMeta';
 import { useShortlist } from '../../features/shortlist/shortlistContext';
+import { useSession } from '../../features/session/sessionContext';
 import LoadError from '../../components/LoadError';
 import PageHeader from '../../components/PageHeader';
 import AuPairCard from '../../components/profiles/AuPairCard';
@@ -17,7 +18,8 @@ import styles from './Shortlist.module.css';
 const Shortlist = () => {
   const { t } = useTranslation('browse');
   usePageMeta(t('shortlist.title'), t('shortlist.metaDescription'));
-  const { items, count } = useShortlist();
+  const { items, count, ready } = useShortlist();
+  const { error: sessionError, refresh } = useSession();
   const { data, error, reload } = useApi((signal) => getProfilesByIds(items, { signal }), [items]);
   const { data: countries, error: countriesError, reload: reloadCountries } = useApi((signal) => getCountries({ signal }), []);
   const countryOf = (slug) => countries?.find((c) => c.slug === slug);
@@ -30,7 +32,9 @@ const Shortlist = () => {
     <>
       <PageHeader eyebrow={t('shortlist.eyebrow')} title={t('shortlist.heading')} intro={t('shortlist.intro')} />
       <div className={`container ${styles.page}`}>
-        {count === 0 ? (
+        {!ready ? (
+          sessionError ? <LoadError onRetry={refresh} /> : <Skeleton shape="rect" height="16rem" />
+        ) : count === 0 ? (
           <EmptyState
             headingLevel={2}
             icon={<FontAwesomeIcon icon={faHeart} />}
