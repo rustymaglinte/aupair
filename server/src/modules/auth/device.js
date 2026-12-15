@@ -5,6 +5,9 @@ const YEAR = 365 * 24 * 60 * 60;
 const PATH = `${API_PATH}/auth/login`;
 // Wrong passwords a cookie may carry before it stops counting: it is meant for the member.
 const FAILURES = { max: 5, seconds: 24 * 60 * 60 };
+// New cookies per member a day. Each one revokes the last and stores a row, so beyond this a
+// sign-in keeps the cookie the browser has: signing in again and again can't fill the table.
+const ISSUED = { max: 20, seconds: 24 * 60 * 60 };
 
 /**
  * Remembers that a browser has signed in to an email, so that guessing at that email from
@@ -65,6 +68,7 @@ export function deviceCookies({ db, secret, production, limiter }) {
 
     /** Gives the browser a new cookie, voiding the one it had, so no older copy outlives it. */
     async remember(req, res, email) {
+      if (!(await limiter.allow(['deviceIssued', email], ISSUED))) return;
       const previous = await validId(req, email);
       if (previous) await revoke(previous);
       const hash = await hashOf(email);

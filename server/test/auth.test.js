@@ -766,6 +766,17 @@ describe('rate limits', () => {
       expect(await rows()).toBe(before);
     });
 
+    it("can't be made to store a row for every sign-in", async () => {
+      const rows = async () => Number((await sql`select count(*)::int as n from rate_limit`.execute(database.app)).rows[0].n);
+      const maria = await member(app);
+      const before = await rows();
+      for (let i = 0; i < 40; i += 1) {
+        expect((await maria.browser.post('/auth/login', { email: maria.email, password: maria.password })).status).toBe(200);
+      }
+      // Some rows per member, however often they sign in.
+      expect(await rows() - before).toBeLessThanOrEqual(25);
+    }, 60000);
+
     it('void the cookie a browser had when it signs in again', async () => {
       const paced = await startAuthApp(database, { limits: { loginPace: { every: 30 } } });
       try {
