@@ -49,6 +49,19 @@ describe('reporting', () => {
     expect(JSON.stringify(saved.evidence)).not.toMatch(/@example\.com|session|ip/i);
   });
 
+  it('keeps every flagged message, however much came after', async () => {
+    const { maria, scammer, id } = await scam();
+    // Filler, inserted directly: sending it would take minutes at 30 a minute.
+    for (let i = 0; i < 60; i += 1) {
+      await database.app.insertInto('message').values({ conversation_id: id, sender_id: scammer.user.id, client_id: randomUUID(), body: `ok ${i}` }).execute();
+    }
+    await report(maria, id);
+    const saved = (await reports()).find((r) => r.conversation_id === id);
+    expect(saved.evidence.messages[0].text).toContain('placement fee');
+    expect(saved.evidence.messages).toHaveLength(51);
+    expect(saved.evidence.messages.at(-1).text).toBe('ok 59');
+  });
+
   it('keeps the evidence when the messages are erased and both members deleted', async () => {
     const { maria, scammer, id } = await scam();
     await report(maria, id);

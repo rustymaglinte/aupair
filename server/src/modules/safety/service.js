@@ -6,6 +6,9 @@ import { isUuid } from '../messages/schemas.js';
 import { notFound } from '../messages/service.js';
 
 const EVIDENCE_MESSAGES = 50;
+// Every flagged message from the reported member, however long ago: later filler can't push
+// the scam out of the evidence.
+const FLAGGED_MESSAGES = 200;
 
 export function createSafetyService({ db, limiter }) {
   return {
@@ -22,8 +25,13 @@ export function createSafetyService({ db, limiter }) {
       if (open) return;
 
       const window = await limiter.consume(['reportUser', me], LIMITS.reportUser);
-      const [recent, reporter, profile] = await Promise.all([
+      const flaggedFromThem = row.other_id ? db.selectFrom('message')
+        .select(['id', 'sender_id', 'body', 'erased_at', 'created_at', 'risks'])
+        .where('conversation_id', '=', row.id).where('sender_id', '=', row.other_id).where(sql`risks <> '{}'`)
+        .orderBy('id').limit(FLAGGED_MESSAGES).execute() : [];
+      const [recent, flagged, reporter, profile] = await Promise.all([
         messages(db, row.id, { limit: EVIDENCE_MESSAGES }),
+        flaggedFromThem,
         db.selectFrom('user as u').leftJoin('family_profile as fp', 'fp.user_id', 'u.id').where('u.id', '=', me)
           .select(['u.firstName', 'u.lastName', 'u.accountType as role', 'fp.name as familyName']).executeTakeFirstOrThrow(),
         row.other_id ? db.selectFrom(row.other_role === 'family' ? 'family_profile' : 'au_pair_profile')
@@ -33,7 +41,8 @@ export function createSafetyService({ db, limiter }) {
       const evidence = {
         reporter: { id: me, name: publicName(reporter) },
         reported: { id: row.other_id, name: conversationOut(row, [], me).with.name, role: row.other_role, bio: profile?.bio ?? null },
-        messages: [...recent].reverse().map((message) => ({
+        messages: [...new Map([...flagged, ...recent].map((message) => [String(message.id), message])).values()]
+          .sort((a, b) => (BigInt(a.id) < BigInt(b.id) ? -1 : 1)).map((message) => ({
           from: message.sender_id === me ? 'reporter' : 'reported',
           text: message.body,
           at: new Date(message.created_at).toISOString(),
