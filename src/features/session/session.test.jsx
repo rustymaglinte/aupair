@@ -55,5 +55,12 @@ describe('safeNext', () => {
     expect(safeNext('https://evil.example')).toBe('/dashboard');
     expect(safeNext('//evil.example')).toBe('/dashboard');
     expect(safeNext(null)).toBe('/dashboard');
+    expect(safeNext('/au-pairs?region=luzon')).toBe('/au-pairs?region=luzon');
+  });
+
+  it.each([
+    '/\\evil.example', '/\t/evil.example', '/\n/evil.example', '/..//evil.example', '/./\\evil.example', '/\u0000x',
+  ])('rejects disguised external target %j', (next) => {
+    expect(safeNext(next)).toBe('/dashboard');
   });
 });
