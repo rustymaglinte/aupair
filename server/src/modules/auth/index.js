@@ -1,6 +1,7 @@
 import { createWork } from '../../work.js';
 import { createRateLimiter } from '../../middleware/rateLimit.js';
 import { createAuth } from './auth.js';
+import { deviceCookies } from './device.js';
 import { authRouter } from './routes.js';
 import { LIMITS, mailboxKey } from './limits.js';
 import { createAuthService } from './service.js';
@@ -26,5 +27,5 @@ export function createAuthModule({ db, secret, origin, production, mail, logger,
   const mailer = { ...mail, verifyEmail: capped('verifyEmail'), alreadyRegistered: capped('alreadyRegistered') };
   const auth = createAuth({ db, secret, origin, production, mail: mailer, logger, afterPasswordReset });
   const service = createAuthService({ auth, db, mail: mailer, secret, limiter });
-  return { auth, settled: work.settled, stop: work.stop, router: authRouter({ auth, service, limiter, work, minResponseMs, limits: { ...LIMITS, ...limits } }) };
+  return { auth, settled: work.settled, stop: work.stop, router: authRouter({ auth, service, limiter, work, devices: deviceCookies({ secret, production }), minResponseMs, limits: { ...LIMITS, ...limits } }) };
 }

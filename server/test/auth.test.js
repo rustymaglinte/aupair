@@ -395,11 +395,14 @@ describe('sign-in', () => {
     }
   }, 20000);
 
-  it('sets one hardened cookie, with no data cached in it', async () => {
+  it('sets one hardened session cookie, with no data cached in it', async () => {
     const maria = await member(app);
     const { cookies } = await app.browser().post('/auth/login', { email: maria.email, password: maria.password });
-    expect(cookies).toHaveLength(1);
-    const [cookie] = cookies;
+    expect(cookies).toHaveLength(2);
+    const [cookie, device] = cookies;
+    for (const part of ['HttpOnly', 'Secure', 'SameSite=Lax', 'Path=/aupaircentral/api/auth/login']) expect(device).toContain(part);
+    expect(device).toMatch(/^__Secure-apc\.device=[\w-]+\.[\w-]+;/);
+    expect(device).not.toContain(maria.email);
     expect(cookie).toMatch(/^__Secure-apc\.session_token=/);
     for (const part of ['HttpOnly', 'Secure', 'SameSite=Lax', 'Path=/aupaircentral/api', 'Max-Age=604800']) expect(cookie).toContain(part);
     expect(cookie).not.toContain('Domain=');
@@ -618,6 +621,25 @@ describe('rate limits', () => {
         }
         await wait(2.1);
         expect((await browser.post('/auth/login', { email: maria.email, password: maria.password })).status).toBe(200);
+      } finally {
+        await paced.close();
+      }
+    }, 60000);
+
+    it("can't keep a member out of a browser they signed in with before", async () => {
+      const paced = await startAuthApp(database, { limits: { loginPace: { every: 30 } } });
+      try {
+        const maria = await member(paced);
+        const known = paced.browser();
+        expect((await known.post('/auth/login', { email: maria.email, password: maria.password })).status).toBe(200);
+        for (let n = 0; n < 12; n += 1) await guess(paced, maria.email, 4000 + n);
+        // A new browser waits for a turn; the known one doesn't.
+        expect((await paced.browser().post('/auth/login', { email: maria.email, password: maria.password })).status).toBe(429);
+        expect((await known.post('/auth/login', { email: maria.email, password: maria.password })).status).toBe(200);
+        // Its cookie is for that email only.
+        const other = await member(paced);
+        for (let n = 0; n < 12; n += 1) await guess(paced, other.email, 4100 + n);
+        expect((await known.post('/auth/login', { email: other.email, password: other.password })).status).toBe(429);
       } finally {
         await paced.close();
       }

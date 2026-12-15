@@ -15,7 +15,7 @@ const ACCEPTED = { status: 'check_email' };
  *   so a busy server doesn't make the work visible in the timing;
  * - sign-in does equal work either way, and takes at least that long.
  */
-export function authRouter({ auth, service, limiter, work, minResponseMs, limits = LIMITS }) {
+export function authRouter({ auth, service, limiter, work, devices, minResponseMs, limits = LIMITS }) {
   const router = Router();
   const signedIn = requireUser(auth);
 
@@ -103,7 +103,8 @@ export function authRouter({ auth, service, limiter, work, minResponseMs, limits
         const failures = await limiter.tally(['loginFailures', input.email], limits.loginFailures);
         counted.push(['loginFailures', input.email]);
         // The same for every email, with an account or not, so it reveals nothing.
-        if (failures > limits.loginFailures.max) await limiter.pace(['loginPace', input.email], limits.loginPace);
+        const paced = failures > limits.loginFailures.max && !devices.knows(req, input.email);
+        if (paced) await limiter.pace(['loginPace', input.email], limits.loginPace);
         return await evenTiming(() => place.run(() => service.signIn(input, anonymous(req))));
       } catch (error) {
         wrong = error.code === 'invalid_credentials';
@@ -116,6 +117,7 @@ export function authRouter({ auth, service, limiter, work, minResponseMs, limits
       }
     });
     passOnCookies(res, headers);
+    devices.remember(res, input.email);
     res.json(user);
   });
 
