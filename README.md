@@ -2,7 +2,7 @@
 
 A Filipino-first site that connects au pairs with host families. Live at https://rustymaglinte.com/aupaircentral/.
 
-The app still runs as a front-end demo. Accounts, profiles and messages are a **demo saved in the browser**: they work end to end, but nothing reaches a server until the backend replaces the modules in `src/api/` (see [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md)). The backend is being built in `server/` (see [`docs/BACKEND_PLAN.md`](docs/BACKEND_PLAN.md)). See [`docs/PLAN.md`](docs/PLAN.md) for the roadmap and [`docs/VERIFY.md`](docs/VERIFY.md) for what must be checked before launch.
+The app still runs as a front-end demo. Accounts, profiles and messages are a **demo saved in the browser**: they work end to end, but nothing reaches a server until the backend replaces the modules in `src/api/` (see [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md)). The backend is being built in `server/` (see [`docs/BACKEND_PLAN.md`](docs/BACKEND_PLAN.md), and [`docs/backend/HANDOFF.md`](docs/backend/HANDOFF.md) to work on it). See [`docs/PLAN.md`](docs/PLAN.md) for the roadmap and [`docs/VERIFY.md`](docs/VERIFY.md) for what must be checked before launch.
 
 ## Stack
 
@@ -137,4 +137,5 @@ docs/
   API_CONTRACT.md  what a real backend must provide
   DEPLOY.md        build, upload and server setup
   BACKEND_PLAN.md  backend decisions and phases
+  backend/         HANDOFF.md and a spec for each remaining phase
 ```

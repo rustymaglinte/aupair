@@ -2,7 +2,7 @@
 
 Every page gets its data through the functions in [`src/api/`](../src/api/). Today they run against sample data and the browser's `localStorage` (via `mockRequest`, which adds a small delay and returns deep copies). A real backend should replace **only these modules**, keeping the same inputs, return shapes and error statuses, so no page needs to change.
 
-This document describes each function as the HTTP endpoint it should become. Paths are suggestions.
+This document describes each function as the HTTP endpoint it should become. Paths are suggestions. Where a phase spec in [backend/](backend/HANDOFF.md) differs (pagination, private fields, ids), the spec wins; that phase updates this file.
 
 ## Conventions
 

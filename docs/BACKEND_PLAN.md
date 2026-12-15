@@ -2,6 +2,8 @@
 
 Goal: move the demo onto a real backend without rewriting the pages. Release scope is decided afterwards.
 
+**Implementing it? Start with [backend/HANDOFF.md](backend/HANDOFF.md)**: current state, working rules, known traps and open decisions. This file is the overview; each phase has its own spec.
+
 ## Decisions
 
 Approved by the owner on 15 December 2026.
@@ -114,11 +116,11 @@ Other functions in [API_CONTRACT.md](API_CONTRACT.md) keep their shapes.
 |---|---|---|---|
 | 0 — Foundation ✅ | workspace, shared rules, local Postgres, migrations, health checks, database in CI | M | Existing tests pass; migrations run from empty |
 | 1 — Auth ✅ | sign-up, verification, reset, sessions, rate limits, proxy check | L | Every row of the Better Auth table is a passing test |
-| 2 — Profiles | drafts, publish, browse, suggestions, content | L | Invalid profiles rejected; no private field in a public response |
-| 3 — Messages | conversations, scam flags, report, block | L | Every endpoint has a "someone else's data" test |
-| 4 — Account and privacy | export, deletion, contact form | M | Deletion verified across all tables |
-| 5 — Cutover | switch `src/api`, remove demo code | L | All e2e runs against Express and Postgres, including two members messaging |
-| 6 — Production | Railway, Worker, backups, monitoring | M | A backup restore has been rehearsed |
+| [2 — Profiles](backend/PHASE_2_PROFILES.md) | drafts, publish, browse, suggestions, content | L | Invalid profiles rejected; no private field in a public response |
+| [3 — Messages](backend/PHASE_3_MESSAGES.md) | conversations, scam flags, report, block | L | Every endpoint has a "someone else's data" test |
+| [4 — Account and privacy](backend/PHASE_4_ACCOUNT.md) | export, deletion, contact form | M | Deletion verified across all tables |
+| [5 — Cutover](backend/PHASE_5_CUTOVER.md) | switch `src/api`, remove demo code | L | All e2e runs against Express and Postgres, including two members messaging |
+| [6 — Production](backend/PHASE_6_PRODUCTION.md) | Railway, Worker, backups, monitoring | M | A backup restore has been rehearsed |
 
 Phases 1–4 each include their fetch client. Phase 5 also builds the screens the emails link to (check email, confirm, forgot and reset password) and the age box on sign-up. The switch happens at once in Phase 5: the demo modules share one fake session, so they can't be replaced one by one.
 
@@ -128,10 +130,12 @@ Phases 1–4 each include their fetch client. Phase 5 also builds the screens th
 - Pre-deploy: `npm run db:migrate`. Start: `node server/src/index.js`. Health check: `/health`.
 - Also set `AUTH_SECRET` and `PROXY_SECRET` (different, random, 32+ characters; `openssl rand -base64 48`), `RESEND_API_KEY` and `EMAIL_FROM` (an address on a domain verified in Resend). Changing `AUTH_SECRET` signs everyone out and breaks confirmation links, but **not** reset links: in an incident also run `delete from verification`.
 - Alert on the log message `Unusually many emails this hour`.
-- `DATABASE_URL` is the restricted login and `MIGRATION_DATABASE_URL` the owner; the server refuses to start in production as the owner. Create the login once, after the first migration:
+- `DATABASE_URL` is the restricted login and `MIGRATION_DATABASE_URL` the owner; the server refuses to start in production as the owner. Create both roles once, **before the first deploy** (the app starts right after the first migration, so it's too late by then):
   ```sql
+  create role aupair_app nologin;
   create role aupair_api login password '<generated>' in role aupair_app;
   ```
+- Turn HSTS `includeSubDomains` off before any deploy: Helmet's default would cover every subdomain of rustymaglinte.com ([Phase 6](backend/PHASE_6_PRODUCTION.md)).
 - Don't add `railway.toml` or `railway.json`: config-as-code is deprecated, and existing files work only until 1 January 2027.
 - A `Dockerfile` at the repository root replaces Railpack automatically.
 - Volume backups and point-in-time recovery reportedly need the Pro plan (Railway community answer; confirm before Phase 6).
