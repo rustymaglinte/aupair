@@ -47,6 +47,26 @@ export function createMessagesService({ db, limiter, logger }) {
   return {
     get,
 
+    /** Messages from others the member hasn't read, in all their conversations. */
+    async unreadCount(me) {
+      const { rows: [{ unread }] } = await sql`
+        select count(*)::int as unread from participant p
+        join message m on m.conversation_id = p.conversation_id
+        where p.user_id = ${me} and m.sender_id is distinct from ${me} and m.id > p.last_read_id
+      `.execute(db);
+      return unread;
+    },
+
+    /** Marks messages read up to `upTo`, never past the newest one there and never backwards. */
+    async read(me, conversationId, upTo) {
+      const row = await find(me, conversationId);
+      await sql`
+        update participant set last_read_id = greatest(last_read_id,
+          least(${upTo}::bigint, (select coalesce(max(id), 0) from message where conversation_id = ${row.id})))
+        where conversation_id = ${row.id} and user_id = ${me}
+      `.execute(db);
+    },
+
     /**
      * Sends once per `clientId`: a retry gets the original message back, whatever its text.
      * The scam flags are the server's. Blocks and suspensions are read again under the pair

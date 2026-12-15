@@ -254,3 +254,68 @@ describe('sending', () => {
     expect(app.allLogs()).not.toContain('BOOM-SECRET-TEXT');
   });
 });
+
+describe('unread messages', () => {
+  const unread = async (who) => (await who.browser.get('/me/conversations/unread-count')).body;
+  const read = (who, id, upTo, headers = as(who)) => who.browser.post(`/me/conversations/${id}/read`, { upTo: String(upTo) }, headers);
+
+  it("count others' messages until read, never one's own", async () => {
+    const { maria, family, id } = await pair();
+    expect(await unread(maria)).toBe(0);
+    const first = (await send(family, id, 'One')).body;
+    await send(family, id, 'Two');
+    expect(await unread(maria)).toBe(2);
+    expect(await unread(family)).toBe(0);
+    expect((await maria.browser.get('/me/conversations')).body.items[0].unread).toBe(2);
+
+    expect((await read(maria, id, first.id)).status).toBe(204);
+    expect(await unread(maria)).toBe(1);
+  });
+
+  it("can't be marked read beyond the thread, nor backwards", async () => {
+    const { maria, family, id } = await pair();
+    const one = (await send(family, id, 'One')).body;
+    await read(maria, id, '999999999999');
+    expect(await unread(maria)).toBe(0);
+    // A message sent later is still unread.
+    await send(family, id, 'Later');
+    expect(await unread(maria)).toBe(1);
+    await read(maria, id, one.id);
+    expect(await unread(maria)).toBe(1);
+  });
+
+  it("doesn't count an empty thread someone else opened", async () => {
+    const maria = await publishedMember(app, 'aupair');
+    const family = await publishedMember(app, 'family');
+    await start(family, maria);
+    expect(await unread(maria)).toBe(0);
+  });
+
+  it('are not changed by reading the thread', async () => {
+    const { maria, family, id } = await pair();
+    await send(family, id, 'One');
+    const before = await snapshot(database);
+    await maria.browser.get(`/me/conversations/${id}`);
+    await maria.browser.get('/me/conversations/unread-count');
+    expect(await snapshot(database)).toBe(before);
+    expect(await unread(maria)).toBe(1);
+  });
+
+  it("can't be marked by anyone else, who gets a 404 like for nothing", async () => {
+    const { maria, family, id } = await pair();
+    const sent = (await send(family, id, 'One')).body;
+    const stranger = await member(app);
+    const before = await snapshot(database);
+    const theirs = await read(stranger, id, sent.id);
+    expect(theirs.status).toBe(404);
+    expect(theirs.body).toEqual((await read(stranger, randomUUID(), sent.id)).body);
+    expect(await snapshot(database)).toBe(before);
+    expect((await read(maria, id, sent.id, as(family))).status).toBe(409);
+    expect((await app.browser().post(`/me/conversations/${id}/read`, { upTo: '1' })).status).toBe(401);
+  });
+
+  it.each([['0'], ['-1'], ['1.5'], ['abc'], ['1'.repeat(19)]])('refuses upTo %s', async (upTo) => {
+    const { maria, id } = await pair();
+    expect((await maria.browser.post(`/me/conversations/${id}/read`, { upTo }, as(maria))).status).toBe(400);
+  });
+});

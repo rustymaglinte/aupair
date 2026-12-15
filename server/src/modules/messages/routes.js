@@ -20,6 +20,19 @@ export function messagesRouter({ auth, service }) {
     res.json(await service.start(req.user.id, wanted, { ipKey: ipKey(req.clientIp) }));
   });
 
+  // Before /:id, which would take it for a conversation id.
+  router.get('/me/conversations/unread-count', async (req, res) => {
+    parse(schemas.noQuery, req.query);
+    res.json(await service.unreadCount(req.user.id));
+  });
+
+  router.post('/me/conversations/:id/read', async (req, res) => {
+    parse(schemas.noQuery, req.query);
+    const { upTo } = parse(schemas.read, req.body);
+    await service.read(req.user.id, req.params.id, upTo);
+    res.status(204).end();
+  });
+
   router.post('/me/conversations/:id/messages', async (req, res) => {
     parse(schemas.noQuery, req.query);
     const message = parse(schemas.send, req.body);
