@@ -117,13 +117,15 @@
     "video": "Video introduction",
     "videoNote": "Magiging available ang mga video introduction kapag inilunsad na ang mga account.",
     "message": "Mag-message",
-    "notFound": "Hindi namin mahanap ang profile na iyan."
+    "notFound": "Hindi namin mahanap ang profile na iyan.",
+    "messageError": "Hindi mabuksan ang usapan. Subukan ulit."
   },
   "messageModal": {
-    "title": "Malapit na ang messaging",
-    "text": "Makakapag-message ka kay {{name}} kapag available na ang mga account. Gumawa na ng account para mauna ka.",
+    "title": "Mag-sign in para magpadala ng mensahe",
+    "text": "Kailangan mo ng account para mag-message kay {{name}}. Mag-sign in o gumawa ng account, at babalik ka sa profile na ito.",
     "register": "Gumawa ng account",
-    "close": "Mamaya na"
+    "close": "Mamaya na",
+    "signIn": "Mag-sign in"
   },
   "shortlist": {
     "title": "Shortlist",

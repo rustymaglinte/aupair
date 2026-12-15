@@ -54,7 +54,7 @@ const FamilyProfile = () => {
       actions={f && (
         <>
           <SaveButton type="families" id={f.id} name={f.name} size="lg" />
-          <MessageButton name={f.name} registerRole="aupair" />
+          <MessageButton id={f.id} role="family" name={f.name} />
         </>
       )}
     >

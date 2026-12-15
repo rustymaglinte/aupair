@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { register } from './auth';
-import { getConversation, getConversations, getUnreadCount, sendMessage } from './messages';
+import { getConversation, getConversations, getUnreadCount, sendMessage, startConversation } from './messages';
 
 const signUp = (role) => register({ role, firstName: 'A', lastName: 'B', email: `${role}@example.com`, password: 'x' });
 
@@ -40,5 +40,22 @@ describe('messages', () => {
     await signUp('family');
     expect(await getConversation('nope').catch((e) => e.status)).toBe(404);
     await expect(sendMessage('nope', 'hi')).rejects.toMatchObject({ status: 404 });
+  });
+
+  it('starts a conversation with a member once, and reuses an existing one', async () => {
+    await signUp('family');
+    const started = await startConversation({ id: 'ap-002', role: 'aupair' });
+    expect(started).toMatchObject({ with: { id: 'ap-002', role: 'aupair', name: 'Joy R.' }, messages: [] });
+    expect((await startConversation({ id: 'ap-002', role: 'aupair' })).id).toBe(started.id);
+    expect((await startConversation({ id: 'ap-001', role: 'aupair' })).id).toBe('c-maria');
+    expect((await getConversations())[0].id).toBe(started.id);
+  });
+
+  it('refuses conversations with yourself, with nobody, or when signed out', async () => {
+    await expect(startConversation({ id: 'ap-002', role: 'aupair' })).rejects.toMatchObject({ status: 401 });
+    const user = await signUp('aupair');
+    localStorage.setItem(`apc-profile-published-${user.id}`, JSON.stringify({ id: `me-${user.id}`, role: 'aupair' }));
+    await expect(startConversation({ id: `me-${user.id}`, role: 'aupair' })).rejects.toMatchObject({ status: 400 });
+    await expect(startConversation({ id: 'nobody', role: 'family' })).rejects.toMatchObject({ status: 404 });
   });
 });

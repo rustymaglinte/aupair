@@ -63,12 +63,12 @@ test('family offers are checked against the country rules', async ({ page }) => 
   await expect(page.getByRole('region', { name: 'The offer' })).toContainText('below the legal minimum');
 });
 
-test('Message explains that messaging comes with accounts', async ({ page }) => {
+test('Message asks signed-out visitors to sign in, then brings them back', async ({ page }) => {
   await page.goto(`./au-pairs/${auPairs[0].id}`);
   await page.getByRole('button', { name: 'Message' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Messaging is coming soon' });
+  const dialog = page.getByRole('dialog', { name: 'Sign in to send a message' });
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole('link', { name: 'Create an account' })).toHaveAttribute('href', /register\?role=family/);
+  await expect(dialog.getByRole('link', { name: 'Create an account' })).toHaveAttribute('href', /register\?role=family&next=%2Fau-pairs%2F/);
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
 });

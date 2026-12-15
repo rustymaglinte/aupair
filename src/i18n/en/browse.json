@@ -117,13 +117,15 @@
     "video": "Video introduction",
     "videoNote": "Video introductions will be available when accounts launch.",
     "message": "Message",
-    "notFound": "We couldn't find that profile."
+    "notFound": "We couldn't find that profile.",
+    "messageError": "We couldn't open the conversation. Try again."
   },
   "messageModal": {
-    "title": "Messaging is coming soon",
-    "text": "You'll be able to message {{name}} once accounts are available. Create your account now to be first in line.",
+    "title": "Sign in to send a message",
+    "text": "You need an account to message {{name}}. Sign in or create one, and you'll come back to this profile.",
     "register": "Create an account",
-    "close": "Not now"
+    "close": "Not now",
+    "signIn": "Sign in"
   },
   "shortlist": {
     "title": "Shortlist",

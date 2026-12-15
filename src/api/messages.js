@@ -6,6 +6,7 @@
  */
 import { ApiError, mockRequest } from './client';
 import { requireUser } from './demoSession';
+import { readPublishedOwnProfile } from './myProfile';
 import { readStored as read, writeStored as write } from '../utils/storage';
 
 const key = (userId) => `apc-messages-${userId}`;
@@ -63,7 +64,8 @@ const load = (expectedId) => {
   return { user, list };
 };
 
-const lastAt = (c) => c.messages[c.messages.length - 1]?.at ?? '';
+const lastAt = (c) => c.messages[c.messages.length - 1]?.at ?? c.createdAt ?? '';
+const newId = (prefix) => `${prefix}${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 
 /** Conversations, most recent first. */
 export const getConversations = (options) =>
@@ -82,9 +84,35 @@ export const sendMessage = (id, text, { userId, ...options } = {}) => mockReques
   const { user, list } = load(userId);
   const conversation = list.find((c) => c.id === id);
   if (!conversation) throw new ApiError('Not found', 404);
-  const message = { id: `m${Date.now()}`, from: 'me', text: text.trim(), at: new Date().toISOString() };
+  const message = { id: newId('m'), from: 'me', text: text.trim(), at: new Date().toISOString() };
   write(key(user.id), list.map((c) => (c.id === id ? { ...c, messages: [...c.messages, message] } : c)));
   return message;
+}, options);
+
+/** The conversation with a member, created empty if there isn't one yet. */
+export const startConversation = ({ id, role }, { userId, ...options } = {}) => mockRequest(async () => {
+  requireUser(userId);
+  if (readPublishedOwnProfile()?.id === id) throw new ApiError("You can't message yourself", 400);
+  const people = role === 'family'
+    ? (await import('../data/families')).families
+    : (await import('../data/auPairs')).auPairs;
+  const person = people.find((p) => p.id === id);
+  if (!person) return undefined;
+
+  const { user, list } = load(userId);
+  const existing = list.find((c) => c.with.id === id);
+  if (existing) return existing;
+
+  const conversation = {
+    id: newId('c-'),
+    isSample: person.isSample !== false,
+    with: { id, role, name: role === 'family' ? person.name : `${person.firstName} ${person.lastInitial}.` },
+    unread: 0,
+    createdAt: new Date().toISOString(),
+    messages: [],
+  };
+  write(key(user.id), [...list, conversation]);
+  return conversation;
 }, options);
 
 /** Resolves with the total of unread messages. */

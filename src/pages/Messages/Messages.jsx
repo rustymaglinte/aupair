@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -49,7 +49,7 @@ const ConversationList = ({ conversations, error, onRetry, activeId }) => {
   );
 };
 
-const Thread = ({ id, onSent }) => {
+const Thread = ({ id, onChange }) => {
   const { t, i18n } = useTranslation(['account', 'common']);
   const lang = i18n.resolvedLanguage;
   const toast = useToast();
@@ -59,8 +59,11 @@ const Thread = ({ id, onSent }) => {
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
   const endRef = useRef(null);
+  const loaded = Boolean(convo);
 
-  useEffect(() => { endRef.current?.scrollIntoView({ block: 'end' }); }, [convo?.messages.length]);
+  // Opening marks it read, so the list's unread counts are out of date.
+  useEffect(() => { if (loaded) onChange(); }, [loaded, onChange]);
+  useEffect(() => { if (convo?.messages.length) endRef.current?.scrollIntoView({ block: 'end' }); }, [convo?.messages.length]);
 
   if (error?.status === 404) return <p className={styles.muted}>{t('common:notFound.text')}</p>;
   if (error && !convo) return <LoadError onRetry={reload} />;
@@ -80,7 +83,7 @@ const Thread = ({ id, onSent }) => {
     setDraft('');
     setBusy(false);
     setSentCount((n) => n + 1);
-    onSent?.();
+    onChange();
   };
 
   return (
@@ -147,6 +150,7 @@ const Messages = () => {
   usePageMeta(t('messages.title'));
   // Bumped after opening or sending, so unread counts and ordering refresh.
   const [version, setVersion] = useState(0);
+  const refresh = useCallback(() => setVersion((v) => v + 1), []);
   const { data: conversations, error, reload } = useApi((signal) => getConversations({ signal }), [id, version]);
 
   return (
@@ -158,7 +162,7 @@ const Messages = () => {
             <ConversationList conversations={conversations} error={error} onRetry={reload} activeId={id} />
           </nav>
           <div className={styles.main}>
-            {id ? <Thread key={id} id={id} onSent={() => setVersion((v) => v + 1)} /> : <p className={styles.choose}>{t('messages.choose')}</p>}
+            {id ? <Thread key={id} id={id} onChange={refresh} /> : <p className={styles.choose}>{t('messages.choose')}</p>}
           </div>
         </div>
       </div>

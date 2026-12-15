@@ -24,6 +24,7 @@ const Register = () => {
   const [params] = useSearchParams();
   // New accounts go to the profile builder unless they were on their way somewhere.
   const next = safeNext(params.get('next'), '/profile/edit?welcome=1');
+  const loginPath = params.get('next') ? `/login?next=${encodeURIComponent(safeNext(params.get('next')))}` : '/login';
   const urlRole = ROLES.includes(params.get('role')) ? params.get('role') : '';
 
   const [step, setStep] = useState(urlRole ? 2 : 1);
@@ -111,7 +112,7 @@ const Register = () => {
         <>
           {errors.email === 'errors.emailTaken' && (
             <p className={styles.notice}>
-              <Link to="/login">{t('signInInstead')}</Link>
+              <Link to={loginPath}>{t('signInInstead')}</Link>
             </p>
           )}
           <form noValidate onSubmit={handleSubmit} className={styles.form}>
@@ -148,7 +149,7 @@ const Register = () => {
 
       <p className={styles.demoNote}>{t('demoNote')}</p>
       <p className={styles.switch}>
-        {t('register.haveAccount')} <Link to="/login">{t('register.login')}</Link>
+        {t('register.haveAccount')} <Link to={loginPath}>{t('register.login')}</Link>
       </p>
     </AuthLayout>
   );
