@@ -25,6 +25,7 @@ import RequireAuth from './features/session/RequireAuth';
 const ProfileBuilder = lazy(() => import('./pages/ProfileBuilder/ProfileBuilder'));
 const Dashboard = lazy(() => import('./pages/Dashboard/Dashboard'));
 const Messages = lazy(() => import('./pages/Messages/Messages'));
+const Settings = lazy(() => import('./pages/Settings/Settings'));
 const Login = lazy(() => import('./pages/Auth/Login'));
 const Register = lazy(() => import('./pages/Auth/Register'));
 const CheckEmail = lazy(() => import('./pages/Auth/CheckEmail'));
@@ -71,6 +72,7 @@ const App = () => {
             <Route path="dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
             <Route path="messages" element={<RequireAuth><Messages /></RequireAuth>} />
             <Route path="messages/:id" element={<RequireAuth><Messages /></RequireAuth>} />
+            <Route path="settings" element={<RequireAuth><Settings /></RequireAuth>} />
               <Route path="login" element={<Login />} />
               <Route path="register" element={<Register />} />
               <Route path="check-email" element={<CheckEmail />} />

@@ -84,6 +84,7 @@ Unknown addresses (e.g. `/aupaircentral/no-such-page`) then load the app, which 
   Disallow: /aupaircentral/forgot-password
   Disallow: /aupaircentral/reset-password
   Disallow: /aupaircentral/confirm-email-change
+  Disallow: /aupaircentral/settings
 
   Sitemap: https://rustymaglinte.com/aupaircentral/sitemap.xml
   ```

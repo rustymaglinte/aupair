@@ -26,7 +26,8 @@
     "messages": "Mga mensahe",
     "signOut": "Mag-sign out",
     "accountMenu": "Menu ng account para kay {{name}}",
-    "shortlistLabel": "Shortlist, {{count}} ang naka-save"
+    "shortlistLabel": "Shortlist, {{count}} ang naka-save",
+    "settings": "Settings"
   },
   "language": {
     "label": "Wika",
