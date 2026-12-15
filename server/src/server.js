@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { createApp } from './app.js';
 import { assertRestrictedRole, checkDatabase, createDatabase } from './db/database.js';
 import { deleteExpired } from './db/cleanup.js';
@@ -17,13 +19,15 @@ const SHUTDOWN_MS = 25000;
 // Requests get this long to finish, then their connections are closed.
 const DRAIN_MS = 4000;
 const CLEANUP_MS = 60 * 60 * 1000;
+// The built app (`npm run build`), served after the API when it is there.
+const DIST = fileURLToPath(new URL('../../dist', import.meta.url));
 
 /**
  * Starts the server. `send` replaces the email transport (tests); `exit` is process.exit.
  * Resolves to `shutDown(signal)`, which stops taking requests, finishes the work already
  * accepted, sends its emails and exits.
  */
-export async function startServer({ config, logger, send, exit = (code) => process.exit(code) }) {
+export async function startServer({ config, logger, send, exit = (code) => process.exit(code), webRoot = existsSync(DIST) ? DIST : undefined }) {
   const db = createDatabase(config.databaseUrl, { logger });
 
   if (config.production) {
@@ -55,6 +59,8 @@ export async function startServer({ config, logger, send, exit = (code) => proce
     logger,
     origin: config.origin,
     proxySecret: config.proxySecret,
+    production: config.production,
+    webRoot,
     checkDatabase: () => checkDatabase(db),
     routers: [
       auth.router,
