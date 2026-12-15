@@ -75,6 +75,7 @@
         }
 
         dd {
+            margin-inline-start: auto;
             text-align: end;
         }
     }

@@ -36,7 +36,13 @@
     "stay": "Length of stay",
     "stayValue": "Up to {{max}} months",
     "stayRange": "{{min}} to {{max}} months",
-    "unknown": "Not yet confirmed"
+    "unknown": "Not yet confirmed",
+    "from": "From",
+    "change": "From {{date}}: {{amount}}.",
+    "changePending": "A new rate applies from {{date}}. We don't have the amount yet.",
+    "regionValue": "{{region}}: {{amount}}",
+    "regionAnnounced": "{{region}}: {{amount}} ({{announced}} announced)",
+    "regionUnconfirmed": "{{region}}: at least {{amount}} (not confirmed)"
   },
   "detail": {
     "eyebrow": "Country guide",

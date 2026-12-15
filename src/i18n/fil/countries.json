@@ -36,7 +36,13 @@
     "stay": "Haba ng pananatili",
     "stayValue": "Hanggang {{max}} buwan",
     "stayRange": "{{min}} hanggang {{max}} buwan",
-    "unknown": "Hindi pa kumpirmado"
+    "unknown": "Hindi pa kumpirmado",
+    "from": "Mula",
+    "change": "Mula {{date}}: {{amount}}.",
+    "changePending": "May bagong halaga mula {{date}}. Wala pa sa amin ang halaga.",
+    "regionValue": "{{region}}: {{amount}}",
+    "regionAnnounced": "{{region}}: {{amount}} ({{announced}} ang inanunsyo)",
+    "regionUnconfirmed": "{{region}}: hindi bababa sa {{amount}} (hindi pa kumpirmado)"
   },
   "detail": {
     "eyebrow": "Gabay sa bansa",

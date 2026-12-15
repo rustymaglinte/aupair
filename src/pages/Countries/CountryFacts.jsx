@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCoins, faCakeCandles, faClock, faCalendarDays } from '@fortawesome/free-solid-svg-icons';
-import { formatApproxPhp, formatMoney, toPhp } from '../../utils/currency';
+import { amountOn, openChanges, pocketMoneyRule } from '../../features/countries/rules';
+import { formatApproxPhp, formatDate, formatMoney, toPhp } from '../../utils/currency';
 import styles from './CountryFacts.module.css';
 
 /** Pocket money, age, hours and length of stay as a definition list. */
@@ -10,7 +11,11 @@ const CountryFacts = ({ country, rates, compact = false }) => {
   const lang = i18n.resolvedLanguage;
   const { pocketMoney, ageRange, maxHoursPerWeek, contractDuration } = country;
   const unknown = <span className={styles.unknown}>{t('facts.unknown')}</span>;
-  const php = pocketMoney ? toPhp(pocketMoney.amount, pocketMoney.currency, rates) : null;
+  const minimum = amountOn(pocketMoney);
+  const php = pocketMoney ? toPhp(minimum, pocketMoney.currency, rates) : null;
+  const money = (amount) => formatMoney(amount, pocketMoney.currency, lang);
+  // Where the minimum varies, the figure shown is only the lowest one.
+  const varies = Boolean(country.regions || pocketMoney?.mayBeHigher);
 
   const facts = [
     {
@@ -18,9 +23,32 @@ const CountryFacts = ({ country, rates, compact = false }) => {
       icon: faCoins,
       value: pocketMoney ? (
         <>
-          <strong>{formatMoney(pocketMoney.amount, pocketMoney.currency, lang)}</strong>{' '}
+          {varies && <>{t('facts.from')} </>}
+          <strong>{money(minimum)}</strong>{' '}
           {t(pocketMoney.period === 'week' ? 'facts.perWeek' : 'facts.perMonth')}
           {php != null && <span className={styles.approx}>{t('facts.approx', { amount: formatApproxPhp(php, lang) })}</span>}
+          {openChanges(pocketMoney).map(({ from, amount }) => (
+            <span key={from} className={styles.note}>
+              {amount == null
+                ? t('facts.changePending', { date: formatDate(from, lang) })
+                : t('facts.change', { date: formatDate(from, lang), amount: money(amount) })}
+            </span>
+          ))}
+          {!compact && country.regions?.map((region) => {
+            const rule = pocketMoneyRule(country, region.id);
+            let key = 'facts.regionValue';
+            if (rule.announced) key = 'facts.regionAnnounced';
+            else if (rule.mayBeHigher) key = 'facts.regionUnconfirmed';
+            return (
+              <span key={region.id} className={styles.note}>
+                {t(key, {
+                  region: region.name[lang] ?? region.name.en,
+                  amount: money(amountOn(rule)),
+                  announced: rule.announced ? money(rule.announced.amount) : undefined,
+                })}
+              </span>
+            );
+          })}
           {pocketMoney.note && !compact && <span className={styles.note}>{pocketMoney.note[lang] ?? pocketMoney.note.en}</span>}
         </>
       ) : unknown,
