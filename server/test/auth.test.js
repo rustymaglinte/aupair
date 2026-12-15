@@ -85,7 +85,9 @@ describe('sign-up and confirmation', () => {
     ['a letter padded with fillers', { firstName: 'A\u3164\u3164\u3164' }, 'firstName'],
     ['a soft hyphen in a name', { firstName: 'Ma\u00ADria' }, 'firstName'],
     ['a word joiner in a name', { firstName: 'Ma\u2060ria' }, 'firstName'],
-    ['a variation selector in a name', { firstName: 'Maria\uFE0F' }, 'firstName'],
+    ['a name starting with a variation selector', { firstName: '\uFE0FMaria' }, 'firstName'],
+    ['a variation selector after a space', { firstName: 'Ma \uFE0Fria' }, 'firstName'],
+    ['stacked variation selectors', { firstName: 'Ma\uFE0F\uFE0Fria' }, 'firstName'],
     ['a password too long in UTF-16', { password: '😀'.repeat(65) }, 'password'],
     ['a short password', { password: 'short' }, 'password'],
     ['a 129-character password', { password: 'x'.repeat(129) }, 'password'],
@@ -98,7 +100,7 @@ describe('sign-up and confirmation', () => {
     expect(response.body.error).toMatchObject({ code: 'invalid', fields: [field] });
   });
 
-  it.each(['Niño', 'Ma. Cristina', "D'Souza", 'Nguyễn Thị', '김민준', 'محمد', 'Zoë-Anne', 'José María', '\u0645\u06CC\u200C\u062A\u0631\u0627', '\u0915\u094D\u200D\u0937'])('accepts the name %s', async (firstName) => {
+  it.each(['Niño', 'Ma. Cristina', "D'Souza", 'Nguyễn Thị', '김민준', 'محمد', 'Zoë-Anne', 'José María', '\u0645\u06CC\u200C\u062A\u0631\u0627', '\u0915\u094D\u200D\u0937', 'Ana \u2764\uFE0F', '\u8FBB\u{E0100}', '\u182E\u1823\u1829\u182D\u180B\u1823\u182F'])('accepts the name %s', async (firstName) => {
     expect((await app.browser().post('/auth/register', person({ firstName }))).status).toBe(202);
   });
 

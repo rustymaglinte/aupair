@@ -7,10 +7,21 @@ import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from './auth.js';
 const email = z.string().max(254).trim().toLowerCase().pipe(z.email().max(254));
 
 // Control, text-direction, line-breaking and invisible characters can disguise a name; NUL
-// can't be stored. The zero-width (non-)joiner stays: Persian and Indic names need it.
-const name = z.string().max(200).transform((value) => value.normalize('NFC').trim())
+// can't be stored. Some invisible ones stay, as real names need them: the zero-width
+// (non-)joiner (Persian, Indic scripts), and variation selectors (Mongolian, Japanese
+// ideographs, the emoji a phone keyboard inserts), these only right after a character.
+const SELECTORS = String.raw`\u180B-\u180D\u180F\uFE00-\uFE0F\u{E0100}-\u{E01EF}`;
+// These classes hold joining characters on purpose: each is matched on its own.
+// eslint-disable-next-line no-misleading-character-class
+const NAME = new RegExp([
+  String.raw`^(?![${SELECTORS}])`,
+  String.raw`(?!.*[\s\p{Default_Ignorable_Code_Point}][${SELECTORS}])`,
   // It must have a letter that shows: some letters, like the Hangul fillers, are invisible.
-  .pipe(z.string().min(1).max(80).regex(/^(?=.*[\p{L}--\p{Default_Ignorable_Code_Point}])[^\p{Cc}\p{Cs}\p{Zl}\p{Zp}[\p{Default_Ignorable_Code_Point}--[\u200C\u200D]]]+$/v));
+  String.raw`(?=.*[\p{L}--\p{Default_Ignorable_Code_Point}])`,
+  String.raw`[^\p{Cc}\p{Cs}\p{Zl}\p{Zp}[\p{Default_Ignorable_Code_Point}--[\u200C\u200D${SELECTORS}]]]+$`,
+].join(''), 'v');
+const name = z.string().max(200).transform((value) => value.normalize('NFC').trim())
+  .pipe(z.string().min(1).max(80).regex(NAME));
 
 // Better Auth measures UTF-16 units, Zod characters: an emoji is two and one.
 const fits = (value) => value.length <= MAX_PASSWORD_LENGTH;
