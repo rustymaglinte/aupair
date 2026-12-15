@@ -227,6 +227,15 @@ describe('privacy', () => {
     expect((await viewer.browser.get(`/au-pairs/${auPair.id}`)).body).toMatchObject({ firstName: 'Ana', lastInitial: 'Q' });
   });
 
+  it('leaves no filter values or ids in the logs', async () => {
+    await app.browser().get('/au-pairs?country=zzlogcountry&available=2099-01');
+    await app.browser().get(`/families/${family.id}`);
+    await app.browser().post('/profiles/lookup', { aupairs: [auPair.id] });
+    const logs = app.allLogs();
+    for (const secret of ['zzlogcountry', '2099-01', family.id, auPair.id]) expect(logs).not.toContain(secret);
+    expect(logs).toContain('/families/:id');
+  });
+
   it('is not cached by anyone in between', async () => {
     const response = await app.browser().get(`/families/${family.id}`);
     expect(response.headers.get('cache-control')).toBe('no-store');

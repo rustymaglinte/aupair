@@ -273,3 +273,31 @@ describe('publishing', () => {
     expect(statuses).toEqual([...Array(10).fill(200), 429]);
   }, 30000);
 });
+
+describe('every published field', () => {
+  const BAD = {
+    missing: undefined,
+    'an object': { $gt: '' },
+    'a list of objects': [{}],
+    'a huge text': 'x'.repeat(20000),
+    'a NUL': 'a\u0000b',
+    'reversed text': 'a\u202Eb',
+    'half a surrogate pair': 'a\uD800',
+    null: null,
+  };
+  const cases = [['aupair', auPairProfile()], ['family', familyProfile()]].flatMap(([role, profile]) =>
+    Object.keys(profile).filter((field) => !['role', 'firstName', 'lastInitial', 'hasVideo'].includes(field))
+      .flatMap((field) => Object.entries(BAD).map(([kind, value]) => [role, field, kind, value, profile])));
+
+  it.each(cases)('%s %s: %s is 400, never 500', async (role, field, _kind, value, profile) => {
+    const who = await member(app, role === 'family' ? { role: 'family' } : {});
+    const response = await publish(who, { ...profile, [field]: value });
+    // A family's area may be left out or null: it is then checked against the country.
+    if (field === 'area' && (value === undefined || value === null)) {
+      expect(response.status).toBe(200);
+      return;
+    }
+    expect(response.status).toBe(400);
+    expect(response.body.error.fields).toContain(field);
+  }, 30000);
+});
