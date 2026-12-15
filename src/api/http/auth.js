@@ -7,7 +7,7 @@ import { request } from './request.js';
 const CHANNEL = 'apc-session';
 
 // Other tabs can't see an HttpOnly cookie change, so tell them. Only that it changed, never who.
-function announce() {
+export function announce() {
   if (typeof BroadcastChannel === 'undefined') return;
   const channel = new BroadcastChannel(CHANNEL);
   channel.postMessage('changed');
