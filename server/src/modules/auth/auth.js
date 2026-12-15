@@ -40,9 +40,10 @@ export function authOptions({ db, secret, origin, production, mail, logger, afte
       maxPasswordLength: MAX_PASSWORD_LENGTH,
       resetPasswordTokenExpiresIn: RESET_SECONDS,
       revokeSessionsOnPasswordReset: true,
-      // None of these waits for the email: how long sending takes would reveal who has an account.
+      // None of these waits for the email to be sent: how long that takes would reveal who has
+      // an account. Some wait for the check of the inbox's limit (index.js).
       sendResetPassword: async ({ user, token }) => { mail?.resetPassword(user, token); },
-      onExistingUserSignUp: async ({ user }) => { mail?.alreadyRegistered(user); },
+      onExistingUserSignUp: async ({ user }) => { await mail?.alreadyRegistered(user); },
       // The database has already ended their sessions and links (migration 0003).
       onPasswordReset: async ({ user }) => {
         mail?.passwordChanged(user);
@@ -54,7 +55,7 @@ export function authOptions({ db, secret, origin, production, mail, logger, afte
       sendOnSignUp: true,
       sendOnSignIn: false,
       autoSignInAfterVerification: false,
-      sendVerificationEmail: async ({ user, token }) => { mail?.verifyEmail(user, token); },
+      sendVerificationEmail: async ({ user, token }) => { await mail?.verifyEmail(user, token); },
     },
     // Reset tokens are stored hashed.
     verification: { storeIdentifier: 'hashed' },

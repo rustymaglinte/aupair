@@ -123,7 +123,7 @@ export function createAuthService({ auth, db, mail, secret, limiter }) {
       const user = await findByEmail(email);
       if (!user || user.emailVerified) return;
       const token = await createEmailVerificationToken(secret, email, undefined, VERIFY_SECONDS, { userId: user.id });
-      mail.verifyEmail(user, token);
+      await mail.verifyEmail(user, token);
     },
 
     async forgotPassword(email, headers) {

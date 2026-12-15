@@ -2,6 +2,7 @@ import { createWork } from '../../work.js';
 import { createRateLimiter } from '../../middleware/rateLimit.js';
 import { createAuth } from './auth.js';
 import { authRouter } from './routes.js';
+import { LIMITS, mailboxKey } from './limits.js';
 import { createAuthService } from './service.js';
 
 // Comfortably longer than one password hash plus its queries.
@@ -14,7 +15,16 @@ export function createAuthModule({ db, secret, origin, production, mail, logger,
   // and the reset voided every link they were sent.
   const afterPasswordReset = (user) => Promise.all([['loginEmail', user.email], ['forgotEmail', user.email]].map((key) => limiter.clear(key)))
     .catch((error) => logger.error({ err: error }, 'Could not clear the limits after a reset'));
-  const auth = createAuth({ db, secret, origin, production, mail, logger, afterPasswordReset });
-  const service = createAuthService({ auth, db, mail, secret, limiter });
+  // Sign-up emails to one inbox, whatever the aliases, are capped when they are sent.
+  const capped = (kind) => async (user, token) => {
+    try {
+      if (await limiter.allow(['signUpMailbox', mailboxKey(user.email)], LIMITS.signUpMailbox)) mail[kind](user, token);
+    } catch (error) {
+      logger.error({ err: error, email: kind }, 'Could not check the limit, so the email was not sent');
+    }
+  };
+  const mailer = { ...mail, verifyEmail: capped('verifyEmail'), alreadyRegistered: capped('alreadyRegistered') };
+  const auth = createAuth({ db, secret, origin, production, mail: mailer, logger, afterPasswordReset });
+  const service = createAuthService({ auth, db, mail: mailer, secret, limiter });
   return { auth, settled: work.settled, router: authRouter({ auth, service, limiter, work, minResponseMs }) };
 }

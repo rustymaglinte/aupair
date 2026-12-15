@@ -1,7 +1,7 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { Router } from 'express';
 import { ipBlockKey, ipKey } from '../../middleware/rateLimit.js';
-import { LIMITS, mailboxKey } from './limits.js';
+import { LIMITS } from './limits.js';
 import { parse, schemas } from './schemas.js';
 import { authHeaders, loadUser, passOnCookies, requireUser, toUser } from './session.js';
 
@@ -56,7 +56,7 @@ export function authRouter({ auth, service, limiter, work, minResponseMs }) {
     await withPlace(req, 'later', async (place) => {
       await limit('registerIp', ipKey(req.clientIp));
       await limit('registerBlock', ipBlockKey(req.clientIp));
-      await limit('registerMailbox', mailboxKey(input.email));
+      await limit('registerEmail', input.email);
       const headers = anonymous(req);
       await acceptThenDo(res, place, 'register', () => service.register(input, headers));
     });
@@ -79,7 +79,7 @@ export function authRouter({ auth, service, limiter, work, minResponseMs }) {
     await withPlace(req, 'later', async (place) => {
       await limit('resendIp', ipKey(req.clientIp));
       await limit('resendBlock', ipBlockKey(req.clientIp));
-      await limit('resendMailbox', mailboxKey(email));
+      await limit('resendEmail', email);
       await acceptThenDo(res, place, 'resend', () => service.resendVerification(email));
     });
   });

@@ -443,13 +443,40 @@ describe('rate limits', () => {
     expect(await app.emailsTo(email)).toHaveLength(5);
   });
 
-  it('count plus-aliases and Gmail dots as one inbox', async () => {
-    const tag = Date.now();
+  it('cap the sign-up emails one inbox gets, counting plus-aliases and Gmail dots', async () => {
+    const tag = randomInt(1e9);
     const statuses = [];
-    for (const local of [`m${tag}`, `m${tag}+a`, `m.${tag}`, `m${tag}+b`, `m.${tag}+c`, `m${tag}+d`]) {
+    for (let i = 0; i < 12; i += 1) {
+      const local = i % 2 ? `m.${tag}+${i}` : `m${tag}+${i}`;
       statuses.push((await app.browser().post('/auth/register', person({ email: `${local}@gmail.com` }))).status);
+      statuses.push((await app.browser().post('/auth/verify-email/resend', { email: `${local}@gmail.com` })).status);
     }
-    expect(statuses).toEqual([202, 202, 202, 202, 202, 429]);
+    expect(new Set(statuses)).toEqual(new Set([202]));
+    const inbox = (await app.allEmails()).filter((mail) => mail.to.replaceAll('.', '').startsWith(`m${tag}+`));
+    expect(inbox).toHaveLength(15);
+  });
+
+  it("can't be used up with aliases to block someone's sign-up", async () => {
+    const details = person();
+    for (let i = 0; i < 5; i += 1) await app.browser().post('/auth/register', person({ email: details.email.replace('@', `+${i}@`) }));
+    expect((await app.browser().post('/auth/register', details)).status).toBe(202);
+    expect(await app.emailsTo(details.email)).toHaveLength(1);
+  });
+
+  it("can't be used up with aliases to block someone's resend", async () => {
+    const details = person();
+    await app.browser().post('/auth/register', details);
+    for (let i = 0; i < 5; i += 1) await app.browser().post('/auth/verify-email/resend', { email: details.email.replace('@', `+${i}@`) });
+    expect((await app.browser().post('/auth/verify-email/resend', { email: details.email })).status).toBe(202);
+    expect(await app.emailsTo(details.email)).toHaveLength(2);
+  });
+
+  it('let a shared address that sent many forgot requests still recover', async () => {
+    const maria = await member(app);
+    const ip = '198.51.100.200';
+    for (let i = 0; i < 60; i += 1) await app.browser({ ip }).postOnly('/auth/forgot-password', { email: `x${i}@example.com` });
+    expect((await app.browser({ ip }).post('/auth/forgot-password', { email: maria.email })).status).toBe(202);
+    expect((await app.emailsTo(maria.email)).at(-1).subject).toContain('Reset your');
   });
 
   it("can't be used up to block a member's recovery", async () => {

@@ -6,18 +6,26 @@ const HOUR = 60 * MINUTE;
  * address. The tight ones are per email with an IP or IPv6 block. They count the same
  * whether or not the account exists, so they reveal nothing.
  *
+ * A request is limited by its exact address, so requests for aliases (you+x@, Gmail dots)
+ * can't use up yours. What one inbox receives is capped as well, but that is counted only
+ * when an email is sent, and over it the email is quietly not sent.
+ *
  * Emails have one budget per kind, so nobody can use up a member's password resets by
  * signing up with their address.
  */
 export const LIMITS = {
   registerIp: { max: 60, seconds: HOUR },
   registerBlock: { max: 120, seconds: HOUR },
-  registerMailbox: { max: 5, seconds: HOUR },
+  registerEmail: { max: 5, seconds: HOUR },
   resendIp: { max: 60, seconds: HOUR },
   resendBlock: { max: 120, seconds: HOUR },
-  resendMailbox: { max: 5, seconds: HOUR },
-  forgotIp: { max: 60, seconds: HOUR },
-  forgotBlock: { max: 120, seconds: HOUR },
+  resendEmail: { max: 5, seconds: HOUR },
+  // Confirmation and "you already have an account" emails, from sign-up and resend together.
+  // Above the exact address's limits, so aliases must be many to reach it.
+  signUpMailbox: { max: 15, seconds: HOUR },
+  // High, as most requests send nothing, and a carrier address can stand for many people.
+  forgotIp: { max: 300, seconds: HOUR },
+  forgotBlock: { max: 600, seconds: HOUR },
   // Counted only when a reset email is about to go to a confirmed member, by the exact address:
   // requests for aliases or for nobody spend nothing. Over it we answer the same and send
   // nothing, and links already sent keep working. A reset clears it.
