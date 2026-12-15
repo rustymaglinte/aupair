@@ -78,6 +78,16 @@ describe('detectRisks', () => {
     ['It is 15 thousand pesos', ['money']],
     ['Fifteen thousand pesos only', ['money']],
     ['Padala sa Cebuana Lhuillier', ['money']],
+    // Third review: invitations still count once a bare platform name no longer does.
+    ['Message me on Messenger', ['offPlatform']],
+    ['Chat tayo sa FB', ['offPlatform']],
+    ['Add me sa fb na lang', ['offPlatform']],
+    ['Let us continue on Instagram', ['offPlatform']],
+    ['My Skype is maria.santos', ['offPlatform']],
+    ['Usap tayo sa WA', ['offPlatform']],
+    ['Send it via Maya', ['money']],
+    ['Ipadala mo na lang thru Palawan', ['money']],
+    ['p. a. s. s. p. o. r. t.', ['documents']],
   ])('flags "%s"', (text, reasons) => {
     expect(detectRisks(text)).toEqual(reasons);
   });
@@ -117,6 +127,26 @@ describe('detectRisks', () => {
     'I love the vibe really',
     'We have 4 kids and 1 dog',
     'See you at 5:30!',
+    // From the third review: platforms only mentioned, words across sentences, places, names.
+    'Nakita ko po yung post ninyo sa FB group.',
+    'I saw your family on Facebook, the au pair group!',
+    'My mom follows you on FB.',
+    'Can we do the interview on Skype or Zoom?',
+    'I use Messenger to call my family every Sunday.',
+    'I have a gmail account but I check it rarely.',
+    "What's AP life like in Norway?",
+    'Whats ap salary there? haha',
+    'I have a day pass. Port Barton is next on our trip!',
+    "I'll create an account. Number of kids: 2.",
+    'We found you through Maya, my cousin.',
+    'We travelled through Palawan last summer.',
+    'My mom will send my winter clothes via LBC.',
+    "I'll cook pancit using Maya's recipe.",
+    'Sa wa pa ko nag au pair, nagtrabaho ko sa mall.',
+    'Ganahan ko sa imo app nga gihimo, nindot!',
+    'We live on WA coast near Perth.',
+    'Swimming class 09.15 - 10.45 (120 min)',
+    'Sat 09.00 - 12.00 (180 min)',
   ])('leaves normal messages alone: "%s"', (text) => {
     expect(detectRisks(text)).toEqual([]);
   });
@@ -140,12 +170,17 @@ describe('detectRisksAfter', () => {
 
   it("doesn't join ordinary words into a flagged one", () => {
     expect(detectRisksAfter(['Love the vibe'], 'Really excited to meet you!')).toEqual([]);
+    expect(detectRisksAfter(['I just bought a day pass.'], 'Port Barton tomorrow!')).toEqual([]);
   });
 
-  it('stays fast on long crafted input', () => {
+  it.each([
+    ['a@'.repeat(1000), 'a.'.repeat(1000)],
+    ['a'.repeat(2000), 'a'.repeat(2000)],
+    ['a-'.repeat(1000), 'a-'.repeat(1000)],
+    ['Ⅷ-'.repeat(1000), 'Ⅷ-'.repeat(1000)],
+  ])('stays fast on long crafted input', (previous, text) => {
     const started = performance.now();
-    detectRisksAfter(Array(4).fill('a@'.repeat(1000)), 'a.'.repeat(1000));
-    detectRisksAfter(Array(4).fill('a'.repeat(2000)), 'a'.repeat(2000));
+    detectRisksAfter(Array(4).fill(previous), text);
     expect(performance.now() - started).toBeLessThan(100);
   });
 

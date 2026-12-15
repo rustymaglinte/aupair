@@ -61,17 +61,23 @@ const PATTERNS = {
   ],
 };
 
+// Chat apps people also name in passing. "wa" is WhatsApp, but Cebuano "sa wa pa" is "before".
+const PLATFORMS = '(facebook|fb|instagram|ig|messenger|skype|gmail|snapchat|kakao\\s*talk|line\\s+app|imo\\s+app|wa(?!\\s+pa\\b))';
+
 // Added after review: each only ever adds warnings to the patterns above.
 const MORE_PATTERNS = {
   money: [
     // "P15,000", "P5000": the peso sign written as a letter.
     /\bp\s?\d{1,3}(,\d{3})+\b|\bp\d{4,}\b/,
     /\b(paymaya|palawan\s+express|cebuana\s+lhuillier|m\.?\s*lhuillier|coins\.ph|e-?load)\b/,
-    // Maya and Palawan are also names and places: only as a way to send money.
-    /\b(via|thru|through|using|gamit\s+ang|sa\s+pamamagitan\s+ng)\s+(maya|palawan|lbc|g-?cash)\b/,
+    /\b(via|thru|through|using|gamit\s+ang|sa\s+pamamagitan\s+ng)\s+g-?cash\b/,
+    // Maya and Palawan are also names and places, LBC a courier for parcels: only when told to
+    // send or pay by them ("send it via Maya"), not "found you through Maya".
+    /\b(send|i-?send|ipadala|magpadala|padala|transfer|bayaran|pay)(\s+(it|this|that|them|me|us|mo|ka|ko|na|lang|ito|iyan|yan|niyo|nyo|po)){0,4}\s+(via|thru|through|using|gamit\s+ang|sa\s+pamamagitan\s+ng)\s+(maya|palawan|lbc)\b/,
     /\b(magbigay|bigyan|ibigay)\s+((mo|ka|mo\s+ako|niyo|kayo)\s+)?(ng|na)?\s*([₱p]\s*\d|\d[\d,]{2,})/,
     // "15 thousand pesos", "fifteen thousand pesos", "limang libong piso".
-    /\b[\w-]+\s+(thousand|hundred|libo|libong|daan|daang)\s+(pesos?|piso|php|euros?|dollars?|usd)\b/,
+    // Bounded: an unbounded run before "thousand" is slow on long hyphenated text.
+    /\b[\w-]{1,30}\s+(thousand|hundred|libo|libong|daan|daang)\s+(pesos?|piso|php|euros?|dollars?|usd)\b/,
   ],
   documents: [
     /\b(nbi\s*clearance|psa\s*(birth|certificate|copy)|birth\s*certificate|cedula|umid|national\s+id|(tin|sss|philhealth|pag-?ibig)\s*(id|number|mid))\b/,
@@ -80,8 +86,12 @@ const MORE_PATTERNS = {
     /\bwa\.me\b|\bt\.me\/|\btg\s*:\s*@/,
     // Bounded on every side: an unbounded e-mail pattern is slow on long crafted text.
     /(?<![\w.+-])[\w.+-]{1,64}@[a-z0-9-]{1,63}\.[a-z]{2,24}\b/,
-    /\b(wats\s*app|whatsap|watsapp|facebook|fb|instagram|messenger|skype|gmail|snapchat|kakao(talk)?|line\s+app|imo\s+app)\b/,
-    /\b(on|sa|via|add\s+me\s+on)\s+wa\b/,
+    /\b(wats\s*app|whatsap|watsapp)\b/,
+    // Apps members also just mention ("saw your post on FB"): only an invitation to move there,
+    // or a handle, counts.
+    new RegExp(`\\b(add|message|msg|pm|dm|chat|contact|reach|find|follow|talk|continue|move|usap|mag-?usap|mag-?chat)\\b(\\s+[\\w']+){0,3}?\\s+(on|sa|via|thru|through|in)\\s+(my\\s+|the\\s+)?${PLATFORMS}\\b`),
+    new RegExp(`\\b(on|sa|via)\\s+${PLATFORMS}\\s+(na\\s+lang|nalang|tayo|na\\s+tayo)\\b`),
+    new RegExp(`\\b(my|aking|our)\\s+${PLATFORMS}\\s+(is|ay|name|id|account|handle)\\b|\\b${PLATFORMS}\\s+(ko|namin)\\s*(:|@|is\\b|ay\\b)|\\b${PLATFORMS}\\s*:\\s*@?\\w`),
   ],
 };
 
@@ -95,7 +105,8 @@ const PHONE = /(\+63|\b63|\b0)9\d{9}\b/;
 const SPLIT_WORDS = {
   money: /^(gcash|paymaya|paypal|westernunion|moneygram|placementfees?|processingfees?|palawanexpress|lhuillier|mlhuillier)$/,
   documents: /^(passports?|pasaporte|bankdetails|accountnumber)$/,
-  offPlatform: /^(whatsapp|watsapp|whatsap|telegram|viber)$/,
+  // Not "whatsap": "What's AP" (au pair) would join into it.
+  offPlatform: /^(whatsapp|watsapp|telegram|viber)$/,
 };
 
 // Digits and signs used for letters ("p4ssp0rt", "pa$$port").
@@ -103,12 +114,16 @@ const LEET = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', '$': 's', '@': 'a
 
 /** The words a text could hide when split up, as candidates for SPLIT_WORDS. */
 function rebuiltWords(text) {
-  const tokens = text.split(/\s+/).map((token) => token.replace(/[^\p{L}\p{N}]/gu, '')).filter(Boolean);
+  const raw = text.split(/\s+/).filter((token) => /[\p{L}\p{N}]/u.test(token));
+  const tokens = raw.map((token) => token.replace(/[^\p{L}\p{N}]/gu, ''));
+  // A word ending a sentence or clause ("a day pass. Port Barton") isn't joined to the next.
+  // Single letters are, so "p. a. s. s." still counts.
+  const ends = raw.map((token) => /[\p{L}\p{N}]{2}[.,;:!?]+$/u.test(token));
   const words = [...tokens];
   for (let i = 0; i < tokens.length; i += 1) {
     // Two or three neighbours joined: "pass port", "whats app", "g cash".
-    if (i + 1 < tokens.length) words.push(tokens[i] + tokens[i + 1]);
-    if (i + 2 < tokens.length) words.push(tokens[i] + tokens[i + 1] + tokens[i + 2]);
+    if (i + 1 < tokens.length && !ends[i]) words.push(tokens[i] + tokens[i + 1]);
+    if (i + 2 < tokens.length && !ends[i] && !ends[i + 1]) words.push(tokens[i] + tokens[i + 1] + tokens[i + 2]);
     // A run of single letters: "p a s s p o r t".
     if (tokens[i].length === 1 && (i === 0 || tokens[i - 1].length > 1)) {
       let run = '';
@@ -153,7 +168,8 @@ export function detectRisks(text = '') {
   const fold = EVERYDAY.reduce((rest, phrase) => rest.replace(phrase, ' . '), folded(text.slice(0, MAX_NORMALIZED)));
   const leet = fold.replace(/[013457$@!]/g, (char) => LEET[char]);
   const all = [...normalized, fold, leet].map((reading) => reading.replace(/\s+/g, ' '));
-  const phone = fold.replace(/(?<=[\d+])[\s().-]+(?=\d)/g, '');
+  // Times ("09.15 - 10.45") taken out first, so a timetable doesn't read as a number.
+  const phone = fold.replace(/(?<!\d)\d{1,2}[.:]\d{2}(?!\d)/g, ' ').replace(/(?<=[\d+])[\s().-]+(?=\d)/g, '');
   const words = [...rebuiltWords(fold), ...rebuiltWords(leet)];
   return Object.entries(PATTERNS)
     .filter(([reason, patterns]) => KEYWORDS[reason].test(written)
