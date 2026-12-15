@@ -673,6 +673,46 @@ describe('rate limits', () => {
       }
     }, 60000);
 
+    it("can't use a browser's cookie after the password changed, or for many guesses", async () => {
+      const paced = await startAuthApp(database, { limits: { loginPace: { every: 30 } } });
+      try {
+        const maria = await member(paced);
+        const copied = paced.browser();
+        expect((await copied.post('/auth/login', { email: maria.email, password: maria.password })).status).toBe(200);
+        for (let n = 0; n < 12; n += 1) await guess(paced, maria.email, 4200 + n);
+        // A copied cookie, used from anywhere, gets 5 wrong passwords past the pace, then is paced.
+        const cookie = `__Secure-apc.device=${copied.jar.get('__Secure-apc.device')}`;
+        const statuses = [];
+        for (let i = 0; i < 7; i += 1) {
+          const thief = paced.browser({ ip: `203.0.113.${i + 1}`, headers: { cookie } });
+          statuses.push((await thief.post('/auth/login', { email: maria.email, password: `guess-${i}` })).status);
+        }
+        expect(statuses).toEqual([401, 401, 401, 401, 401, 429, 429]);
+
+        const other = paced.browser();
+        await other.post('/auth/login', { email: maria.email, password: maria.password });
+        await paced.browser().post('/auth/forgot-password', { email: maria.email });
+        await paced.browser().post('/auth/reset-password', { token: await paced.tokenFor(maria.email), password: 'a-new-password' });
+        for (let n = 0; n < 12; n += 1) await guess(paced, maria.email, 4300 + n);
+        // A new password voids the cookies made before it.
+        expect((await other.post('/auth/login', { email: maria.email, password: 'a-new-password' })).status).toBe(429);
+      } finally {
+        await paced.close();
+      }
+    }, 60000);
+
+    it('remember a browser that confirmed the email, and forget it at sign-out', async () => {
+      const paced = await startAuthApp(database, { limits: { loginPace: { every: 30 } } });
+      try {
+        const maria = await member(paced);
+        expect([...maria.browser.jar.keys()]).toContain('__Secure-apc.device');
+        await maria.browser.post('/auth/logout');
+        expect([...maria.browser.jar.keys()]).not.toContain('__Secure-apc.device');
+      } finally {
+        await paced.close();
+      }
+    });
+
     it('count only wrong passwords', async () => {
       const maria = await member(app);
       // From one address, past its limit of 5 attempts.
