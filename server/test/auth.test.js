@@ -562,6 +562,40 @@ describe('under a flood', () => {
     expect((await app.browser().post('/auth/login', { email: maria.email, password: maria.password })).status).toBe(200);
     await flooding;
   }, 60000);
+
+  it("a busy answer spends none of the caller's limits", async () => {
+    const tiny = await startAuthApp(database, { workOptions: { lanes: { now: { size: 1, active: 1 }, later: { size: 1, active: 1 } } } });
+    try {
+      const maria = await member(tiny);
+      const newcomer = person();
+      const browser = tiny.browser();
+      const lock = await database.owner.startTransaction().execute();
+      let held;
+      try {
+        // Both places get taken by work that can't finish while this is held.
+        await sql`lock table "user" in access exclusive mode`.execute(lock);
+        held = [
+          tiny.browser().postOnly('/auth/login', { email: maria.email, password: maria.password }),
+          tiny.browser().postOnly('/auth/forgot-password', { email: maria.email }),
+        ];
+        await new Promise((resolve) => { setTimeout(resolve, 300); });
+        const busy = [];
+        for (let i = 0; i < 6; i += 1) {
+          busy.push((await browser.postOnly('/auth/login', { email: maria.email, password: maria.password })).status);
+          busy.push((await browser.postOnly('/auth/register', newcomer)).status);
+        }
+        expect(new Set(busy)).toEqual(new Set([503]));
+      } finally {
+        await lock.rollback().execute();
+      }
+      await Promise.all(held);
+      await tiny.browser().post('/auth/logout'); // Waits for the background work.
+      expect((await browser.post('/auth/login', { email: maria.email, password: maria.password })).status).toBe(200);
+      expect((await browser.post('/auth/register', newcomer)).status).toBe(202);
+    } finally {
+      await tiny.close();
+    }
+  }, 30000);
 });
 
 describe('sessions', () => {
