@@ -1,0 +1,33 @@
+import { Router } from 'express';
+import { HttpError } from '../../middleware/errors.js';
+import { parse } from '../../middleware/validate.js';
+import { requireUser } from '../auth/session.js';
+import { LIMITS } from './limits.js';
+import { schemas, storedDraft } from './schemas.js';
+
+// Under the 64 KB body limit, which a draft sent while leaving the page (keepalive) must fit.
+const MAX_DRAFT_BYTES = 32 * 1024;
+
+export function profilesRouter({ auth, service, limiter }) {
+  const router = Router();
+  const signedIn = requireUser(auth);
+  const limit = (name, ...key) => limiter.consume([name, ...key], LIMITS[name]);
+
+  router.get('/me/profile', signedIn, async (req, res) => {
+    parse(schemas.noQuery, req.query);
+    res.json(await service.getMine(req.user));
+  });
+
+  router.put('/me/profile/draft', signedIn, async (req, res) => {
+    parse(schemas.noQuery, req.query);
+    if (Buffer.byteLength(JSON.stringify(req.body?.draft ?? null)) > MAX_DRAFT_BYTES) {
+      throw new HttpError(413, 'too_large', 'The draft is too large');
+    }
+    const { draft, editor } = parse(schemas.saveDraft(req.user.accountType), req.body);
+    await limit('draftUser', req.user.id);
+    await service.saveDraft(req.user, storedDraft(draft), editor);
+    res.json({ persisted: true });
+  });
+
+  return router;
+}
