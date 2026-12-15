@@ -16,4 +16,11 @@ export const schemas = {
   thread: z.strictObject({ before: z.string().max(40).optional() }),
   // `id` is the public profile id of the member to write to.
   start: z.strictObject({ id: z.string().max(100), role: z.enum(['aupair', 'family']) }),
+  // Trimmed, 1 to 2,000 UTF-16 units as the composer counts. Line breaks and tabs are fine;
+  // NUL and half a surrogate pair can't be stored. Flags come from the server, never here.
+  send: z.strictObject({
+    text: z.string().max(20000).transform((text) => text.trim())
+      .pipe(z.string().min(1).refine((text) => text.length <= 2000 && !text.includes('\u0000') && !/\p{Cs}/u.test(text))),
+    clientId: z.uuid(),
+  }),
 };

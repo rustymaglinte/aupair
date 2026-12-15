@@ -1,8 +1,9 @@
+import { detectRisks } from '@aupair/shared/safetyCheck';
 import { sql } from 'kysely';
 import { HttpError } from '../../middleware/errors.js';
 import { visibleRows } from '../profiles/queries.js';
 import { LIMITS } from './limits.js';
-import { conversationOut } from './present.js';
+import { conversationOut, messageOut } from './present.js';
 import { conversations, lockPair, mayMessage, messages, PAGE_SIZE, THREAD_SIZE } from './queries.js';
 import { isMessageId, isUuid } from './schemas.js';
 
@@ -10,7 +11,10 @@ import { isMessageId, isUuid } from './schemas.js';
 export const notFound = () => new HttpError(404, 'not_found', 'Not found');
 export const cannotMessage = () => new HttpError(403, 'cannot_message', 'You can\'t send messages in this conversation');
 
-export function createMessagesService({ db, limiter }) {
+// Flagged in this many conversations in a day, a sender is worth an alert (D7).
+const ALERT_CONVERSATIONS = 3;
+
+export function createMessagesService({ db, limiter, logger }) {
   /** One of the member's conversations, or a 404. */
   async function find(me, id) {
     const row = isUuid(id) ? await conversations(db, me).where('c.id', '=', id).executeTakeFirst() : null;
@@ -26,8 +30,64 @@ export function createMessagesService({ db, limiter }) {
     return conversationOut(row, shown, me, { olderCursor: more ? String(shown.at(-1).id) : undefined });
   }
 
+  const byClient = (trx, conversationId, me, clientId) => trx.selectFrom('message')
+    .select(['id', 'sender_id', 'body', 'erased_at', 'created_at', 'risks'])
+    .where('conversation_id', '=', conversationId).where('sender_id', '=', me).where('client_id', '=', clientId)
+    .executeTakeFirst();
+
+  /** Warns when a sender's messages were flagged in several conversations today. Counts only. */
+  async function watchFlags(me, risks) {
+    const { rows: [{ conversations: count }] } = await sql`
+      select count(distinct conversation_id)::int as conversations from message
+      where sender_id = ${me} and risks <> '{}' and created_at > now() - interval '1 day'
+    `.execute(db);
+    if (count === ALERT_CONVERSATIONS) logger?.warn({ conversations: count, risks }, 'A member\'s messages were flagged in several conversations today');
+  }
+
   return {
     get,
+
+    /**
+     * Sends once per `clientId`: a retry gets the original message back, whatever its text.
+     * The scam flags are the server's. Blocks and suspensions are read again under the pair
+     * lock, so once a block has returned, no later send can commit.
+     */
+    async send(me, conversationId, { text, clientId }) {
+      const row = await find(me, conversationId);
+      const sent = await byClient(db, row.id, me, clientId);
+      if (sent) return messageOut(sent, me);
+
+      const spent = [
+        [['messageUserMinute', me], await limiter.consume(['messageUserMinute', me], LIMITS.messageUserMinute)],
+        [['messageUserDay', me], await limiter.consume(['messageUserDay', me], LIMITS.messageUserDay)],
+      ];
+      const refund = () => Promise.all(spent.map(([key, window]) => limiter.refund(key, window)));
+      const risks = detectRisks(text);
+      let created = false;
+      const message = await db.transaction().execute(async (trx) => {
+        await lockPair(trx, me, row.other_id);
+        if (!(await mayMessage(trx, me, row.other_id))) throw cannotMessage();
+        const { rows } = await sql`
+          insert into message (conversation_id, sender_id, client_id, body, risks)
+          values (${row.id}, ${me}, ${clientId}, ${text}, ${risks})
+          on conflict (conversation_id, sender_id, client_id) do nothing
+          returning id, sender_id, body, erased_at, created_at, risks
+        `.execute(trx);
+        if (!rows.length) return byClient(trx, row.id, me, clientId);
+        created = true;
+        await trx.updateTable('conversation').set({ last_message_at: rows[0].created_at }).where('id', '=', row.id).execute();
+        // The sender has read what they wrote.
+        await trx.updateTable('participant').set({ last_read_id: sql`greatest(last_read_id, ${rows[0].id})` })
+          .where('conversation_id', '=', row.id).where('user_id', '=', me).execute();
+        return rows[0];
+      }).catch(async (error) => {
+        await refund();
+        throw error;
+      });
+      if (!created) await refund();
+      else if (risks.length) await watchFlags(me, risks).catch((error) => logger?.error({ err: error }, 'Could not count flagged messages'));
+      return messageOut(message, me);
+    },
 
     /** A page of the member's conversations, newest first, each with its last message. */
     async list(me, { page = 1 } = {}) {

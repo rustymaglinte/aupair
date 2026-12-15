@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { sql } from 'kysely';
 import { afterAll, beforeAll, beforeEach, describe, expect, inject, it } from 'vitest';
 import { member, startAuthApp } from './authHarness.js';
 import { as, publishedMember, snapshot, start } from './messagesHarness.js';
@@ -128,5 +129,128 @@ describe('reading conversations', () => {
   it.each(['page=0', 'page=abc', 'page=1&page=2', 'x=1'])('refuses a list with %s', async (q) => {
     const maria = await member(app);
     expect((await maria.browser.get(`/me/conversations?${q}`)).status).toBe(400);
+  });
+});
+
+const send = (who, id, text, clientId = randomUUID(), headers = as(who)) =>
+  who.browser.post(`/me/conversations/${id}/messages`, { text, clientId }, headers);
+
+async function pair() {
+  const maria = await publishedMember(app, 'aupair');
+  const family = await publishedMember(app, 'family');
+  const { id } = (await start(family, maria)).body;
+  return { maria, family, id };
+}
+
+describe('sending', () => {
+  it('delivers the message to both, as text', async () => {
+    const { maria, family, id } = await pair();
+    const { status, body } = await send(family, id, '  Hello Maria! <b>Welcome</b>\n\tSee you  ');
+    expect(status).toBe(200);
+    expect(body).toEqual({ id: expect.stringMatching(/^\d+$/), from: 'me', text: 'Hello Maria! <b>Welcome</b>\n\tSee you', erased: false, at: expect.any(String), risks: [] });
+    const theirs = (await maria.browser.get(`/me/conversations/${id}`)).body;
+    expect(theirs.messages).toEqual([{ ...body, from: 'them' }]);
+    expect((await maria.browser.get('/me/conversations')).body.total).toBe(1);
+  });
+
+  it('keeps one message for ten identical sends, and gives back the first for a retry', async () => {
+    const { family, id } = await pair();
+    const clientId = randomUUID();
+    const results = await Promise.all(Array.from({ length: 10 }, () => send(family, id, 'Hello once', clientId)));
+    expect(new Set(results.map((r) => r.body.id)).size).toBe(1);
+    expect((await send(family, id, 'Different text', clientId)).body.text).toBe('Hello once');
+    const rows = await database.app.selectFrom('message').select('id').where('conversation_id', '=', id).execute();
+    expect(rows).toHaveLength(1);
+  });
+
+  it.each([
+    ['English', 'Please pay the processing fee via GCash before your visa', ['money']],
+    ['Filipino', 'Magbayad ka muna ng 5,000 pesos para sa placement', ['money']],
+    ['Taglish', 'Send mo na yung copy ng passport mo para ma-process', ['documents']],
+    ['an app', "Let's talk on WhatsApp instead, it's easier", ['offPlatform']],
+    ['a zero-width trick', 'Message me on Whats\u200BApp and send the fe\u200Be', ['money', 'offPlatform']],
+    ['an everyday message', 'The kids loved the park today. See you on Monday!', []],
+  ])('flags %s on the server', async (_name, text, risks) => {
+    const { maria, family, id } = await pair();
+    const sent = (await send(family, id, text)).body;
+    expect(sent.risks).toEqual(risks);
+    const seen = (await maria.browser.get(`/me/conversations/${id}`)).body;
+    expect(seen.risks).toEqual(risks);
+    expect((await family.browser.get(`/me/conversations/${id}`)).body.risks).toEqual([]);
+  });
+
+  it('takes no flags from the sender', async () => {
+    const { family, id } = await pair();
+    const response = await family.browser.post(`/me/conversations/${id}/messages`, { text: 'Pay me', clientId: randomUUID(), risks: [] }, as(family));
+    expect(response.status).toBe(400);
+  });
+
+  it.each([
+    ['nothing', '   '],
+    ['2,001 characters', 'x'.repeat(2001)],
+    ['1,001 emoji (2,002 units)', '\uD83D\uDE00'.repeat(1001)],
+    ['a NUL', 'he\u0000llo'],
+    ['half a surrogate pair', 'hello \uD83D'],
+    ['an object', { $gt: '' }],
+  ])('refuses %s', async (_name, text) => {
+    const { family, id } = await pair();
+    expect((await send(family, id, text)).status).toBe(400);
+  });
+
+  it('accepts 2,000 characters', async () => {
+    const { family, id } = await pair();
+    expect((await send(family, id, 'x'.repeat(2000))).status).toBe(200);
+  });
+
+  it("lets nobody else send, answering as for one that doesn't exist, and writes nothing", async () => {
+    const { id } = await pair();
+    const stranger = await member(app);
+    const before = await snapshot(database);
+    const theirs = await send(stranger, id, 'Hello');
+    const none = await send(stranger, randomUUID(), 'Hello');
+    expect(theirs.status).toBe(404);
+    expect(theirs.body).toEqual(none.body);
+    expect(await snapshot(database)).toBe(before);
+  });
+
+  it('needs a session and the right account', async () => {
+    const { maria, family, id } = await pair();
+    expect((await app.browser().post(`/me/conversations/${id}/messages`, { text: 'Hi', clientId: randomUUID() })).status).toBe(401);
+    expect((await send(family, id, 'Hi', randomUUID(), as(maria))).status).toBe(409);
+    expect((await send(family, id, 'Hi', randomUUID(), {})).status).toBe(400);
+  });
+
+  it('limits messages to 30 a minute, not counting retries', async () => {
+    const { family, id } = await pair();
+    const clientId = randomUUID();
+    for (let i = 0; i < 5; i += 1) await send(family, id, 'retry', clientId);
+    const statuses = [];
+    for (let i = 0; i < 30; i += 1) statuses.push((await send(family, id, `message ${i}`)).status);
+    expect(statuses.filter((s) => s === 200)).toHaveLength(29);
+    expect(statuses.at(-1)).toBe(429);
+  }, 30000);
+
+  it('alerts when a sender is flagged in three conversations a day, without the text', async () => {
+    const family = await publishedMember(app, 'family');
+    for (let i = 0; i < 3; i += 1) {
+      const maria = await publishedMember(app, 'aupair');
+      const { id } = (await start(family, maria)).body;
+      await send(family, id, 'Send the placement fee by GCash today SECRET-WORDING');
+    }
+    const logs = app.allLogs();
+    expect(logs).toContain('flagged in several conversations');
+    expect(logs).not.toContain('SECRET-WORDING');
+  });
+
+  it('leaves no message text in the logs, even when the database fails', async () => {
+    const { family, id } = await pair();
+    await sql`alter table message add constraint probe_fail check (body is distinct from 'BOOM-SECRET-TEXT')`.execute(database.owner);
+    try {
+      expect((await send(family, id, 'BOOM-SECRET-TEXT')).status).toBe(500);
+    } finally {
+      await sql`alter table message drop constraint probe_fail`.execute(database.owner);
+    }
+    expect(app.allLogs()).toContain('request errored');
+    expect(app.allLogs()).not.toContain('BOOM-SECRET-TEXT');
   });
 });
